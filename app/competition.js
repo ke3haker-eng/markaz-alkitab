@@ -90,16 +90,16 @@ async function api(name, args){
 
 /* ───────── التنسيق ───────── */
 const CSS = `
-.cu-root{--g:#0e9f6e;--g2:#10b981;--b:#2563eb;--bg:#f3f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--bd:#e2e8f0;--soft:#f1f5f9;--amber:#f59e0b;--red:#ef4444;--ok-bg:#dcfce7;--ok-ink:#166534;--shadow:0 6px 20px rgba(15,23,42,.07);
+.cu-root{--g:#059669;--g2:#10b981;--b:#2563eb;--bg:#f4f6f9;--card:#fff;--ink:#0b1220;--mut:#64748b;--bd:#e5e9f0;--soft:#eef1f6;--amber:#f59e0b;--red:#ef4444;--ok-bg:#dcfce7;--ok-ink:#166534;--shadow:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);
   font-family:inherit;color:var(--ink);direction:rtl;text-align:right}
 #studentPortal[data-dark="1"] .cu-root{--bg:#0b1220;--card:#141c2e;--ink:#e8edf7;--mut:#94a3b8;--bd:#24304a;--soft:#1b2540;--ok-bg:#12372a;--ok-ink:#86efac;--shadow:0 6px 20px rgba(0,0,0,.35)}
 .cu-root *{box-sizing:border-box}
 .cu-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
 .cu-h{font-size:14px;font-weight:900;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.cu-h .dot{width:5px;height:16px;border-radius:4px;background:linear-gradient(var(--g2),var(--b))}
+.cu-h .dot{width:5px;height:16px;border-radius:4px;background:var(--g)}
 .cu-mut{color:var(--mut);font-size:11.5px;line-height:1.7}
-.cu-hero{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#0e9f6e 0%,#0d9488 45%,#2563eb 100%);box-shadow:0 10px 28px rgba(14,159,110,.28);margin-bottom:12px;position:relative;overflow:hidden}
-.cu-hero:after{content:"🏆";position:absolute;left:-6px;bottom:-18px;font-size:92px;opacity:.13}
+.cu-hero{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(150deg,#064e3b,#047857);box-shadow:0 10px 28px rgba(14,159,110,.28);margin-bottom:12px;position:relative;overflow:hidden}
+.cu-hero:after{content:"";position:absolute;left:-8px;bottom:-22px;width:120px;height:120px;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H4.5a2.5 2.5 0 0 1 0-5H6'/%3E%3Cpath d='M18 9h1.5a2.5 2.5 0 0 0 0-5H18'/%3E%3Cpath d='M4 22h16'/%3E%3Cpath d='M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22'/%3E%3Cpath d='M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22'/%3E%3Cpath d='M18 2H6v7a6 6 0 0 0 12 0V2Z'/%3E%3C/svg%3E") no-repeat center/contain}
 .cu-hero h2{margin:0 0 3px;font-size:18px;font-weight:900}
 .cu-hero .sub{font-size:12px;opacity:.92;margin-bottom:10px;line-height:1.6}
 .cu-hero .big{font-size:38px;font-weight:900;line-height:1}
@@ -116,7 +116,7 @@ const CSS = `
 .cu-seg button{flex:1;border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:800;padding:9px 4px;border-radius:11px;cursor:pointer;position:relative}
 .cu-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.1)}
 .cu-dotb{position:absolute;top:3px;left:8px;min-width:16px;height:16px;border-radius:99px;background:var(--red);color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px}
-.cu-btn{border:0;font:inherit;font-weight:800;font-size:12.5px;border-radius:12px;padding:10px 14px;cursor:pointer;background:linear-gradient(135deg,var(--g),var(--b));color:#fff}
+.cu-btn{border:0;font:inherit;font-weight:800;font-size:12.5px;border-radius:12px;padding:10px 14px;cursor:pointer;background:var(--g);color:#fff}
 .cu-btn.sec{background:var(--soft);color:var(--ink)}.cu-btn.red{background:#fee2e2;color:#b91c1c}.cu-btn.amb{background:#fef3c7;color:#92400e}
 .cu-btn.sm{padding:6px 10px;font-size:11px;border-radius:10px}.cu-btn.full{width:100%}.cu-btn[disabled]{opacity:.5;pointer-events:none}
 .cu-in,.cu-sel,.cu-ta{width:100%;border:1.5px solid var(--bd);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;outline:none}
@@ -126,8 +126,8 @@ const CSS = `
 .cu-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:4px 0 6px}
 .cu-pod{flex:1;max-width:110px;text-align:center;border-radius:14px 14px 0 0;padding:10px 4px 8px;background:var(--soft)}
 .cu-pod .m{font-size:24px}.cu-pod .n{font-size:11.5px;font-weight:900;margin:2px 0;word-break:break-word}.cu-pod .p{font-size:13px;font-weight:900;color:var(--g)}
-.cu-pod.p1{min-height:118px;background:linear-gradient(#fef9c3,var(--soft))}.cu-pod.p2{min-height:96px}.cu-pod.p3{min-height:82px}
-#studentPortal[data-dark="1"] .cu-pod.p1{background:linear-gradient(#4a3f10,var(--soft))}
+.cu-pod.p1{min-height:118px;background:#fefce8}.cu-pod.p2{min-height:96px}.cu-pod.p3{min-height:82px}
+#studentPortal[data-dark="1"] .cu-pod.p1{background:#3a3210}
 .cu-tbl{width:100%;border-collapse:collapse;font-size:12px}
 .cu-tbl th{color:var(--mut);font-size:10.5px;font-weight:800;padding:7px 5px;text-align:center;border-bottom:1px solid var(--bd);white-space:nowrap}
 .cu-tbl td{padding:8px 5px;text-align:center;border-bottom:1px solid var(--bd)}
@@ -136,14 +136,14 @@ const CSS = `
 .cu-tbl tr.clk{cursor:pointer}
 .cu-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cu-bar{height:9px;border-radius:99px;background:var(--soft);overflow:hidden}
-.cu-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g2),var(--b))}
+.cu-bar i{display:block;height:100%;border-radius:99px;background:var(--g)}
 .cu-wk{margin-bottom:10px}.cu-wk .t{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px}
 .cu-wk.cur .t{color:var(--g)}
 .cu-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cu-bdg{text-align:center;padding:10px 4px;border-radius:14px;background:var(--soft);opacity:.55}
-.cu-bdg.on{opacity:1;background:linear-gradient(#fef3c7,#fde68a);color:#78350f}
+.cu-bdg.on{opacity:1;background:#fef3c7;color:#78350f}
 .cu-bdg .i{font-size:26px}.cu-bdg .n{font-size:10.5px;font-weight:900;margin-top:2px}.cu-bdg .pr{font-size:9.5px;margin-top:2px}
-.cu-msg{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(37,99,235,.1));border:1px solid var(--bd);border-radius:16px;padding:13px;font-size:13px;font-weight:800;line-height:1.8;text-align:center}
+.cu-msg{background:#ecfdf5;border:1px solid var(--bd);border-radius:16px;padding:13px;font-size:13px;font-weight:800;line-height:1.8;text-align:center}
 .cu-empty{text-align:center;padding:34px 14px;color:var(--mut)}.cu-empty .i{font-size:46px;margin-bottom:8px}.cu-empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
 .cu-skel{height:70px;border-radius:16px;margin-bottom:10px;background:linear-gradient(90deg,var(--soft) 25%,var(--bd) 50%,var(--soft) 75%);background-size:200% 100%;animation:cusk 1.2s infinite}
 @keyframes cusk{to{background-position:-200% 0}}
@@ -155,7 +155,7 @@ const CSS = `
 .cu-opt.on{border-color:var(--g2);background:rgba(16,185,129,.12)}.cu-opt.right{border-color:#10b981;background:rgba(16,185,129,.18)}.cu-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.12)}
 .cu-chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding:4px 2px 8px}
 .cu-bub{max-width:82%;padding:9px 12px;border-radius:15px;font-size:13px;line-height:1.7;word-break:break-word}
-.cu-bub.me{align-self:flex-start;background:linear-gradient(135deg,var(--g),var(--b));color:#fff;border-bottom-right-radius:4px}
+.cu-bub.me{align-self:flex-start;background:var(--g);color:#fff;border-bottom-right-radius:4px}
 .cu-bub.th{align-self:flex-end;background:var(--soft);border-bottom-left-radius:4px}
 .cu-bub small{display:block;opacity:.7;font-size:9.5px;margin-top:3px}
 .cu-bub.pend{opacity:.6}
@@ -166,13 +166,13 @@ const CSS = `
 .cu-reddot{position:absolute;top:1px;left:4px;min-width:17px;height:17px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 0 0 2px rgba(255,255,255,.9);z-index:5;line-height:1}
 /* ===== واجهة المعلم (ملء الشاشة) ===== */
 .cu-overlay{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column}
-.cu-top{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;background:linear-gradient(135deg,#0e9f6e,#2563eb);color:#fff}
+.cu-top{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;background:#064e3b;color:#fff}
 .cu-top .tt{flex:1;font-size:15px;font-weight:900}.cu-top button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:7px 11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
 .cu-sync{font-size:10px;font-weight:800;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:99px}
 .cu-sync.warn{background:#fbbf24;color:#451a03}
 .cu-tabs{display:flex;gap:4px;padding:8px 10px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--bd);-webkit-overflow-scrolling:touch}
 .cu-tabs button{flex:0 0 auto;border:0;background:var(--soft);color:var(--mut);font:inherit;font-size:12px;font-weight:800;padding:8px 12px;border-radius:12px;cursor:pointer;white-space:nowrap;position:relative}
-.cu-tabs button.on{background:linear-gradient(135deg,var(--g),var(--b));color:#fff}
+.cu-tabs button.on{background:var(--g);color:#fff}
 .cu-cbar{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--bd)}
 .cu-cbar .cu-sel{flex:1;padding:8px 10px;font-size:12.5px}
 .cu-main{flex:1;overflow-y:auto;padding:12px 12px 90px;-webkit-overflow-scrolling:touch}
@@ -183,7 +183,7 @@ const CSS = `
 .cu-row{display:flex;gap:8px;align-items:center}.cu-row.wrap{flex-wrap:wrap}.cu-grow{flex:1}
 .cu-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cu-pill{border:1.5px solid var(--bd);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px;cursor:pointer}
-.cu-pill.on{background:linear-gradient(135deg,var(--g),var(--b));color:#fff;border-color:transparent}
+.cu-pill.on{background:var(--g);color:#fff;border-color:transparent}
 .cu-pill.neg{color:#b91c1c;border-color:#fecaca}.cu-pill.neg.on{background:#ef4444;color:#fff}
 .cu-g{border-collapse:separate;border-spacing:0;font-size:12px;min-width:100%}
 .cu-g th{position:sticky;top:0;background:var(--card);z-index:2;padding:7px 4px;font-size:10px;color:var(--mut);font-weight:800;border-bottom:1px solid var(--bd);min-width:64px;vertical-align:bottom}
@@ -202,6 +202,15 @@ const CSS = `
 @media print{body.cu-printing>*:not(#cuPrintArea){display:none!important}#cuPrintArea{display:block!important;direction:rtl;font-family:inherit;color:#000;background:#fff;padding:12px}
  #cuPrintArea table{width:100%;border-collapse:collapse}#cuPrintArea th,#cuPrintArea td{border:1px solid #999;padding:5px;font-size:11px;text-align:center}#cuPrintArea h2{margin:0 0 6px}}
 #cuPrintArea{display:none}
+
+.cu-root .ic{width:1.15em;height:1.15em}
+.cu-pod .m .ic{width:26px;height:26px}
+.cu-bdg .i .ic{width:28px;height:28px}
+.cu-empty .i .ic{width:46px;height:46px;color:var(--mut);opacity:.55}
+.ic-gold{color:#d4a017}.ic-silver{color:#94a3b8}.ic-bronze{color:#b45f2b}
+.cu-btn .ic,.cu-pill .ic{width:15px;height:15px}
+.cu-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cu-seg button .ic,.cu-tabs button .ic{width:16px;height:16px;vertical-align:-3px}
 `;
 function injectCss(){
   if($('cuCss')) return;
@@ -211,7 +220,7 @@ function injectCss(){
 /* ───────── مكوّنات واجهة عامة ───────── */
 const skel = (n = 3) => Array.from({length: n}, () => '<div class="cu-skel"></div>').join('');
 const emptyBox = (icon, title, sub) => `<div class="cu-empty"><div class="i">${icon}</div><b>${E(title)}</b>${sub ? `<div>${E(sub)}</div>` : ''}</div>`;
-const errBox = (msg, act, label) => `<div class="cu-err">⚠️ ${E(msg)}${act ? `<div style="margin-top:8px"><button class="cu-btn sm" data-act="${act}">${E(label || 'إعادة المحاولة')}</button></div>` : ''}</div>`;
+const errBox = (msg, act, label) => `<div class="cu-err"><svg class="ic"><use href="#i-triangle-alert"/></svg> ${E(msg)}${act ? `<div style="margin-top:8px"><button class="cu-btn sm" data-act="${act}">${E(label || 'إعادة المحاولة')}</button></div>` : ''}</div>`;
 const eb = (e, act) => (e && e.auth) ? errBox(e.message, 'relogin', 'تسجيل الدخول من جديد') : errBox((e && e.message) || e, act);
 const reLogin = () => { if(role() === 'student'){ if(typeof logoutStudent === 'function') logoutStudent(); } else if(typeof _doLogout === 'function') _doLogout(); };
 const stChip = st => { const s = STATE[st] || [st, 'gray']; return `<span class="cu-st ${s[1]}">${s[0]}</span>`; };
@@ -300,9 +309,9 @@ CU.renderStudent = function(host){
     host.addEventListener('input', e => { const t = e.target; if(t.dataset && t.dataset.q){ S.ans[t.dataset.q] = t.value; } });
   }
   host.innerHTML = `<div class="cu-seg" id="cuSeg">
-    <button data-act="seg" data-seg="comp">🏆 المسابقة</button>
-    <button data-act="seg" data-seg="asg">📝 الواجبات</button>
-    <button data-act="seg" data-seg="chat">💬 المعلم<span class="cu-dotb" id="cuUnread" style="display:none"></span></button>
+    <button data-act="seg" data-seg="comp"><svg class="ic"><use href="#i-trophy"/></svg> المسابقة</button>
+    <button data-act="seg" data-seg="asg"><svg class="ic"><use href="#i-square-pen"/></svg> الواجبات</button>
+    <button data-act="seg" data-seg="chat"><svg class="ic"><use href="#i-message-square"/></svg> المعلم<span class="cu-dotb" id="cuUnread" style="display:none"></span></button>
   </div><div id="cuBody"></div>`;
   sGo(S.seg || 'comp');
   clearInterval(S.timer);
@@ -351,8 +360,8 @@ async function sComp(force, soft){
     catch(e){ if(!soft) body.innerHTML = eb(e, 'retryComp'); return; }
   }
   if(!S.comps.length){
-    body.innerHTML = `<div class="cu-hero" style="opacity:.92"><h2>🏆 دوري فرسان القرآن</h2><div class="sub">30 يوماً من القرآن والعبادة والأخلاق</div></div>`
-      + emptyBox('🌙', 'المسابقة غير متاحة حالياً', 'لا توجد مسابقة نشطة لك الآن. سيُعلمك معلمك عند بدء مسابقة جديدة بإذن الله.');
+    body.innerHTML = `<div class="cu-hero" style="opacity:.92"><h2><svg class="ic"><use href="#i-trophy"/></svg> دوري فرسان القرآن</h2><div class="sub">30 يوماً من القرآن والعبادة والأخلاق</div></div>`
+      + emptyBox('<svg class="ic"><use href="#i-moon"/></svg>', 'المسابقة غير متاحة حالياً', 'لا توجد مسابقة نشطة لك الآن. سيُعلمك معلمك عند بدء مسابقة جديدة بإذن الله.');
     return;
   }
   const cur = S.comps.find(c => c.id === S.cid) || S.comps[0]; S.cid = cur.id;
@@ -374,19 +383,19 @@ function sRenderComp(){
   const days = Math.round((new Date(c.end_date) - new Date(c.start_date)) / 864e5) + 1;
   const todayS = ymd(new Date());
   let when = '';
-  if(c.state === 'running') when = `⏳ المتبقي ${AD(c.days_left)} ${c.days_left === 1 ? 'يوم' : 'أيام'}`;
-  else if(c.state === 'upcoming') { const n = Math.max(1, Math.ceil((new Date(c.start_date) - new Date(todayS)) / 864e5)); when = `🚀 تبدأ بعد ${AD(n)} ${n === 1 ? 'يوم' : 'أيام'}`; }
-  else if(c.state === 'paused') when = '⏸ متوقفة مؤقتاً';
-  else when = '🏁 انتهت';
+  if(c.state === 'running') when = `<svg class="ic"><use href="#i-hourglass"/></svg> المتبقي ${AD(c.days_left)} ${c.days_left === 1 ? 'يوم' : 'أيام'}`;
+  else if(c.state === 'upcoming') { const n = Math.max(1, Math.ceil((new Date(c.start_date) - new Date(todayS)) / 864e5)); when = `<svg class="ic"><use href="#i-zap"/></svg> تبدأ بعد ${AD(n)} ${n === 1 ? 'يوم' : 'أيام'}`; }
+  else if(c.state === 'paused') when = '<svg class="ic"><use href="#i-pause"/></svg> متوقفة مؤقتاً';
+  else when = '<svg class="ic"><use href="#i-flag"/></svg> انتهت';
   const hidden = lb.ranking_hidden;
   let h = '';
   if(S.comps.length > 1) h += `<div class="cu-chips" style="margin:0 0 10px">${S.comps.map(x => `<button class="cu-pill ${x.id === c.id ? 'on' : ''}" data-act="pick" data-id="${x.id}">${E(x.name)}</button>`).join('')}</div>`;
-  h += `<div class="cu-hero"><h2>🏆 ${E(c.name)}</h2><div class="sub">${E(c.description || (AD(days) + ' يوماً من القرآن والعبادة والأخلاق'))}</div>
+  h += `<div class="cu-hero"><h2><svg class="ic"><use href="#i-trophy"/></svg> ${E(c.name)}</h2><div class="sub">${E(c.description || (AD(days) + ' يوماً من القرآن والعبادة والأخلاق'))}</div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><div class="big">${NF(det.total)}</div><div style="font-size:11px;opacity:.92;margin-top:2px">مجموع نقاطك</div></div>
     <div style="text-align:left"><span class="cu-chip">${STATE[c.state] ? STATE[c.state][0] : ''}</span></div></div>
-    <div class="row"><span class="cu-chip">📅 ${fmtD(c.start_date)} ← ${fmtD(c.end_date)}</span><span class="cu-chip">${when}</span>${det.level && c.settings && c.settings.levels !== false ? `<span class="cu-chip">المستوى: ${E(det.level)}</span>` : ''}${det.target_note ? `<span class="cu-chip">🎯 ${E(det.target_note)}</span>` : ''}</div></div>`;
-  if(c.state === 'ended') h += `<div class="cu-warn" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46">🏁 انتهت المسابقة — هذه نتائجك النهائية${det.rank ? ' ومركزك النهائي <b>' + AD(det.rank) + '</b> من ' + AD(det.participants) : ''}.</div>`;
-  if(c.state === 'upcoming') h += `<div class="cu-warn">المسابقة لم تبدأ بعد؛ تبدأ بتاريخ ${fmtD(c.start_date)} — استعد! 💪</div>`;
+    <div class="row"><span class="cu-chip"><svg class="ic"><use href="#i-calendar"/></svg> ${fmtD(c.start_date)} ← ${fmtD(c.end_date)}</span><span class="cu-chip">${when}</span>${det.level && c.settings && c.settings.levels !== false ? `<span class="cu-chip">المستوى: ${E(det.level)}</span>` : ''}${det.target_note ? `<span class="cu-chip"><svg class="ic"><use href="#i-target"/></svg> ${E(det.target_note)}</span>` : ''}</div></div>`;
+  if(c.state === 'ended') h += `<div class="cu-warn" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46"><svg class="ic"><use href="#i-flag"/></svg> انتهت المسابقة — هذه نتائجك النهائية${det.rank ? ' ومركزك النهائي <b>' + AD(det.rank) + '</b> من ' + AD(det.participants) : ''}.</div>`;
+  if(c.state === 'upcoming') h += `<div class="cu-warn">المسابقة لم تبدأ بعد؛ تبدأ بتاريخ ${fmtD(c.start_date)} — استعد! </div>`;
 
   /* الترتيب */
   h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>ترتيبي</div>`;
@@ -394,11 +403,11 @@ function sRenderComp(){
   else {
     const dl = me && me.delta != null ? (me.delta > 0 ? `<span class="cu-delta up">▲ تقدّمت ${AD(me.delta)} ${me.delta === 1 ? 'مركز' : 'مراكز'}</span>` : me.delta < 0 ? `<span class="cu-delta dn">▼ تراجعت ${AD(-me.delta)}</span>` : `<span class="cu-delta eq">● ثابت</span>`) : '';
     h += `<div class="cu-grid2"><div class="cu-stat"><b>#${AD(det.rank)}</b><span>مركزك من ${AD(det.participants)} مشارك</span></div><div class="cu-stat"><b>${NF(det.total)}</b><span>نقطة</span></div></div>
-      <div class="cu-mut" style="margin-top:8px">${det.rank > 1 && det.gap != null ? 'يفصلك <b>' + NF(det.gap) + '</b> نقطة عن المركز الذي يسبقك. ' : det.rank === 1 ? '🥇 أنت في الصدارة — حافظ عليها! ' : ''}${dl}</div>`;
+      <div class="cu-mut" style="margin-top:8px">${det.rank > 1 && det.gap != null ? 'يفصلك <b>' + NF(det.gap) + '</b> نقطة عن المركز الذي يسبقك. ' : det.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg> أنت في الصدارة — حافظ عليها! ' : ''}${dl}</div>`;
     const top = rows.slice(0, 3);
     if(top.length){
       const order = [top[1], top[0], top[2]].filter(Boolean); const cls = x => 'p' + Math.min(3, x.rank);
-      h += `<div class="cu-podium" style="margin-top:12px">${order.map(x => `<div class="cu-pod ${cls(x)}"><div class="m">${x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : '🥉'}</div><div class="n">${E(x.name)}${x.me ? ' (أنت)' : ''}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div>`;
+      h += `<div class="cu-podium" style="margin-top:12px">${order.map(x => `<div class="cu-pod ${cls(x)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}${x.me ? ' (أنت)' : ''}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div>`;
     }
     const levels = [...new Set(rows.map(r => r.level).filter(Boolean))];
     const showLv = c.settings && c.settings.levels !== false && levels.length > 1;
@@ -414,7 +423,7 @@ function sRenderComp(){
   /* تفاصيل النقاط */
   h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>تفاصيل نقاطي</div>${(det.categories || []).map(g => {
     const pct = g.possible > 0 ? Math.round(100 * g.total / g.possible) : 0;
-    return `<div style="margin-bottom:9px"><div class="cu-row" style="justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:3px"><span>${g.kind === 'bonus' ? '⭐ ' : ''}${E(g.name)}</span><span>${NF(g.total)} <span class="cu-mut">/ ${NF(g.possible)}</span></span></div>${bar(pct)}</div>`;
+    return `<div style="margin-bottom:9px"><div class="cu-row" style="justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:3px"><span>${g.kind === 'bonus' ? '<svg class="ic"><use href="#i-star"/></svg> ' : ''}${E(g.name)}</span><span>${NF(g.total)} <span class="cu-mut">/ ${NF(g.possible)}</span></span></div>${bar(pct)}</div>`;
   }).join('') || '<div class="cu-mut">لا توجد مجالات.</div>'}
     <button class="cu-btn sec full" data-act="toggleEnt">${S.showEnt ? 'إخفاء' : 'عرض'} سجل نقاطي وأسبابها (${AD((det.entries || []).length)})</button>
     ${S.showEnt ? ((det.entries || []).length ? (det.entries || []).map(e => `<div class="cu-ent"><div><b>${E(e.category)}</b>${e.reason ? '<div class="cu-mut">' + E(e.reason) + '</div>' : ''}<div class="cu-mut">${fmtD(e.date)} · الأسبوع ${AD(e.week)}${e.type !== 'eval' ? ' · تعديل من المعلم' : ''}</div></div><div class="pt ${e.points < 0 ? 'neg' : 'pos'}">${SG(e.points)}</div></div>`).join('') : '<div class="cu-mut" style="margin-top:8px">لا توجد نقاط مسجلة بعد.</div>') : ''}</div>`;
@@ -428,11 +437,11 @@ function sRenderComp(){
   }).join('')}<div class="cu-mut" style="margin-top:6px">المجموع الكلي: <b>${NF(det.total)}</b> نقطة</div></div>`;
 
   /* الشارات */
-  if((det.badges || []).length) h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>شارات المسابقة</div><div class="cu-badges">${det.badges.map(b => `<div class="cu-bdg ${b.earned ? 'on' : ''}"><div class="i">${b.icon}</div><div class="n">${E(b.name)}</div><div class="pr">${b.earned ? '✅ حصلت عليها' : AD(b.progress) + '٪'}</div></div>`).join('')}</div><div class="cu-mut" style="margin-top:8px">تُمنح الشارة عند بلوغ ٨٠٪ من نقاط مجالها خلال الأسابيع المنقضية.</div></div>`;
+  if((det.badges || []).length) h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>شارات المسابقة</div><div class="cu-badges">${det.badges.map(b => `<div class="cu-bdg ${b.earned ? 'on' : ''}"><div class="i">${b.icon}</div><div class="n">${E(b.name)}</div><div class="pr">${b.earned ? '<svg class="ic"><use href="#i-circle-check"/></svg> حصلت عليها' : AD(b.progress) + '٪'}</div></div>`).join('')}</div><div class="cu-mut" style="margin-top:8px">تُمنح الشارة عند بلوغ ٨٠٪ من نقاط مجالها خلال الأسابيع المنقضية.</div></div>`;
 
   /* تحفيز */
   h += `<div class="cu-msg">${E(MOTIV[(dayOfYear() + (det.student_id ? String(det.student_id).length : 0)) % MOTIV.length])}</div>
-    <div class="cu-mut" style="text-align:center;margin-top:10px">آخر تحديث ${S.stamp ? AD(S.stamp.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})) : ''} · <a href="#" data-act="refresh" style="color:var(--g);font-weight:800">تحديث 🔄</a></div>`;
+    <div class="cu-mut" style="text-align:center;margin-top:10px">آخر تحديث ${S.stamp ? AD(S.stamp.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})) : ''} · <a href="#" data-act="refresh" style="color:var(--g);font-weight:800">تحديث <svg class="ic"><use href="#i-refresh-cw"/></svg></a></div>`;
   body.innerHTML = staleHtml() + h;
 }
 
@@ -441,12 +450,12 @@ async function sAsg(){
   const body = $('cuBody'); if(!body) return;
   body.innerHTML = skel(3);
   try { S.asg = (await api('asg_list')).rows; } catch(e){ body.innerHTML = eb(e, 'asgBack'); return; }
-  if(!S.asg.length){ body.innerHTML = emptyBox('📝', 'لا توجد واجبات حالياً', 'ستظهر هنا الواجبات التي ينشرها معلمك.'); return; }
+  if(!S.asg.length){ body.innerHTML = emptyBox('<svg class="ic"><use href="#i-square-pen"/></svg>', 'لا توجد واجبات حالياً', 'ستظهر هنا الواجبات التي ينشرها معلمك.'); return; }
   body.innerHTML = S.asg.map(a => {
     const my = a.my, due = a.due_at ? new Date(a.due_at) : null, late = due && due < new Date();
     const st = my ? (my.pending_manual ? `<span class="cu-st amber">بانتظار تصحيح المعلم</span>` : `<span class="cu-st green">الدرجة ${NF(my.score)} / ${NF(my.max)}</span>`)
       : (a.status === 'closed' ? `<span class="cu-st slate">مغلق</span>` : late && !(a.settings && a.settings.allow_late) ? `<span class="cu-st slate">انتهى الموعد</span>` : `<span class="cu-st blue">لم تُحلّ بعد</span>`);
-    return `<div class="cu-card" data-act="asgOpen" data-id="${a.id}" style="cursor:pointer"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14px">📝 ${E(a.title)}</b>${st}</div>
+    return `<div class="cu-card" data-act="asgOpen" data-id="${a.id}" style="cursor:pointer"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14px"><svg class="ic"><use href="#i-square-pen"/></svg> ${E(a.title)}</b>${st}</div>
       ${a.description ? `<div class="cu-mut" style="margin-top:4px">${E(a.description)}</div>` : ''}
       <div class="cu-mut" style="margin-top:6px">${AD(a.questions)} أسئلة · ${NF(a.max_score)} درجة${due ? ' · آخر موعد ' + fmtT(a.due_at) : ''}</div></div>`;
   }).join('');
@@ -459,11 +468,11 @@ async function sAsgOpen(id){
 function sAsgForm(){
   const body = $('cuBody'), r = S.asgOpen; if(!r) return;
   const a = r.assignment, sub = r.submission;
-  let h = `<button class="cu-btn sec sm" data-act="asgBack" style="margin-bottom:10px">→ رجوع للواجبات</button><div class="cu-card"><div class="cu-h">📝 ${E(a.title)}</div>${a.description ? `<div class="cu-mut">${E(a.description)}</div>` : ''}
+  let h = `<button class="cu-btn sec sm" data-act="asgBack" style="margin-bottom:10px">→ رجوع للواجبات</button><div class="cu-card"><div class="cu-h"><svg class="ic"><use href="#i-square-pen"/></svg> ${E(a.title)}</div>${a.description ? `<div class="cu-mut">${E(a.description)}</div>` : ''}
     <div class="cu-mut" style="margin-top:6px">${a.due_at ? 'آخر موعد: ' + fmtT(a.due_at) : 'بدون موعد محدد'} · ${NF(a.max_score)} درجة</div></div>`;
   if(sub){
     h += `<div class="cu-hero" style="padding:14px"><div class="sub" style="margin:0">${sub.pending_manual ? 'تم التسليم — بانتظار تصحيح الأسئلة المقالية' : 'نتيجتك'}</div><div class="big">${NF(sub.score)} <span style="font-size:15px">/ ${NF(sub.max)}</span></div>${sub.late ? '<div class="cu-chip" style="margin-top:8px">سُلّم متأخراً</div>' : ''}</div>`;
-    if(sub.feedback) h += `<div class="cu-card"><div class="cu-h">💬 ملاحظة المعلم</div><div style="font-size:13px;line-height:1.8">${E(sub.feedback)}</div></div>`;
+    if(sub.feedback) h += `<div class="cu-card"><div class="cu-h"><svg class="ic"><use href="#i-message-square"/></svg> ملاحظة المعلم</div><div style="font-size:13px;line-height:1.8">${E(sub.feedback)}</div></div>`;
   }
   h += r.questions.map((q, i) => {
     const mine = sub ? (sub.answers || {})[q.id] : S.ans[q.id];
@@ -474,7 +483,7 @@ function sAsgForm(){
       const cls = sub ? (rev && k === q.correct ? 'right' : picked && rev && k !== q.correct ? 'wrong' : picked ? 'on' : '') : (picked ? 'on' : '');
       return `<div class="cu-opt ${cls}" ${sub ? '' : `data-act="opt" data-q="${q.id}" data-i="${k}"`}>${picked ? '●' : '○'} ${E(o)}</div>`;
     }).join('');
-    else if(q.qtype === 'truefalse') inner = `<div class="cu-grid2">${[[1, '✅ صحيح', true], [0, '❌ خطأ', false]].map(o => {
+    else if(q.qtype === 'truefalse') inner = `<div class="cu-grid2">${[[1, '<svg class="ic"><use href="#i-circle-check"/></svg> صحيح', true], [0, '<svg class="ic"><use href="#i-circle-x"/></svg> خطأ', false]].map(o => {
       const picked = mine === o[2]; const rev = sub && q.correct !== undefined && q.correct !== null;
       const cls = sub ? (rev && o[2] === q.correct ? 'right' : picked && rev ? 'wrong' : picked ? 'on' : '') : (picked ? 'on' : '');
       return `<div class="cu-opt ${cls}" style="justify-content:center" ${sub ? '' : `data-act="tf" data-q="${q.id}" data-v="${o[0]}"`}>${o[1]}</div>`; }).join('')}</div>`;
@@ -484,7 +493,7 @@ function sAsgForm(){
   }).join('');
   if(!sub){
     const closed = a.status === 'closed';
-    h += closed ? errBox('الواجب مغلق ولا يقبل إجابات.') : `<button class="cu-btn full" data-act="asgSubmit">📤 تسليم الواجب</button><div class="cu-mut" style="text-align:center;margin-top:8px">لا يمكن تعديل الإجابات بعد التسليم.</div>`;
+    h += closed ? errBox('الواجب مغلق ولا يقبل إجابات.') : `<button class="cu-btn full" data-act="asgSubmit"><svg class="ic"><use href="#i-upload"/></svg> تسليم الواجب</button><div class="cu-mut" style="text-align:center;margin-top:8px">لا يمكن تعديل الإجابات بعد التسليم.</div>`;
   }
   body.innerHTML = h;
 }
@@ -511,7 +520,7 @@ async function sAsgSubmit(){
 const T = {el: null, tab: 'comps', comps: null, cid: null, comp: null, roster: null, defaults: null, today: null, lb: null,
            G: {date: null, data: null, orig: {}, edits: {}, state: {}, focus: null}, P: {sids: new Set(), cats: new Set(), amt: '', reason: '', date: '', q: ''},
            pts: null, outbox: [], flushing: false, timer: null, chat: {sid: null, name: '', rows: [], last: 0, pend: []}, rep: null, repMode: 'all', repWeek: 1, repSid: ''};
-const TABS = [['comps', '🏆 المسابقات'], ['board', '📊 الترتيب'], ['grid', '📝 التقييم'], ['pts', '➕ النقاط'], ['asg', '📋 الواجبات'], ['chat', '💬 المحادثات'], ['rep', '📈 التقارير']];
+const TABS = [['comps', '<svg class="ic"><use href="#i-trophy"/></svg> المسابقات'], ['board', '<svg class="ic"><use href="#i-chart-column"/></svg> الترتيب'], ['grid', '<svg class="ic"><use href="#i-square-pen"/></svg> التقييم'], ['pts', '<svg class="ic"><use href="#i-plus"/></svg> النقاط'], ['asg', '<svg class="ic"><use href="#i-clipboard-list"/></svg> الواجبات'], ['chat', '<svg class="ic"><use href="#i-message-square"/></svg> المحادثات'], ['rep', '<svg class="ic"><use href="#i-trending-up"/></svg> التقارير']];
 const NEEDS_COMP = ['board', 'grid', 'pts', 'rep'];
 const OB_KEY = 'ridwan_comp_outbox';
 function obLoad(){ try { return JSON.parse(localStorage.getItem(OB_KEY) || '[]'); } catch(e){ return []; } }
@@ -528,7 +537,7 @@ function syncBadge(){
   const s = $('cuSync'); if(!s) return;
   const n = T.outbox.filter(x => x.uid === myId()).length;
   s.className = 'cu-sync' + (n || !online() ? ' warn' : '');
-  s.textContent = !online() ? (n ? '📴 بلا اتصال · ' + AD(n) + ' لم تُزامن' : '📴 بلا اتصال') : n ? '⏳ ' + AD(n) + ' لم تُزامن — اضغط للمزامنة' : '✅ متزامن';
+  s.textContent = !online() ? (n ? 'بلا اتصال · ' + AD(n) + ' لم تُزامن' : 'بلا اتصال') : n ? '' + AD(n) + ' لم تُزامن — اضغط للمزامنة' : 'متزامن';
 }
 
 CU.open = async function(tab){
@@ -537,7 +546,7 @@ CU.open = async function(tab){
   if(T.el) T.el.remove();
   T.outbox = obLoad();
   const el = document.createElement('div'); el.className = 'cu-overlay cu-root'; el.id = 'cuOverlay';
-  el.innerHTML = `<div class="cu-top"><button data-act="close">✕</button><div class="tt">🏆 دوري فرسان القرآن</div><span class="cu-sync" id="cuSync" data-act="flush" style="cursor:pointer"></span><button data-act="reload">🔄</button></div>
+  el.innerHTML = `<div class="cu-top"><button data-act="close"><svg class="ic"><use href="#i-x"/></svg></button><div class="tt"><svg class="ic"><use href="#i-trophy"/></svg> دوري فرسان القرآن</div><span class="cu-sync" id="cuSync" data-act="flush" style="cursor:pointer"></span><button data-act="reload"><svg class="ic"><use href="#i-refresh-cw"/></svg></button></div>
     <div class="cu-tabs" id="cuTabs">${TABS.map(t => `<button data-act="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
     <div class="cu-cbar" id="cuCbar" style="display:none"></div><div class="cu-main" id="cuMain"></div>`;
   document.body.appendChild(el); T.el = el;
@@ -588,7 +597,7 @@ function tCbar(){
 function tMarkTabs(){ T.el.querySelectorAll('#cuTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === T.tab)); }
 function tNeedComp(){
   if(T.cid && T.comp) return true;
-  $('cuMain').innerHTML = emptyBox('🏆', 'لا توجد مسابقة بعد', 'أنشئ مسابقة جديدة من تبويب «المسابقات» أولاً.') + `<button class="cu-btn full" data-act="tab" data-t="comps">إلى المسابقات</button>`;
+  $('cuMain').innerHTML = emptyBox('<svg class="ic"><use href="#i-trophy"/></svg>', 'لا توجد مسابقة بعد', 'أنشئ مسابقة جديدة من تبويب «المسابقات» أولاً.') + `<button class="cu-btn full" data-act="tab" data-t="comps">إلى المسابقات</button>`;
   return false;
 }
 async function tGo(tab){
@@ -657,22 +666,22 @@ async function tComps(){
   await tLoadComps();
   const main = $('cuMain'); const rows = T.comps;
   let h = `<button class="cu-btn full" data-act="new" style="margin-bottom:12px">＋ مسابقة جديدة</button>`;
-  if(!rows.length) h += emptyBox('🏆', 'لا توجد مسابقات بعد', 'أنشئ أول مسابقة، حدّد طلابها ومجالات التقييم ثم انشرها.');
+  if(!rows.length) h += emptyBox('<svg class="ic"><use href="#i-trophy"/></svg>', 'لا توجد مسابقات بعد', 'أنشئ أول مسابقة، حدّد طلابها ومجالات التقييم ثم انشرها.');
   h += rows.map(c => {
     const hq = c.halaqa_ids.map(hqName).join('، ');
     const acts = [];
     acts.push(`<button class="cu-btn sm" data-act="open" data-id="${c.id}">فتح</button>`);
     if(c.can_manage){
-      if(c.state !== 'ended') acts.push(`<button class="cu-btn sec sm" data-act="edit" data-id="${c.id}">✏️ تعديل</button>`);
-      if(c.state === 'draft') acts.push(`<button class="cu-btn sm" data-act="status" data-id="${c.id}" data-s="active">🚀 نشر</button>`, `<button class="cu-btn red sm" data-act="del" data-id="${c.id}">🗑</button>`);
-      if(c.state === 'running' || c.state === 'upcoming') acts.push(`<button class="cu-btn amb sm" data-act="status" data-id="${c.id}" data-s="paused">⏸ إيقاف</button>`);
-      if(c.state === 'paused') acts.push(`<button class="cu-btn sm" data-act="status" data-id="${c.id}" data-s="active">▶ استئناف</button>`);
-      if(['running', 'upcoming', 'paused'].includes(c.state)) acts.push(`<button class="cu-btn red sm" data-act="status" data-id="${c.id}" data-s="ended">🏁 إنهاء</button>`);
+      if(c.state !== 'ended') acts.push(`<button class="cu-btn sec sm" data-act="edit" data-id="${c.id}"><svg class="ic"><use href="#i-pencil"/></svg> تعديل</button>`);
+      if(c.state === 'draft') acts.push(`<button class="cu-btn sm" data-act="status" data-id="${c.id}" data-s="active"><svg class="ic"><use href="#i-zap"/></svg> نشر</button>`, `<button class="cu-btn red sm" data-act="del" data-id="${c.id}"><svg class="ic"><use href="#i-trash-2"/></svg></button>`);
+      if(c.state === 'running' || c.state === 'upcoming') acts.push(`<button class="cu-btn amb sm" data-act="status" data-id="${c.id}" data-s="paused"><svg class="ic"><use href="#i-pause"/></svg> إيقاف</button>`);
+      if(c.state === 'paused') acts.push(`<button class="cu-btn sm" data-act="status" data-id="${c.id}" data-s="active"><svg class="ic"><use href="#i-play"/></svg> استئناف</button>`);
+      if(['running', 'upcoming', 'paused'].includes(c.state)) acts.push(`<button class="cu-btn red sm" data-act="status" data-id="${c.id}" data-s="ended"><svg class="ic"><use href="#i-flag"/></svg> إنهاء</button>`);
       if(c.state === 'ended' && role() !== 'teacher') acts.push(`<button class="cu-btn amb sm" data-act="status" data-id="${c.id}" data-s="reopen">↩ إعادة فتح</button>`);
     }
     return `<div class="cu-card"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14.5px">${E(c.name)}</b>${stChip(c.state)}</div>
       ${c.description ? `<div class="cu-mut" style="margin-top:3px">${E(c.description)}</div>` : ''}
-      <div class="cu-mut" style="margin-top:6px">📅 ${fmtD(c.start_date)} ← ${fmtD(c.end_date)} · ${AD(c.weeks_total)} أسابيع<br>👥 ${AD(c.participants)} مشارك · 📖 ${E(hq)}${!c.can_manage ? '<br>🔒 للعرض والتقييم فقط (مسابقة متعددة الحلقات)' : ''}</div>
+      <div class="cu-mut" style="margin-top:6px"><svg class="ic"><use href="#i-calendar"/></svg> ${fmtD(c.start_date)} ← ${fmtD(c.end_date)} · ${AD(c.weeks_total)} أسابيع<br><svg class="ic"><use href="#i-users"/></svg> ${AD(c.participants)} مشارك · <svg class="ic"><use href="#i-book-open"/></svg> ${E(hq)}${!c.can_manage ? '<br><svg class="ic"><use href="#i-lock"/></svg> للعرض والتقييم فقط (مسابقة متعددة الحلقات)' : ''}</div>
       <div class="cu-row wrap" style="margin-top:10px">${acts.join('')}</div></div>`;
   }).join('');
   main.innerHTML = h;
@@ -712,7 +721,7 @@ async function tForm(id){
 }
 function fRender(m){
   const ro = T.roster, isT = role() === 'teacher', locked = F.id && T.comp && T.comp.competition.state !== 'draft' && T.comp.competition.state !== 'upcoming';
-  m.querySelector('.cu-sheet').innerHTML = `<h3>${F.id ? '✏️ تعديل المسابقة' : '🏆 مسابقة جديدة'}</h3>
+  m.querySelector('.cu-sheet').innerHTML = `<h3>${F.id ? '<svg class="ic"><use href="#i-pencil"/></svg> تعديل المسابقة' : '<svg class="ic"><use href="#i-trophy"/></svg> مسابقة جديدة'}</h3>
     <div class="cu-card"><div class="cu-h">المعلومات الأساسية</div>
       <label class="cu-lbl">اسم المسابقة</label><input class="cu-in" data-f="name" value="${E(F.name)}" placeholder="مثال: دوري فرسان القرآن" maxlength="80">
       <label class="cu-lbl">وصف (اختياري)</label><textarea class="cu-ta" data-f="desc" placeholder="30 يوماً من القرآن والعبادة والأخلاق" maxlength="500">${E(F.desc)}</textarea>
@@ -728,22 +737,22 @@ function fRender(m){
       <label class="cu-lbl">الحد الأقصى للمكافآت الإضافية أسبوعياً</label><input class="cu-in" type="number" min="0" max="100" data-s="bonus_weekly_cap" value="${F.settings.bonus_weekly_cap}">
       <div class="cu-lbl">خيارات المكافآت الجاهزة (للتسريع)</div><div id="fItems"></div></div>
     <div id="fErr" class="cu-err" style="display:none"></div>
-    <div class="cu-grid2"><button class="cu-btn sec" data-act="f_preview">👁 معاينة</button><button class="cu-btn sec" data-act="f_close">إلغاء</button></div>
-    <div class="cu-grid2" style="margin-top:8px"><button class="cu-btn" data-act="f_save">💾 ${F.id ? 'حفظ التعديلات' : 'حفظ كمسودة'}</button>${F.status === 'draft' ? '<button class="cu-btn" data-act="f_pub" style="background:linear-gradient(135deg,#d97706,#ea580c)">🚀 حفظ ونشر</button>' : '<span></span>'}</div>`;
+    <div class="cu-grid2"><button class="cu-btn sec" data-act="f_preview"><svg class="ic"><use href="#i-eye"/></svg> معاينة</button><button class="cu-btn sec" data-act="f_close">إلغاء</button></div>
+    <div class="cu-grid2" style="margin-top:8px"><button class="cu-btn" data-act="f_save"><svg class="ic"><use href="#i-save"/></svg> ${F.id ? 'حفظ التعديلات' : 'حفظ كمسودة'}</button>${F.status === 'draft' ? '<button class="cu-btn" data-act="f_pub" style="background:linear-gradient(135deg,#d97706,#ea580c)"><svg class="ic"><use href="#i-zap"/></svg> حفظ ونشر</button>' : '<span></span>'}</div>`;
   if(!m.dataset.fb){ m.dataset.fb = '1'; m.addEventListener('input', fInput); m.addEventListener('change', fInput); }
   fHq(isT); fParts(); fCats(); fItems(); fDays();
 }
 function fDays(){ const e = $('fDays'); if(!e) return; const n = Math.round((new Date(F.end) - new Date(F.start)) / 864e5) + 1; e.textContent = n > 0 ? '= ' + AD(n) + ' يوماً (' + AD(Math.ceil(n / 7)) + ' أسابيع)' : ''; }
 function fHq(isT){
   const ro = T.roster; const box = $('fHq'); if(!box) return;
-  box.innerHTML = ro.halaqat.length ? ro.halaqat.map(h => `<label class="cu-row" style="padding:6px 0"><input type="checkbox" data-h="${E(h.id)}" ${F.halaqas.has(String(h.id)) ? 'checked' : ''} ${isT || (F.id && T.comp && T.comp.competition.state === 'running') ? 'disabled' : ''}> <span style="font-weight:800;font-size:13px">📖 ${E(h.name)}</span></label>`).join('')
+  box.innerHTML = ro.halaqat.length ? ro.halaqat.map(h => `<label class="cu-row" style="padding:6px 0"><input type="checkbox" data-h="${E(h.id)}" ${F.halaqas.has(String(h.id)) ? 'checked' : ''} ${isT || (F.id && T.comp && T.comp.competition.state === 'running') ? 'disabled' : ''}> <span style="font-weight:800;font-size:13px"><svg class="ic"><use href="#i-book-open"/></svg> ${E(h.name)}</span></label>`).join('')
     : '<div class="cu-mut">لا توجد حلقات.</div>';
   if(isT) box.insertAdjacentHTML('beforeend', '<div class="cu-mut">المعلم ينشئ مسابقات لحلقته فقط. المسابقات متعددة الحلقات للمشرف.</div>');
 }
 function fParts(){
   const box = $('fParts'); if(!box) return; const ro = T.roster;
   const groups = [...F.halaqas].map(hid => ({hid, name: hqName(hid), list: (ro.students || []).filter(s => String(s.halaqa_id) === hid)}));
-  box.innerHTML = groups.length ? groups.map(g => `<div style="margin-bottom:10px"><div class="cu-row" style="justify-content:space-between"><b style="font-size:12.5px">📖 ${E(g.name)}</b><button class="cu-pill" data-act="f_partall" data-h="${E(g.hid)}">تحديد/إلغاء الكل</button></div>
+  box.innerHTML = groups.length ? groups.map(g => `<div style="margin-bottom:10px"><div class="cu-row" style="justify-content:space-between"><b style="font-size:12.5px"><svg class="ic"><use href="#i-book-open"/></svg> ${E(g.name)}</b><button class="cu-pill" data-act="f_partall" data-h="${E(g.hid)}">تحديد/إلغاء الكل</button></div>
     ${g.list.length ? g.list.map(s => { const p = F.parts.get(s.id); return `<div class="cu-row" style="padding:6px 0;border-bottom:1px solid var(--bd)"><input type="checkbox" data-sid="${E(s.id)}" ${p ? 'checked' : ''}><span class="cu-grow" style="font-size:12.5px;font-weight:700">${E(s.name)}${s.has_account ? '' : ' <span class="cu-mut">(بلا حساب دخول)</span>'}</span>
       ${F.settings.levels && p ? `<select class="cu-sel" style="width:96px;padding:5px 6px;font-size:11px" data-lv="${E(s.id)}">${LEVELS.map(l => `<option ${p.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}</div>
       ${p ? `<input class="cu-in" style="margin:4px 0 2px;padding:6px 10px;font-size:11.5px" data-pn="${E(s.id)}" value="${E(p.note || '')}" maxlength="200" placeholder="هدفه الخاص (اختياري) مثل: ٥ أسطر يومياً — لمراعاة مستواه">` : ''}`; }).join('') : '<div class="cu-mut">لا يوجد طلاب في هذه الحلقة (تأكد من مزامنتها).</div>'}</div>`).join('')
@@ -758,13 +767,13 @@ function fCats(){
       <input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-cm="${i}" value="${c.weekly_max_points}" title="الحد الأسبوعي">
       <input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-cd="${i}" value="${c.daily_max_points == null ? '' : c.daily_max_points}" placeholder="${NF(Number(c.weekly_max_points || 0) / 5)}" title="الحد اليومي (فارغ = الأسبوعي ÷ ٥)">
       <div style="display:flex;flex-direction:column;gap:2px"><button class="cu-pill" style="padding:1px 7px" data-act="f_catup" data-i="${i}">▲</button><button class="cu-pill" style="padding:1px 7px" data-act="f_catdn" data-i="${i}">▼</button></div>
-      <button class="cu-btn red sm" data-act="f_catdel" data-i="${i}">✕</button></div>${c.kind === 'bonus' ? '<div class="cu-mut" style="font-size:10px">⭐ مجال مكافآت (يُستخدم من لوحة النقاط)</div>' : ''}`).join('')
+      <button class="cu-btn red sm" data-act="f_catdel" data-i="${i}"><svg class="ic"><use href="#i-x"/></svg></button></div>${c.kind === 'bonus' ? '<div class="cu-mut" style="font-size:10px"><svg class="ic"><use href="#i-star"/></svg> مجال مكافآت (يُستخدم من لوحة النقاط)</div>' : ''}`).join('')
     + `<div class="cu-row wrap" style="margin-top:10px"><button class="cu-btn sec sm" data-act="f_catadd">＋ إضافة مجال</button><button class="cu-btn sec sm" data-act="f_catreset">↺ الافتراضي</button><span class="cu-mut">المجموع الأسبوعي: <b style="color:var(--ink)">${NF(core)}</b></span></div>`;
 }
 function fItems(){
   const box = $('fItems'); if(!box) return;
-  box.innerHTML = F.settings.bonus_items.map((it, i) => `<div class="cu-row" style="margin-bottom:6px"><input class="cu-in" style="flex:1;padding:8px" data-in="${i}" value="${E(it.name)}" placeholder="مثال: صيام تطوع اختياري"><input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-ip="${i}" value="${it.points}"><button class="cu-btn red sm" data-act="f_itemdel" data-i="${i}">✕</button></div>`).join('')
-    + `<button class="cu-btn sec sm" data-act="f_itemadd">＋ إضافة خيار</button><div class="cu-mut" style="margin-top:6px">⚠️ الصيام اختياري تماماً ويراعي العمر والصحة وموافقة ولي الأمر؛ يمكن استبداله بعمل خير مناسب.</div>`;
+  box.innerHTML = F.settings.bonus_items.map((it, i) => `<div class="cu-row" style="margin-bottom:6px"><input class="cu-in" style="flex:1;padding:8px" data-in="${i}" value="${E(it.name)}" placeholder="مثال: صيام تطوع اختياري"><input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-ip="${i}" value="${it.points}"><button class="cu-btn red sm" data-act="f_itemdel" data-i="${i}"><svg class="ic"><use href="#i-x"/></svg></button></div>`).join('')
+    + `<button class="cu-btn sec sm" data-act="f_itemadd">＋ إضافة خيار</button><div class="cu-mut" style="margin-top:6px"><svg class="ic"><use href="#i-triangle-alert"/></svg> الصيام اختياري تماماً ويراعي العمر والصحة وموافقة ولي الأمر؛ يمكن استبداله بعمل خير مناسب.</div>`;
 }
 function fInput(e){
   const t = e.target; if(!F) return;
@@ -802,9 +811,9 @@ function fPreview(m){
   const e = fCheck(); const er = $('fErr');
   if(e){ er.textContent = e; er.style.display = 'block'; return; } er.style.display = 'none';
   const p = fPayload(); const core = p.categories.filter(c => c.kind === 'core' && c.is_active).reduce((a, c) => a + c.weekly_max_points, 0);
-  const pm = modal(`<h3>👁 معاينة المسابقة</h3><div class="cu-hero"><h2>🏆 ${E(p.name)}</h2><div class="sub">${E(p.description || (AD(Math.round((new Date(p.end_date) - new Date(p.start_date)) / 864e5) + 1) + ' يوماً من القرآن والعبادة والأخلاق'))}</div>
-    <div class="row"><span class="cu-chip">📅 ${fmtD(p.start_date)} ← ${fmtD(p.end_date)}</span><span class="cu-chip">👥 ${AD(p.participants.length)} مشارك</span><span class="cu-chip">📖 ${AD(p.halaqa_ids.length)} حلقة</span></div></div>
-    <div class="cu-card"><div class="cu-h">مجالات التقييم</div>${p.categories.map(c => `<div class="cu-ent"><span>${c.kind === 'bonus' ? '⭐ ' : ''}${E(c.name)}</span><b>${NF(c.weekly_max_points)}</b></div>`).join('')}<div class="cu-ent"><b>المجموع الأسبوعي (دون المكافآت)</b><b>${NF(core)}</b></div></div>
+  const pm = modal(`<h3><svg class="ic"><use href="#i-eye"/></svg> معاينة المسابقة</h3><div class="cu-hero"><h2><svg class="ic"><use href="#i-trophy"/></svg> ${E(p.name)}</h2><div class="sub">${E(p.description || (AD(Math.round((new Date(p.end_date) - new Date(p.start_date)) / 864e5) + 1) + ' يوماً من القرآن والعبادة والأخلاق'))}</div>
+    <div class="row"><span class="cu-chip"><svg class="ic"><use href="#i-calendar"/></svg> ${fmtD(p.start_date)} ← ${fmtD(p.end_date)}</span><span class="cu-chip"><svg class="ic"><use href="#i-users"/></svg> ${AD(p.participants.length)} مشارك</span><span class="cu-chip"><svg class="ic"><use href="#i-book-open"/></svg> ${AD(p.halaqa_ids.length)} حلقة</span></div></div>
+    <div class="cu-card"><div class="cu-h">مجالات التقييم</div>${p.categories.map(c => `<div class="cu-ent"><span>${c.kind === 'bonus' ? '<svg class="ic"><use href="#i-star"/></svg> ' : ''}${E(c.name)}</span><b>${NF(c.weekly_max_points)}</b></div>`).join('')}<div class="cu-ent"><b>المجموع الأسبوعي (دون المكافآت)</b><b>${NF(core)}</b></div></div>
     <div class="cu-mut">هكذا ستظهر للطلاب بعد النشر. الترتيب ${p.settings.show_ranking ? 'ظاهر' : 'مخفي'} أثناء المسابقة.</div><button class="cu-btn full" style="margin-top:10px" onclick="this.closest('.cu-modal').remove()">إغلاق المعاينة</button>`);
 }
 async function fSave(m, publish){
@@ -858,12 +867,12 @@ function tBoardRender(){
   const top = rows.slice(0, 3), order = [top[1], top[0], top[2]].filter(Boolean);
   let h = `<div class="cu-grid2" style="margin-bottom:12px"><div class="cu-stat"><b>${AD(lb.participants)}</b><span>المشاركون</span></div><div class="cu-stat"><b>${AD(lb.elapsed_weeks)}/${AD(lb.weeks_total)}</b><span>الأسبوع</span></div>
     <div class="cu-stat"><b>${c.state === 'running' ? AD(c.days_left) : '—'}</b><span>أيام متبقية</span></div><div class="cu-stat"><b style="font-size:15px">${rows[0] && rows[0].total > 0 ? E(rows[0].name) : '—'}</b><span>المتصدر</span></div></div>`;
-  if(c.state === 'ended') h += `<div class="cu-warn" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46">🏁 انتهت المسابقة — هذه النتائج النهائية.</div>`;
-  if(top.length && top[0].total > 0) h += `<div class="cu-card"><div class="cu-podium">${order.map(x => `<div class="cu-pod p${Math.min(3, x.rank)}"><div class="m">${x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : '🥉'}</div><div class="n">${E(x.name)}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div></div>`;
+  if(c.state === 'ended') h += `<div class="cu-warn" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46"><svg class="ic"><use href="#i-flag"/></svg> انتهت المسابقة — هذه النتائج النهائية.</div>`;
+  if(top.length && top[0].total > 0) h += `<div class="cu-card"><div class="cu-podium">${order.map(x => `<div class="cu-pod p${Math.min(3, x.rank)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div></div>`;
   h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>الترتيب العام</div>`;
   if(levels.length > 1 || hqs.length > 1) h += `<div class="cu-chips" style="margin:0 0 8px">${levels.length > 1 ? `<button class="cu-pill ${T.bLvl ? '' : 'on'}" data-act="b_lvl" data-l="">كل المستويات</button>${LEVELS.filter(l => levels.includes(l)).map(l => `<button class="cu-pill ${T.bLvl === l ? 'on' : ''}" data-act="b_lvl" data-l="${l}">${l}</button>`).join('')}` : ''}
     ${hqs.length > 1 ? `<button class="cu-pill ${T.bHq ? '' : 'on'}" data-act="b_hq" data-h="">كل الحلقات</button>${hqs.map(x => `<button class="cu-pill ${T.bHq === x ? 'on' : ''}" data-act="b_hq" data-h="${E(x)}">${E(hqName(x))}</button>`).join('')}` : ''}</div>`;
-  if(!list.length) h += emptyBox('👥', 'لا يوجد مشاركون', 'أضف طلاباً من «المسابقات ← تعديل».');
+  if(!list.length) h += emptyBox('<svg class="ic"><use href="#i-users"/></svg>', 'لا يوجد مشاركون', 'أضف طلاباً من «المسابقات ← تعديل».');
   else h += `<div class="cu-scroll"><table class="cu-tbl"><tr><th>#</th><th class="nm">الطالب</th><th>المجموع</th>${Array.from({length: lb.weeks_total}, (_, i) => `<th>أ${AD(i + 1)}</th>`).join('')}<th>التغير</th><th>آخر تحديث</th></tr>
     ${list.map(r => `<tr class="clk" data-act="detail" data-s="${E(r.student_id)}"><td>${AD(r.rank)}</td><td class="nm">${E(r.name)} ${c.settings && c.settings.levels !== false ? lvlChip(r.level) : ''}</td><td><b>${NF(r.total)}</b></td>
       ${Array.from({length: lb.weeks_total}, (_, i) => `<td>${r.weeks && r.weeks[i + 1] != null ? NF(r.weeks[i + 1]) : '·'}</td>`).join('')}<td>${deltaHtml(r.delta)}</td><td class="cu-mut" style="white-space:nowrap">${r.last_update ? fmtD(r.last_update) : '—'}</td></tr>`).join('')}</table></div>
@@ -876,8 +885,8 @@ function entRows(entries, canEdit, lim){
   const ar = (entries || []).slice(0, lim || 60);
   if(!ar.length) return '<div class="cu-mut">لا توجد عمليات.</div>';
   return ar.map(e => `<div class="cu-ent ${e.voided ? 'void' : ''}"><div style="min-width:0"><b>${E(e.category)}</b>${e.type !== 'eval' ? ' <span class="cu-st gray" style="font-size:9px">تعديل</span>' : ''}${e.post_close ? ' <span class="cu-st amber" style="font-size:9px">بعد الإغلاق</span>' : ''}
-      <div class="cu-mut">${E(e.reason || '')}</div><div class="cu-mut">${fmtD(e.date)} · أ${AD(e.week)} · ${E(e.by || '')}${e.voided ? ' · 🚫 ملغاة: ' + E(e.void_reason || '') : ''}</div>
-      ${canEdit ? `<div class="cu-row wrap" style="margin-top:4px">${e.voided ? `<button class="cu-btn sec sm" data-act="d_restore" data-id="${e.id}">↩ استرجاع</button>` : `<button class="cu-btn sec sm" data-act="d_edit" data-id="${e.id}" data-p="${e.points}" data-v="${e.ver}">✏️ تعديل</button><button class="cu-btn red sm" data-act="d_void" data-id="${e.id}">🗑 حذف</button>`}</div>` : ''}</div>
+      <div class="cu-mut">${E(e.reason || '')}</div><div class="cu-mut">${fmtD(e.date)} · أ${AD(e.week)} · ${E(e.by || '')}${e.voided ? ' · <svg class="ic"><use href="#i-ban"/></svg> ملغاة: ' + E(e.void_reason || '') : ''}</div>
+      ${canEdit ? `<div class="cu-row wrap" style="margin-top:4px">${e.voided ? `<button class="cu-btn sec sm" data-act="d_restore" data-id="${e.id}">↩ استرجاع</button>` : `<button class="cu-btn sec sm" data-act="d_edit" data-id="${e.id}" data-p="${e.points}" data-v="${e.ver}"><svg class="ic"><use href="#i-pencil"/></svg> تعديل</button><button class="cu-btn red sm" data-act="d_void" data-id="${e.id}"><svg class="ic"><use href="#i-trash-2"/></svg> حذف</button>`}</div>` : ''}</div>
       <div class="pt ${e.points < 0 ? 'neg' : 'pos'}">${SG(e.points)}</div></div>`).join('');
 }
 const canEditNow = () => { const s = T.comp && T.comp.competition.state; return s === 'running' || (s === 'ended' && role() !== 'teacher'); };
@@ -887,21 +896,21 @@ async function tDetail(sid, reopen){
   if(!m){ m = modal(`<div>${skel(3)}</div>`); bindClicks(m, TH); T.detailM = m; }
   let d; try { d = await api('comp_student_detail', {p_comp: T.cid, p_student: sid}); } catch(e){ m.remove(); toast2('❌ ' + e.message); return; }
   const ce = canEditNow();
-  m.querySelector('.cu-sheet').innerHTML = `<div class="cu-row" style="justify-content:space-between"><h3 style="margin:0">${E(d.name || sid)}</h3><button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button></div>
+  m.querySelector('.cu-sheet').innerHTML = `<div class="cu-row" style="justify-content:space-between"><h3 style="margin:0">${E(d.name || sid)}</h3><button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="cu-grid2" style="margin:10px 0"><div class="cu-stat"><b>${NF(d.total)}</b><span>المجموع</span></div><div class="cu-stat"><b>${d.rank ? '#' + AD(d.rank) : '—'}</b><span>الترتيب من ${AD(d.participants)}</span></div></div>
     <div class="cu-mut">المستوى: ${lvlChip(d.level)} ${d.target_note ? '· الهدف: ' + E(d.target_note) : ''}</div>
-    <div class="cu-card" style="margin-top:10px"><div class="cu-h">نقاط كل مجال</div>${(d.categories || []).map(g => `<div style="margin-bottom:8px"><div class="cu-row" style="justify-content:space-between;font-size:12px;font-weight:800"><span>${g.kind === 'bonus' ? '⭐ ' : ''}${E(g.name)}</span><span>${NF(g.total)} <span class="cu-mut">/ ${NF(g.possible)}</span></span></div>${bar(g.possible > 0 ? 100 * g.total / g.possible : 0)}</div>`).join('')}</div>
+    <div class="cu-card" style="margin-top:10px"><div class="cu-h">نقاط كل مجال</div>${(d.categories || []).map(g => `<div style="margin-bottom:8px"><div class="cu-row" style="justify-content:space-between;font-size:12px;font-weight:800"><span>${g.kind === 'bonus' ? '<svg class="ic"><use href="#i-star"/></svg> ' : ''}${E(g.name)}</span><span>${NF(g.total)} <span class="cu-mut">/ ${NF(g.possible)}</span></span></div>${bar(g.possible > 0 ? 100 * g.total / g.possible : 0)}</div>`).join('')}</div>
     <div class="cu-card"><div class="cu-h">سجل العمليات</div>${entRows(d.entries, ce)}</div>
-    <div class="cu-grid2"><button class="cu-btn" data-act="d_pts" data-s="${E(sid)}">➕ إضافة/خصم نقاط</button><button class="cu-btn sec" data-act="d_print" data-s="${E(sid)}">🖨 تقرير الطالب</button></div>`;
+    <div class="cu-grid2"><button class="cu-btn" data-act="d_pts" data-s="${E(sid)}"><svg class="ic"><use href="#i-plus"/></svg> إضافة/خصم نقاط</button><button class="cu-btn sec" data-act="d_print" data-s="${E(sid)}"><svg class="ic"><use href="#i-printer"/></svg> تقرير الطالب</button></div>`;
 }
 async function entEdit(id, pts, ver){
-  const v = await formModal('✏️ تعديل نقاط عملية', [{k: 'p', label: 'النقاط الجديدة', type: 'number', value: pts, step: '0.5', required: true}, {k: 'r', label: 'سبب التعديل (إلزامي)', type: 'textarea', required: true, ph: 'مثال: تصحيح خطأ في الإدخال'}], {ok: 'حفظ التعديل'});
+  const v = await formModal('<svg class="ic"><use href="#i-pencil"/></svg> تعديل نقاط عملية', [{k: 'p', label: 'النقاط الجديدة', type: 'number', value: pts, step: '0.5', required: true}, {k: 'r', label: 'سبب التعديل (إلزامي)', type: 'textarea', required: true, ph: 'مثال: تصحيح خطأ في الإدخال'}], {ok: 'حفظ التعديل'});
   if(!v) return;
   await api('comp_score_update', {p_score: id, p_points: Number(v.p), p_reason: v.r, p_ver: Number(ver)});
   toast2('✅ تم تعديل النقاط وتسجيل العملية'); tAfterChange(); 
 }
 async function entVoid(id, restore){
-  const v = await formModal(restore ? '↩ استرجاع عملية' : '🗑 حذف عملية خاطئة', [{k: 'r', label: 'السبب (إلزامي)', type: 'textarea', required: true, ph: restore ? 'سبب الاسترجاع' : 'سبب الحذف'}], {ok: restore ? 'استرجاع' : 'حذف العملية', danger: !restore,
+  const v = await formModal(restore ? '↩ استرجاع عملية' : '<svg class="ic"><use href="#i-trash-2"/></svg> حذف عملية خاطئة', [{k: 'r', label: 'السبب (إلزامي)', type: 'textarea', required: true, ph: restore ? 'سبب الاسترجاع' : 'سبب الحذف'}], {ok: restore ? 'استرجاع' : 'حذف العملية', danger: !restore,
     note: restore ? '' : 'لا تُحذف العملية نهائياً؛ تُلغى وتبقى في سجل التدقيق.'});
   if(!v) return;
   await api('comp_score_void', {p_score: id, p_reason: v.r, p_restore: !!restore});
@@ -950,21 +959,21 @@ function gLim(k, cat){ return Math.min(dailyOf(cat), gRem(k, cat)); }
 function gRender(){
   const main = $('cuMain'); const G = T.G; if(!main || T.tab !== 'grid' || !G.data) return;
   const d = G.data, ed = gEditable();
-  let h = (G.off ? staleHtml() || '<div class="cu-warn">📴 تعمل دون اتصال: ما تحفظه يُخزَّن على جهازك بعلامة ⏳ ويُرفع تلقائياً عند عودة الإنترنت. الحد الأسبوعي يُتحقق منه نهائياً عند الرفع.</div>' : '')
+  let h = (G.off ? staleHtml() || '<div class="cu-warn"><svg class="ic"><use href="#i-wifi-off"/></svg> تعمل دون اتصال: ما تحفظه يُخزَّن على جهازك بعلامة <svg class="ic"><use href="#i-hourglass"/></svg> ويُرفع تلقائياً عند عودة الإنترنت. الحد الأسبوعي يُتحقق منه نهائياً عند الرفع.</div>' : '')
     + `<div class="cu-card" style="padding:10px"><div class="cu-row"><button class="cu-btn sec sm" data-act="g_next">→</button><input class="cu-in" type="date" id="gDate" value="${G.date}" min="${String(d.start_date).slice(0, 10)}" max="${String(d.end_date).slice(0, 10) < d.today ? String(d.end_date).slice(0, 10) : d.today}" style="text-align:center;flex:1"><span class="cu-st green" style="font-size:12.5px;padding:8px 13px">${DAYN(G.date)}</span><button class="cu-btn sec sm" data-act="g_prev">←</button></div>
     <div class="cu-mut" style="text-align:center;margin-top:6px">الأسبوع ${AD(d.week)} · الرقم الباهت داخل الخانة = <b>الحد اليومي</b>، وتحتها مجموع الأسبوع من <b>الحد الأسبوعي</b>. يُحفظ ما تغيّر فقط.</div></div>`;
-  if(!ed) h += `<div class="cu-warn">${d.state === 'ended' ? '🏁 المسابقة منتهية — لا يمكن تعديل التقييم اليومي (التصحيح من لوحة النقاط بسبب موثق للمشرف).' : d.status !== 'active' ? '⏸ المسابقة غير منشورة أو متوقفة — فعّلها من تبويب المسابقات للتقييم.' : d.state === 'upcoming' ? '🚀 المسابقة لم تبدأ بعد.' : 'لا يمكن التقييم في تاريخ مستقبلي.'}</div>`;
-  if(!d.rows.length) { main.innerHTML = h + emptyBox('👥', 'لا يوجد طلاب في نطاق تقييمك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
+  if(!ed) h += `<div class="cu-warn">${d.state === 'ended' ? '<svg class="ic"><use href="#i-flag"/></svg> المسابقة منتهية — لا يمكن تعديل التقييم اليومي (التصحيح من لوحة النقاط بسبب موثق للمشرف).' : d.status !== 'active' ? '<svg class="ic"><use href="#i-pause"/></svg> المسابقة غير منشورة أو متوقفة — فعّلها من تبويب المسابقات للتقييم.' : d.state === 'upcoming' ? '<svg class="ic"><use href="#i-zap"/></svg> المسابقة لم تبدأ بعد.' : 'لا يمكن التقييم في تاريخ مستقبلي.'}</div>`;
+  if(!d.rows.length) { main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-users"/></svg>', 'لا يوجد طلاب في نطاق تقييمك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
   h += `<div class="cu-card" style="padding:6px"><div class="cu-scroll"><table class="cu-g"><tr><th class="nm">الطالب</th>${d.categories.map(c => `<th>${E(c.name)}<br><span style="font-weight:600">يومي ${NF(dailyOf(c))} · أسبوعي ${NF(c.weekly_max)}</span>${ed ? `<br><a href="#" data-act="g_col" data-c="${c.id}" style="color:var(--g);font-size:10px">ملء الكل</a>` : ''}</th>`).join('')}</tr>
     ${d.rows.map(row => `<tr><td class="nm">${E(row.name)}</td>${d.categories.map(c => { const k = gk(row.student_id, c.id), o = G.orig[k], ev = G.edits[k], val = ev !== undefined ? ev : o.v;
       const cls = (ev !== undefined && ev !== o.v ? 'dirty ' : '') + (G.state[k] || '');
       return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? '' : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem">أسبوعي ${NF(o.used - o.pts + (val !== '' ? Number(val) || 0 : 0))}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
   h += `<div class="cu-bar2"><div class="cu-qk">${['+1', '+2', '+5', '+10', 'max', 'clear'].map(q => `<button class="cu-pill" data-act="g_q" data-q="${q}">${q === 'max' ? 'الحد' : q === 'clear' ? 'مسح' : q}</button>`).join('')}</div>
-    <button class="cu-btn full" data-act="g_save" id="gSaveBtn" ${ed ? '' : 'disabled'}>💾 حفظ التقييم</button></div>`;
+    <button class="cu-btn full" data-act="g_save" id="gSaveBtn" ${ed ? '' : 'disabled'}><svg class="ic"><use href="#i-save"/></svg> حفظ التقييم</button></div>`;
   main.innerHTML = h; gCount();
 }
 function gDirtyKeys(){ const G = T.G; return Object.keys(G.edits).filter(k => G.orig[k] && G.edits[k] !== G.orig[k].v && G.state[k] !== 'pend'); }
-function gCount(){ const b = $('gSaveBtn'); if(!b) return; const n = gDirtyKeys().length; b.textContent = n ? '💾 حفظ التقييم (' + AD(n) + ' تغيير)' : '💾 حفظ التقييم'; }
+function gCount(){ const b = $('gSaveBtn'); if(!b) return; const n = gDirtyKeys().length; b.textContent = n ? 'حفظ التقييم (' + AD(n) + ' تغيير)' : 'حفظ التقييم'; }
 function gCat(cid){ return T.G.data.categories.find(c => c.id === cid); }
 function gInput(t){
   const G = T.G, k = t.dataset.g; if(!G.orig[k]) return;
@@ -1074,34 +1083,34 @@ function pSum(){
 function pendHtml(){
   const list = T.outbox.filter(x => x.uid === myId() && x.comp === T.cid && x.type === 'adjust_many');
   if(!list.length) return '';
-  return `<div class="cu-warn">⏳ ${AD(list.length)} عملية نقاط معلّقة لم تُزامن بعد — تُرفع تلقائياً عند عودة الإنترنت:<br>${list.map(x => '• ' + SG(x.points) + ' لـ ' + AD(x.students.length) + ' طالب × ' + AD(x.categories.length) + ' مجال — ' + E(x.reason)).join('<br>')}</div>`;
+  return `<div class="cu-warn"><svg class="ic"><use href="#i-hourglass"/></svg> ${AD(list.length)} عملية نقاط معلّقة لم تُزامن بعد — تُرفع تلقائياً عند عودة الإنترنت:<br>${list.map(x => '• ' + SG(x.points) + ' لـ ' + AD(x.students.length) + ' طالب × ' + AD(x.categories.length) + ' مجال — ' + E(x.reason)).join('<br>')}</div>`;
 }
 function pRender(){
   const main = $('cuMain'); const p = T.pts, P = T.P; if(!main || T.tab !== 'pts' || !p) return;
-  if(!p.rows.length){ main.innerHTML = emptyBox('👥', 'لا يوجد طلاب في نطاق صلاحيتك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
-  const warn = p.state === 'ended' ? (role() === 'teacher' ? '🏁 المسابقة منتهية ومقفلة — التصحيح بعد الإغلاق للمشرف فقط.' : '🏁 المسابقة منتهية — أي تعديل يُسجَّل «بعد الإغلاق» وبسبب موثق.')
-    : p.status !== 'active' ? '⏸ المسابقة غير منشورة أو متوقفة — لا يمكن تسجيل نقاط الآن.' : '';
-  main.innerHTML = `${p.off ? (staleHtml() || '<div class="cu-warn">📴 دون اتصال — ما تضيفه يُحفظ على جهازك ويُرفع عند عودة الإنترنت.</div>') : ''}${warn ? `<div class="cu-warn">${warn}</div>` : ''}${pendHtml()}
+  if(!p.rows.length){ main.innerHTML = emptyBox('<svg class="ic"><use href="#i-users"/></svg>', 'لا يوجد طلاب في نطاق صلاحيتك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
+  const warn = p.state === 'ended' ? (role() === 'teacher' ? '<svg class="ic"><use href="#i-flag"/></svg> المسابقة منتهية ومقفلة — التصحيح بعد الإغلاق للمشرف فقط.' : '<svg class="ic"><use href="#i-flag"/></svg> المسابقة منتهية — أي تعديل يُسجَّل «بعد الإغلاق» وبسبب موثق.')
+    : p.status !== 'active' ? '<svg class="ic"><use href="#i-pause"/></svg> المسابقة غير منشورة أو متوقفة — لا يمكن تسجيل نقاط الآن.' : '';
+  main.innerHTML = `${p.off ? (staleHtml() || '<div class="cu-warn"><svg class="ic"><use href="#i-wifi-off"/></svg> دون اتصال — ما تضيفه يُحفظ على جهازك ويُرفع عند عودة الإنترنت.</div>') : ''}${warn ? `<div class="cu-warn">${warn}</div>` : ''}${pendHtml()}
     <div class="cu-card"><div class="cu-h"><span class="dot"></span>إضافة أو خصم نقاط</div>
     <label class="cu-lbl">الطلاب — <b id="pSc">${AD(P.sids.size)}</b> محدد</label>
-    <div class="cu-row"><input class="cu-in" id="pSearch" placeholder="🔎 بحث عن طالب" value="${E(P.q || '')}"><button class="cu-btn sec sm" data-act="p_all">الكل</button><button class="cu-btn sec sm" data-act="p_none">مسح</button></div>
+    <div class="cu-row"><input class="cu-in" id="pSearch" placeholder="بحث عن طالب" value="${E(P.q || '')}"><button class="cu-btn sec sm" data-act="p_all">الكل</button><button class="cu-btn sec sm" data-act="p_none">مسح</button></div>
     <div id="pStuList" style="max-height:220px;overflow-y:auto;border:1px solid var(--bd);border-radius:12px;padding:2px 8px;margin-top:8px"></div>
     <label class="cu-lbl">مجالات التقييم — اختر واحداً أو أكثر</label>
-    <div class="cu-chips" style="margin-top:0">${p.cats.map(c => `<button class="cu-pill ${P.cats.has(c.id) ? 'on' : ''}" data-act="p_cat" data-c="${c.id}">${c.kind === 'bonus' ? '⭐ ' : ''}${E(c.name)}</button>`).join('')}</div>
+    <div class="cu-chips" style="margin-top:0">${p.cats.map(c => `<button class="cu-pill ${P.cats.has(c.id) ? 'on' : ''}" data-act="p_cat" data-c="${c.id}">${c.kind === 'bonus' ? '<svg class="ic"><use href="#i-star"/></svg> ' : ''}${E(c.name)}</button>`).join('')}</div>
     <label class="cu-lbl">القيمة (لكل عملية)</label><div class="cu-chips" style="margin-top:0">${['1', '2', '5', '10'].map(a => `<button class="cu-pill" data-act="p_amt" data-a="${a}">+${AD(a)}</button>`).join('')}${['-1', '-2', '-5'].map(a => `<button class="cu-pill neg" data-act="p_amt" data-a="${a}">−${AD(a.slice(1))}</button>`).join('')}</div>
     <input class="cu-in" id="pAmt" type="text" inputmode="decimal" placeholder="أو أدخل قيمة مخصصة (سالبة للخصم)" value="${E(P.amt)}" style="margin-top:8px">
     <label class="cu-lbl">السبب (إلزامي)</label><textarea class="cu-ta" id="pReason" placeholder="اكتب سبب الإضافة أو الخصم">${E(P.reason)}</textarea><div class="cu-chips" id="pChips"></div>
     <label class="cu-lbl">التاريخ (اختياري — الافتراضي اليوم)</label><input class="cu-in" type="date" id="pDate" value="${E(P.date)}" min="${p.start}" max="${p.end}">
     <div class="cu-mut" id="pSummary" style="margin-top:10px"></div>
     <button class="cu-btn full" style="margin-top:10px" data-act="p_apply" id="pApplyBtn">تطبيق</button></div>
-    <div class="cu-card"><div class="cu-row" style="justify-content:space-between"><div class="cu-h" style="margin:0"><span class="dot"></span>سجل الطالب</div><button class="cu-btn sec sm" data-act="p_audit">🧾 سجل التدقيق</button></div><div id="pRecent" style="margin-top:8px"></div></div>`;
+    <div class="cu-card"><div class="cu-row" style="justify-content:space-between"><div class="cu-h" style="margin:0"><span class="dot"></span>سجل الطالب</div><button class="cu-btn sec sm" data-act="p_audit"><svg class="ic"><use href="#i-history"/></svg> سجل التدقيق</button></div><div id="pRecent" style="margin-top:8px"></div></div>`;
   pStuList(); pChips(); pMark(); pSum();
 }
 function pMark(){ T.el.querySelectorAll('[data-act="p_amt"]').forEach(b => b.classList.toggle('on', b.dataset.a === String(T.P.amt))); }
 function pChips(){
   const box = $('pChips'); if(!box) return; const set = (T.comp.competition.settings || {});
   const anyBonus = T.pts.cats.some(c => c.kind === 'bonus' && T.P.cats.has(c.id));
-  box.innerHTML = (anyBonus && (set.bonus_items || []).length ? (set.bonus_items || []).map(i => `<button class="cu-pill" data-act="p_item" data-n="${E(i.name)}" data-a="${i.points}">⭐ ${E(i.name)} (+${NF(i.points)})</button>`).join('') : '')
+  box.innerHTML = (anyBonus && (set.bonus_items || []).length ? (set.bonus_items || []).map(i => `<button class="cu-pill" data-act="p_item" data-n="${E(i.name)}" data-a="${i.points}"><svg class="ic"><use href="#i-star"/></svg> ${E(i.name)} (+${NF(i.points)})</button>`).join('') : '')
     + QUICK_REASONS.map(r => `<button class="cu-pill" data-act="p_reason" data-n="${E(r)}">${E(r)}</button>`).join('');
 }
 async function pRecent(){
@@ -1137,12 +1146,12 @@ async function pApply(){
 const ACT_AR = {create: 'تقييم جديد', update: 'تعديل', void: 'حذف', restore: 'استرجاع', adjust: 'نقاط يدوية', adjust_after_close: 'تصحيح بعد الإغلاق', update_after_close: 'تعديل بعد الإغلاق', void_after_close: 'حذف بعد الإغلاق'};
 async function auditView(more){
   let st = T.audit;
-  if(!more || !st || !st.m.isConnected){ const m = modal('<div class="cu-row" style="justify-content:space-between"><h3 style="margin:0">🧾 سجل التدقيق</h3><button class="cu-btn sec sm" onclick="this.closest(\'.cu-modal\').remove()">✕</button></div><div id="audList" style="margin-top:10px"></div><div id="audMore"></div>');
+  if(!more || !st || !st.m.isConnected){ const m = modal('<div class="cu-row" style="justify-content:space-between"><h3 style="margin:0"><svg class="ic"><use href="#i-history"/></svg> سجل التدقيق</h3><button class="cu-btn sec sm" onclick="this.closest(\'.cu-modal\').remove()"><svg class="ic"><use href="#i-x"/></svg></button></div><div id="audList" style="margin-top:10px"></div><div id="audMore"></div>');
     bindClicks(m, TH); st = T.audit = {m, before: null}; $('audList').innerHTML = skel(3); }
   try {
     const r = await api('comp_audit_list', {p_comp: T.cid, p_limit: 40, p_before: st.before});
     const l = $('audList'); if(!st.before) l.innerHTML = '';
-    if(!r.rows.length && !st.before) l.innerHTML = emptyBox('🧾', 'لا توجد عمليات مسجلة');
+    if(!r.rows.length && !st.before) l.innerHTML = emptyBox('<svg class="ic"><use href="#i-history"/></svg>', 'لا توجد عمليات مسجلة');
     r.rows.forEach(a => { const d = document.createElement('div'); d.className = 'cu-ent';
       d.innerHTML = `<div style="min-width:0"><b>${E(a.student_name)}</b> — ${E(ACT_AR[a.action_type] || a.action_type)}<div class="cu-mut">${E(a.category_name || '')}${a.reason ? ' · ' + E(a.reason) : ''}</div><div class="cu-mut">${E(a.performed_by_name || '')} · ${fmtT(a.created_at)}</div></div>
         <div class="pt" style="font-size:11.5px">${a.old_points == null ? '' : NF(a.old_points) + ' ← '}${a.new_points == null ? 'حذف' : NF(a.new_points)}</div>`; l.appendChild(d); });
@@ -1157,14 +1166,14 @@ const A_ST = {draft: ['مسودة', 'gray'], published: ['منشور', 'green'],
 async function tAsg(){
   const r = await api('asg_list'); const main = $('cuMain');
   let h = `<button class="cu-btn full" data-act="a_new" style="margin-bottom:12px">＋ واجب جديد</button>`;
-  if(!r.rows.length) h += emptyBox('📋', 'لا توجد واجبات بعد', 'أنشئ واجباً بأسئلة اختيار من متعدد أو صح/خطأ أو مقالية، وانشره لطلاب حلقتك.');
+  if(!r.rows.length) h += emptyBox('<svg class="ic"><use href="#i-clipboard-list"/></svg>', 'لا توجد واجبات بعد', 'أنشئ واجباً بأسئلة اختيار من متعدد أو صح/خطأ أو مقالية، وانشره لطلاب حلقتك.');
   h += r.rows.map(a => { const s = A_ST[a.status] || ['', 'gray'];
-    return `<div class="cu-card"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14px">📝 ${E(a.title)}</b><span class="cu-st ${s[1]}">${s[0]}</span></div>
-      <div class="cu-mut" style="margin-top:4px">📖 ${E(a.halaqa_name || hqName(a.halaqa_id))} · ${AD(a.questions)} أسئلة · ${NF(a.max_score)} درجة${a.due_at ? ' · آخر موعد ' + fmtT(a.due_at) : ''}</div>
+    return `<div class="cu-card"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14px"><svg class="ic"><use href="#i-square-pen"/></svg> ${E(a.title)}</b><span class="cu-st ${s[1]}">${s[0]}</span></div>
+      <div class="cu-mut" style="margin-top:4px"><svg class="ic"><use href="#i-book-open"/></svg> ${E(a.halaqa_name || hqName(a.halaqa_id))} · ${AD(a.questions)} أسئلة · ${NF(a.max_score)} درجة${a.due_at ? ' · آخر موعد ' + fmtT(a.due_at) : ''}</div>
       <div class="cu-grid2" style="margin-top:8px"><div class="cu-stat"><b>${AD(a.submitted)}/${AD(a.targets)}</b><span>سلّموا</span></div><div class="cu-stat"><b>${a.avg_pct == null ? '—' : AD(a.avg_pct) + '٪'}</b><span>المتوسط${a.pending ? ' · ' + AD(a.pending) + ' بانتظار التصحيح' : ''}</span></div></div>
-      <div class="cu-row wrap" style="margin-top:10px"><button class="cu-btn sm" data-act="a_res" data-id="${a.id}">📊 النتائج</button><button class="cu-btn sec sm" data-act="a_edit" data-id="${a.id}">✏️ تعديل</button>
-      ${a.status === 'draft' ? `<button class="cu-btn sm" data-act="a_stat" data-id="${a.id}" data-s="published">🚀 نشر</button>` : ''}${a.status === 'published' ? `<button class="cu-btn amb sm" data-act="a_stat" data-id="${a.id}" data-s="closed">🔒 إغلاق</button>` : ''}${a.status === 'closed' ? `<button class="cu-btn sec sm" data-act="a_stat" data-id="${a.id}" data-s="published">↩ إعادة نشر</button>` : ''}
-      <button class="cu-btn red sm" data-act="a_del" data-id="${a.id}">🗑</button></div></div>`; }).join('');
+      <div class="cu-row wrap" style="margin-top:10px"><button class="cu-btn sm" data-act="a_res" data-id="${a.id}"><svg class="ic"><use href="#i-chart-column"/></svg> النتائج</button><button class="cu-btn sec sm" data-act="a_edit" data-id="${a.id}"><svg class="ic"><use href="#i-pencil"/></svg> تعديل</button>
+      ${a.status === 'draft' ? `<button class="cu-btn sm" data-act="a_stat" data-id="${a.id}" data-s="published"><svg class="ic"><use href="#i-zap"/></svg> نشر</button>` : ''}${a.status === 'published' ? `<button class="cu-btn amb sm" data-act="a_stat" data-id="${a.id}" data-s="closed"><svg class="ic"><use href="#i-lock"/></svg> إغلاق</button>` : ''}${a.status === 'closed' ? `<button class="cu-btn sec sm" data-act="a_stat" data-id="${a.id}" data-s="published">↩ إعادة نشر</button>` : ''}
+      <button class="cu-btn red sm" data-act="a_del" data-id="${a.id}"><svg class="ic"><use href="#i-trash-2"/></svg></button></div></div>`; }).join('');
   main.innerHTML = h;
 }
 async function aStatus(id, s){
@@ -1192,7 +1201,7 @@ async function aForm(id){
 }
 function aRender(m){
   const isT = role() === 'teacher';
-  m.querySelector('.cu-sheet').innerHTML = `<h3>${A.id ? '✏️ تعديل الواجب' : '📋 واجب جديد'}</h3>
+  m.querySelector('.cu-sheet').innerHTML = `<h3>${A.id ? '<svg class="ic"><use href="#i-pencil"/></svg> تعديل الواجب' : '<svg class="ic"><use href="#i-clipboard-list"/></svg> واجب جديد'}</h3>
     <div class="cu-card"><label class="cu-lbl">العنوان</label><input class="cu-in" data-a="title" value="${E(A.title)}" maxlength="120" placeholder="مثال: واجب سورة الملك">
       <label class="cu-lbl">تعليمات (اختياري)</label><textarea class="cu-ta" data-a="desc" maxlength="1000">${E(A.desc)}</textarea>
       <label class="cu-lbl">الحلقة</label><select class="cu-sel" data-a="halaqa" ${isT || A.id ? 'disabled' : ''}>${T.roster.halaqat.map(h => `<option value="${E(h.id)}" ${String(h.id) === A.halaqa ? 'selected' : ''}>${E(h.name)}</option>`).join('')}</select>
@@ -1204,8 +1213,8 @@ function aRender(m){
     <div class="cu-card"><div class="cu-h">الأسئلة</div>${A.hasSub ? '<div class="cu-warn">وصلت إجابات لهذا الواجب — لا يمكن تغيير الأسئلة، ويمكنك تعديل العنوان والموعد والإعدادات فقط.</div>' : ''}<div id="aQs"></div>
       ${A.hasSub ? '' : `<div class="cu-row wrap" style="margin-top:8px"><button class="cu-btn sec sm" data-act="a_q" data-t="mcq">＋ اختيار من متعدد</button><button class="cu-btn sec sm" data-act="a_q" data-t="truefalse">＋ صح / خطأ</button><button class="cu-btn sec sm" data-act="a_q" data-t="text">＋ سؤال مقالي</button></div>`}</div>
     <div id="aErr" class="cu-err" style="display:none"></div>
-    <div class="cu-grid2"><button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إلغاء</button><button class="cu-btn" data-act="a_save">💾 حفظ</button></div>
-    ${A.status !== 'published' ? '<button class="cu-btn full" data-act="a_pub" style="margin-top:8px;background:linear-gradient(135deg,#d97706,#ea580c)">🚀 حفظ ونشر للطلاب</button>' : ''}`;
+    <div class="cu-grid2"><button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إلغاء</button><button class="cu-btn" data-act="a_save"><svg class="ic"><use href="#i-save"/></svg> حفظ</button></div>
+    ${A.status !== 'published' ? '<button class="cu-btn full" data-act="a_pub" style="margin-top:8px;background:linear-gradient(135deg,#d97706,#ea580c)"><svg class="ic"><use href="#i-zap"/></svg> حفظ ونشر للطلاب</button>' : ''}`;
   if(!m.dataset.ab){ m.dataset.ab = '1'; m.addEventListener('input', aInput); m.addEventListener('change', aInput); }
   aStu(); aQRender();
 }
@@ -1218,9 +1227,9 @@ function aQAdd(t){ A.qs.push(t === 'mcq' ? {qtype: 'mcq', prompt: '', options: [
 function aQRender(){
   const box = $('aQs'); if(!box) return;
   const T3 = {mcq: 'اختيار من متعدد', truefalse: 'صح / خطأ', text: 'مقالي (يصحّحه المعلم)'};
-  box.innerHTML = A.qs.map((q, i) => `<div class="cu-q"><div class="cu-row" style="justify-content:space-between"><b style="font-size:12px">${AD(i + 1)}. ${T3[q.qtype]}</b>${A.hasSub ? '' : `<div class="cu-row"><button class="cu-pill" data-act="a_qup" data-i="${i}">▲</button><button class="cu-pill" data-act="a_qdn" data-i="${i}">▼</button><button class="cu-btn red sm" data-act="a_qdel" data-i="${i}">✕</button></div>`}</div>
+  box.innerHTML = A.qs.map((q, i) => `<div class="cu-q"><div class="cu-row" style="justify-content:space-between"><b style="font-size:12px">${AD(i + 1)}. ${T3[q.qtype]}</b>${A.hasSub ? '' : `<div class="cu-row"><button class="cu-pill" data-act="a_qup" data-i="${i}">▲</button><button class="cu-pill" data-act="a_qdn" data-i="${i}">▼</button><button class="cu-btn red sm" data-act="a_qdel" data-i="${i}"><svg class="ic"><use href="#i-x"/></svg></button></div>`}</div>
     <textarea class="cu-ta" style="min-height:54px" data-qp="${i}" placeholder="نص السؤال" ${A.hasSub ? 'disabled' : ''}>${E(q.prompt)}</textarea>
-    ${q.qtype === 'mcq' ? q.options.map((o, k) => `<div class="cu-row" style="margin-top:6px"><input type="radio" name="qc${i}" data-qc="${i}" value="${k}" ${q.correct === k ? 'checked' : ''} ${A.hasSub ? 'disabled' : ''}><input class="cu-in" style="padding:8px" data-qo="${i}:${k}" value="${E(o)}" placeholder="الخيار ${AD(k + 1)}" ${A.hasSub ? 'disabled' : ''}>${q.options.length > 2 && !A.hasSub ? `<button class="cu-btn red sm" data-act="a_optdel" data-i="${i}" data-o="${k}">✕</button>` : ''}</div>`).join('') + (q.options.length < 6 && !A.hasSub ? `<button class="cu-btn sec sm" style="margin-top:6px" data-act="a_optadd" data-i="${i}">＋ خيار</button>` : '') + '<div class="cu-mut" style="margin-top:4px">حدّد الدائرة بجانب الإجابة الصحيحة.</div>' : ''}
+    ${q.qtype === 'mcq' ? q.options.map((o, k) => `<div class="cu-row" style="margin-top:6px"><input type="radio" name="qc${i}" data-qc="${i}" value="${k}" ${q.correct === k ? 'checked' : ''} ${A.hasSub ? 'disabled' : ''}><input class="cu-in" style="padding:8px" data-qo="${i}:${k}" value="${E(o)}" placeholder="الخيار ${AD(k + 1)}" ${A.hasSub ? 'disabled' : ''}>${q.options.length > 2 && !A.hasSub ? `<button class="cu-btn red sm" data-act="a_optdel" data-i="${i}" data-o="${k}"><svg class="ic"><use href="#i-x"/></svg></button>` : ''}</div>`).join('') + (q.options.length < 6 && !A.hasSub ? `<button class="cu-btn sec sm" style="margin-top:6px" data-act="a_optadd" data-i="${i}">＋ خيار</button>` : '') + '<div class="cu-mut" style="margin-top:4px">حدّد الدائرة بجانب الإجابة الصحيحة.</div>' : ''}
     ${q.qtype === 'truefalse' ? `<label class="cu-lbl">الإجابة الصحيحة</label><select class="cu-sel" data-qtf="${i}" ${A.hasSub ? 'disabled' : ''}><option value="1" ${q.correct === true ? 'selected' : ''}>صح</option><option value="0" ${q.correct === false ? 'selected' : ''}>خطأ</option></select>` : ''}
     ${q.qtype === 'text' ? `<textarea class="cu-ta" style="min-height:44px;margin-top:6px" data-qm="${i}" placeholder="إجابة نموذجية للمعلم (اختياري، لا تظهر للطالب)" ${A.hasSub ? 'disabled' : ''}>${E(q.correct || '')}</textarea>` : ''}
     <label class="cu-lbl">الدرجة</label><input class="cu-in" style="width:90px;padding:8px" type="number" min="0" step="0.5" data-qpt="${i}" value="${q.points}" ${A.hasSub ? 'disabled' : ''}></div>`).join('') || '<div class="cu-mut">لا توجد أسئلة.</div>';
@@ -1270,7 +1279,7 @@ async function aResults(id){
   const m = modal(`<div>${skel(3)}</div>`); bindClicks(m, TH);
   let r; try { r = await api('asg_results', {p_id: id}); } catch(e){ m.remove(); toast2('❌ ' + e.message); return; }
   const a = r.assignment, done = r.rows.filter(x => x.submitted), avg = done.length ? Math.round(done.reduce((s, x) => s + (x.pct || 0), 0) / done.length * 10) / 10 : null;
-  m.querySelector('.cu-sheet').innerHTML = `<div class="cu-row" style="justify-content:space-between"><h3 style="margin:0">📊 ${E(a.title)}</h3><button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button></div>
+  m.querySelector('.cu-sheet').innerHTML = `<div class="cu-row" style="justify-content:space-between"><h3 style="margin:0"><svg class="ic"><use href="#i-chart-column"/></svg> ${E(a.title)}</h3><button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="cu-grid2" style="margin:10px 0"><div class="cu-stat"><b>${AD(done.length)}/${AD(r.rows.length)}</b><span>سلّموا</span></div><div class="cu-stat"><b>${avg == null ? '—' : AD(avg) + '٪'}</b><span>متوسط الدرجات</span></div></div>
     <div class="cu-card"><div class="cu-scroll"><table class="cu-tbl"><tr><th class="nm">الطالب</th><th>الحالة</th><th>الدرجة</th></tr>${r.rows.map(x => `<tr class="${x.submitted ? 'clk' : ''}" ${x.submitted ? `data-act="a_sub" data-id="${id}" data-s="${E(x.student_id)}"` : ''}><td class="nm">${E(x.name)}</td>
       <td>${x.submitted ? (x.pending_manual ? '<span class="cu-st amber">بانتظار التصحيح</span>' : '<span class="cu-st green">مُصحَّح</span>') + (x.late ? ' <span class="cu-st gray">متأخر</span>' : '') : '<span class="cu-st slate">لم يسلّم</span>'}</td><td>${x.submitted ? NF(x.score) + ' / ' + NF(x.max) : '—'}</td></tr>`).join('')}</table></div><div class="cu-mut" style="margin-top:6px">اضغط على طالب لمراجعة إجاباته وتصحيح الأسئلة المقالية.</div></div>
@@ -1279,7 +1288,7 @@ async function aResults(id){
 async function aSubmission(id, sid){
   const m = modal(`<div>${skel(3)}</div>`, {sticky: true}); bindClicks(m, TH);
   let r; try { r = await api('asg_submission', {p_id: id, p_student: sid}); } catch(e){ m.remove(); toast2('❌ ' + e.message); return; }
-  m.querySelector('.cu-sheet').innerHTML = `<div class="cu-row" style="justify-content:space-between"><h3 style="margin:0">${E(r.name || sid)}</h3><button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button></div>
+  m.querySelector('.cu-sheet').innerHTML = `<div class="cu-row" style="justify-content:space-between"><h3 style="margin:0">${E(r.name || sid)}</h3><button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="cu-mut" style="margin:6px 0 10px">${fmtT(r.submitted_at)} · الدرجة الحالية ${NF(r.score)} / ${NF(r.max)}${r.late ? ' · سُلّم متأخراً' : ''}</div>
     ${r.questions.map((q, i) => { const ans = q.answer;
       let body = q.qtype === 'mcq' ? `<div class="cu-opt ${ans === q.correct ? 'right' : 'wrong'}" style="cursor:default">${ans == null ? '— لم يُجب —' : E(q.options[ans])}</div>${ans !== q.correct ? `<div class="cu-mut">الصحيح: ${E(q.options[q.correct])}</div>` : ''}`
@@ -1287,7 +1296,7 @@ async function aSubmission(id, sid){
         : `<div class="cu-opt" style="cursor:default;white-space:pre-wrap">${E(ans || '— لم يُجب —')}</div>${q.correct ? `<div class="cu-mut">إجابة نموذجية: ${E(q.correct)}</div>` : ''}<label class="cu-lbl">الدرجة (من ${NF(q.points)})</label><input class="cu-in" style="width:100px" type="number" min="0" max="${q.points}" step="0.5" data-gr="${q.id}" value="${q.grade == null ? '' : q.grade}">`;
       return `<div class="cu-q"><div style="font-size:13px;font-weight:900">${AD(i + 1)}. ${E(q.prompt)} <span class="cu-mut">(${NF(q.points)})</span></div>${body}</div>`; }).join('')}
     <label class="cu-lbl">ملاحظة للطالب (اختياري)</label><textarea class="cu-ta" id="grFb" placeholder="أحسنت…">${E(r.feedback || '')}</textarea>
-    <div id="grErr" class="cu-err" style="display:none;margin-top:8px"></div><button class="cu-btn full" style="margin-top:10px" data-act="a_grade" data-id="${id}" data-s="${E(sid)}">💾 حفظ التصحيح</button>`;
+    <div id="grErr" class="cu-err" style="display:none;margin-top:8px"></div><button class="cu-btn full" style="margin-top:10px" data-act="a_grade" data-id="${id}" data-s="${E(sid)}"><svg class="ic"><use href="#i-save"/></svg> حفظ التصحيح</button>`;
 }
 async function aGrade(id, sid){
   const m = document.querySelector('.cu-modal:last-of-type'); const grades = {};
@@ -1304,7 +1313,7 @@ const chHost = () => $(CH.hostId);
 const isStaffUser = () => role() !== 'student';
 const owner = () => CH.mode === 'student' ? S : T;
 function chReset(){ CH.key = null; CH.reply = null; CH.edit = null; if(CH.rec) chRecStop(false); }
-const kindPrev = (k, b) => k === 'image' ? '📷 صورة' : k === 'video' ? '🎬 فيديو' : k === 'audio' ? '🎤 رسالة صوتية' : (b || '');
+const kindPrev = (k, b) => k === 'image' ? '<svg class="ic"><use href="#i-camera"/></svg> صورة' : k === 'video' ? '<svg class="ic"><use href="#i-video"/></svg> فيديو' : k === 'audio' ? '<svg class="ic"><use href="#i-mic"/></svg> رسالة صوتية' : (b || '');
 async function sChat(){ return chList('cuBody', 'student'); }
 async function tChatList(){ return chList('cuMain', 'staff'); }
 
@@ -1326,11 +1335,11 @@ function chOrdered(rows, order){
 function chListRender(){
   const host = chHost(); if(!host || CH.key) return; const r = CH.list, rows = chOrdered(r.rows, r.order), staff = isStaffUser();
   const canGroup = staff && (role() !== 'employee' || can('messages'));
-  const notif = ('Notification' in window && Notification.permission === 'default') ? '<button class="cu-btn amb sm" data-act="c_notif">🔔 تفعيل الإشعارات</button>' : '';
-  let h = `<div class="cu-row wrap" style="margin-bottom:10px">${staff ? '<button class="cu-btn sm" data-act="c_new">＋ محادثة مع طالب</button>' : ''}${canGroup ? '<button class="cu-btn sm" data-act="c_group">👥 مجموعة لجميع الطلاب</button>' : ''}<button class="cu-btn sec sm" data-act="c_order">${CH.order ? '✔ تم' : '⇅ ترتيب المحادثات'}</button>${notif}</div>`;
-  if(!rows.length) h += emptyBox('💬', 'لا توجد محادثات بعد', staff ? 'ابدأ محادثة مع طالب أو أنشئ مجموعة لجميع الطلاب.' : 'ستظهر هنا محادثة معلمك ومجموعات حلقتك.');
-  h += rows.map(t => `<div class="cu-card" style="padding:11px;margin-bottom:8px;cursor:pointer" data-act="c_open" data-k="${E(t.key)}" data-n="${E(t.title)}"><div class="cu-row"><span style="font-size:23px">${t.kind === 'g' ? '👥' : (staff ? '👤' : '🧑‍🏫')}</span>
-    <div class="cu-grow" style="min-width:0"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14px">${t.pinned ? '📌 ' : ''}${E(t.title)}</b><span class="cu-mut" style="white-space:nowrap">${t.last_at ? fmtT(t.last_at) : ''}</span></div>
+  const notif = ('Notification' in window && Notification.permission === 'default') ? '<button class="cu-btn amb sm" data-act="c_notif"><svg class="ic"><use href="#i-bell"/></svg> تفعيل الإشعارات</button>' : '';
+  let h = `<div class="cu-row wrap" style="margin-bottom:10px">${staff ? '<button class="cu-btn sm" data-act="c_new">＋ محادثة مع طالب</button>' : ''}${canGroup ? '<button class="cu-btn sm" data-act="c_group"><svg class="ic"><use href="#i-users"/></svg> مجموعة لجميع الطلاب</button>' : ''}<button class="cu-btn sec sm" data-act="c_order">${CH.order ? '<svg class="ic"><use href="#i-check"/></svg> تم' : '⇅ ترتيب المحادثات'}</button>${notif}</div>`;
+  if(!rows.length) h += emptyBox('<svg class="ic"><use href="#i-message-square"/></svg>', 'لا توجد محادثات بعد', staff ? 'ابدأ محادثة مع طالب أو أنشئ مجموعة لجميع الطلاب.' : 'ستظهر هنا محادثة معلمك ومجموعات حلقتك.');
+  h += rows.map(t => `<div class="cu-card" style="padding:11px;margin-bottom:8px;cursor:pointer" data-act="c_open" data-k="${E(t.key)}" data-n="${E(t.title)}"><div class="cu-row"><span style="font-size:23px">${t.kind === 'g' ? '<svg class="ic"><use href="#i-users"/></svg>' : (staff ? '<svg class="ic"><use href="#i-user"/></svg>' : '<svg class="ic"><use href="#i-school"/></svg>')}</span>
+    <div class="cu-grow" style="min-width:0"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14px">${t.pinned ? '<svg class="ic"><use href="#i-pin"/></svg> ' : ''}${E(t.title)}</b><span class="cu-mut" style="white-space:nowrap">${t.last_at ? fmtT(t.last_at) : ''}</span></div>
     <div class="cu-mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(kindPrev(t.last_kind, t.last_body)) || '—'}</div></div>
     ${t.unread ? `<i class="cu-reddot" style="position:static">${AD(t.unread)}</i>` : ''}
     ${CH.order ? `<div style="display:flex;flex-direction:column;gap:2px"><button class="cu-pill" style="padding:1px 8px" data-act="c_up" data-k="${E(t.key)}">▲</button><button class="cu-pill" style="padding:1px 8px" data-act="c_dn" data-k="${E(t.key)}">▼</button></div>` : ''}</div></div>`).join('');
@@ -1348,7 +1357,7 @@ async function chOpen(key, title){
   const host = chHost(); if(!host) return;
   host.innerHTML = `<div class="cu-row" style="margin-bottom:8px"><button class="cu-btn sec sm" data-act="c_back">→</button><b class="cu-grow" style="font-size:14px">${E(title)}</b><button class="cu-btn sec sm" data-act="c_menu">⋯</button></div>
     <div class="cu-card" style="padding:10px"><div class="cu-chat" id="cuChatList">${skel(2)}</div><div id="cuChatBar"></div>
-    <div id="cuComposer" class="cu-send" style="align-items:flex-end"><button class="cu-pill" data-act="c_attach" title="إرفاق">📎</button><button class="cu-pill" data-act="c_rec" title="تسجيل صوتي">🎤</button>
+    <div id="cuComposer" class="cu-send" style="align-items:flex-end"><button class="cu-pill" data-act="c_attach" title="إرفاق"><svg class="ic"><use href="#i-paperclip"/></svg></button><button class="cu-pill" data-act="c_rec" title="تسجيل صوتي"><svg class="ic"><use href="#i-mic"/></svg></button>
       <textarea class="cu-in" id="cuChatIn" rows="1" maxlength="1500" placeholder="اكتب رسالتك…" style="resize:none;max-height:90px"></textarea><button class="cu-btn" data-act="c_send" id="cuSendBtn">إرسال</button></div>
     <div class="cu-mut" id="cuChatNote" style="margin-top:6px"></div></div>
     <input type="file" id="cuFImg" accept="image/*" hidden><input type="file" id="cuFVid" accept="video/*" hidden><input type="file" id="cuFAud" accept="audio/*" hidden>`;
@@ -1368,18 +1377,18 @@ async function chPoll(first){
     if(!first && sig === CH.sig) return; CH.sig = sig; CH.rows = r.rows;
     const comp = $('cuComposer'), note = $('cuChatNote');
     if(comp) comp.style.display = CH.canPost ? '' : 'none';
-    if(note) note.textContent = CH.canPost ? 'الصور والفيديو والصوت متاحة من 📎 و 🎤 — حتى ٢٥ ميجابايت للفيديو.' : '🔒 الكتابة في هذه المجموعة مغلقة من المعلم (للقراءة فقط).';
+    if(note) note.textContent = CH.canPost ? 'الصور والفيديو والصوت متاحة من و — حتى ٢٥ ميجابايت للفيديو.' : 'الكتابة في هذه المجموعة مغلقة من المعلم (للقراءة فقط).';
     chRender(first);
   } catch(e){ if(first){ const l = $('cuChatList'); if(l) l.innerHTML = eb(e, 'c_back'); } }
 }
 function chBubble(m){
   let body = '';
-  if(m.deleted) body = '<i style="opacity:.75">🚫 تم حذف هذه الرسالة</i>';
+  if(m.deleted) body = '<i style="opacity:.75"><svg class="ic"><use href="#i-ban"/></svg> تم حذف هذه الرسالة</i>';
   else {
-    if(m.reply) body += `<div class="cu-quote" data-act="c_goto" data-id="${m.reply.id}"><b>${E(m.reply.sender_name || '')}</b><br>${m.reply.deleted ? '🚫 رسالة محذوفة' : E(kindPrev(m.reply.kind, m.reply.body))}</div>`;
-    if(m.media_id && m.kind === 'image') body += `<div class="cu-media" data-mid="${m.media_id}" data-kind="image"><span class="cu-mut">⏳ جارٍ تحميل الصورة…</span></div>`;
-    else if(m.media_id) body += `<div class="cu-media" data-mid="${m.media_id}" data-kind="${m.kind}"><button class="cu-pill" data-act="c_play" data-mid="${m.media_id}" data-kind="${m.kind}">${m.kind === 'video' ? '🎬 تشغيل الفيديو' : '🎤 رسالة صوتية ▶'}${m.media && m.media.size ? ' (' + AD(Math.max(1, Math.round(m.media.size / 1024))) + ' ك.ب)' : ''}</button></div>`;
-    else if(m.kind !== 'text') body += '<i style="opacity:.75">⌛ انتهت صلاحية المرفق</i>';
+    if(m.reply) body += `<div class="cu-quote" data-act="c_goto" data-id="${m.reply.id}"><b>${E(m.reply.sender_name || '')}</b><br>${m.reply.deleted ? '<svg class="ic"><use href="#i-ban"/></svg> رسالة محذوفة' : E(kindPrev(m.reply.kind, m.reply.body))}</div>`;
+    if(m.media_id && m.kind === 'image') body += `<div class="cu-media" data-mid="${m.media_id}" data-kind="image"><span class="cu-mut"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ تحميل الصورة…</span></div>`;
+    else if(m.media_id) body += `<div class="cu-media" data-mid="${m.media_id}" data-kind="${m.kind}"><button class="cu-pill" data-act="c_play" data-mid="${m.media_id}" data-kind="${m.kind}">${m.kind === 'video' ? '<svg class="ic"><use href="#i-video"/></svg> تشغيل الفيديو' : '<svg class="ic"><use href="#i-mic"/></svg> رسالة صوتية <svg class="ic"><use href="#i-play"/></svg>'}${m.media && m.media.size ? ' (' + AD(Math.max(1, Math.round(m.media.size / 1024))) + ' ك.ب)' : ''}</button></div>`;
+    else if(m.kind !== 'text') body += '<i style="opacity:.75"><svg class="ic"><use href="#i-hourglass"/></svg> انتهت صلاحية المرفق</i>';
     if(m.body) body += `<div>${E(m.body).replace(/\n/g, '<br>')}</div>`;
   }
   return `<div class="cu-bub ${m.mine ? 'me' : 'th'}" id="msg${m.id}">${m.mine ? '' : `<b style="font-size:10.5px">${E(m.sender_name || '')}</b><br>`}${body}<small>${fmtT(m.created_at)}${m.edited_at ? ' · معدّلة' : ''}${m.deleted ? '' : ` <a href="#" data-act="c_msg" data-id="${m.id}" style="color:inherit;font-weight:900;text-decoration:none"> ⋯ </a>`}</small></div>`;
@@ -1387,7 +1396,7 @@ function chBubble(m){
 function chRender(scroll){
   const l = $('cuChatList'); if(!l) return;
   const atBottom = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
-  l.innerHTML = (CH.rows.map(chBubble).join('') + CH.pend.map(p => `<div class="cu-bub me pend">${E(p.body || p.label || '')}<small>${p.failed ? `⏳ لم تُرسل — <a href="#" data-act="c_retry" data-id="${p.id}" style="color:#fff;text-decoration:underline">إعادة الإرسال</a>` : (p.label ? E(p.label) : '⏳ جارٍ الإرسال…')}</small></div>`).join('')) || emptyBox('💬', 'ابدأ المحادثة');
+  l.innerHTML = (CH.rows.map(chBubble).join('') + CH.pend.map(p => `<div class="cu-bub me pend">${E(p.body || p.label || '')}<small>${p.failed ? `<svg class="ic"><use href="#i-hourglass"/></svg> لم تُرسل — <a href="#" data-act="c_retry" data-id="${p.id}" style="color:#fff;text-decoration:underline">إعادة الإرسال</a>` : (p.label ? E(p.label) : '<svg class="ic"><use href="#i-hourglass"/></svg> جارٍ الإرسال…')}</small></div>`).join('')) || emptyBox('<svg class="ic"><use href="#i-message-square"/></svg>', 'ابدأ المحادثة');
   if(scroll || atBottom) l.scrollTop = l.scrollHeight;
   l.querySelectorAll('.cu-media[data-kind="image"]:not([data-done])').forEach(el => chShowMedia(el, false));
   chBarRender();
@@ -1405,13 +1414,13 @@ async function chShowMedia(el, play){
     const url = await chMedia(id, el);
     el.innerHTML = k === 'image' ? `<img src="${url}" data-act="c_zoom" data-src="${url}" style="max-width:220px;max-height:260px;border-radius:12px;cursor:zoom-in">`
       : k === 'video' ? `<video controls playsinline src="${url}" style="max-width:240px;border-radius:12px" ${play ? 'autoplay' : ''}></video>` : `<audio controls src="${url}" ${play ? 'autoplay' : ''}></audio>`;
-  } catch(e){ delete el.dataset.done; el.innerHTML = `<span class="cu-mut">⚠️ ${E(e.message)} — <a href="#" data-act="c_play" data-mid="${id}" data-kind="${k}">إعادة</a></span>`; }
+  } catch(e){ delete el.dataset.done; el.innerHTML = `<span class="cu-mut"><svg class="ic"><use href="#i-triangle-alert"/></svg> ${E(e.message)} — <a href="#" data-act="c_play" data-mid="${id}" data-kind="${k}">إعادة</a></span>`; }
 }
 function chBarRender(){
   const bar = $('cuChatBar'); if(!bar) return;
-  if(CH.rec){ bar.innerHTML = `<div class="cu-warn" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;display:flex;align-items:center;gap:8px"><span>🔴 جارٍ التسجيل <b id="cuRecT">٠٠:٠٠</b></span><span class="cu-grow"></span><button class="cu-btn red sm" data-act="c_recx">إلغاء</button><button class="cu-btn sm" data-act="c_recs">إرسال ➤</button></div>`; return; }
-  const q = CH.edit ? ['✏️ تعديل الرسالة', CH.edit.body] : CH.reply ? ['↩ رد على ' + (CH.reply.sender_name || ''), kindPrev(CH.reply.kind, CH.reply.body)] : null;
-  bar.innerHTML = q ? `<div class="cu-quote" style="display:flex;align-items:center;gap:8px;margin-top:6px"><div class="cu-grow"><b>${E(q[0])}</b><br>${E(String(q[1]).slice(0, 80))}</div><button class="cu-pill" data-act="c_cancel">✕</button></div>` : '';
+  if(CH.rec){ bar.innerHTML = `<div class="cu-warn" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;display:flex;align-items:center;gap:8px"><span><span class="dot dot-r"></span> جارٍ التسجيل <b id="cuRecT">٠٠:٠٠</b></span><span class="cu-grow"></span><button class="cu-btn red sm" data-act="c_recx">إلغاء</button><button class="cu-btn sm" data-act="c_recs">إرسال <svg class="ic"><use href="#i-send"/></svg></button></div>`; return; }
+  const q = CH.edit ? ['<svg class="ic"><use href="#i-pencil"/></svg> تعديل الرسالة', CH.edit.body] : CH.reply ? ['↩ رد على ' + (CH.reply.sender_name || ''), kindPrev(CH.reply.kind, CH.reply.body)] : null;
+  bar.innerHTML = q ? `<div class="cu-quote" style="display:flex;align-items:center;gap:8px;margin-top:6px"><div class="cu-grow"><b>${E(q[0])}</b><br>${E(String(q[1]).slice(0, 80))}</div><button class="cu-pill" data-act="c_cancel"><svg class="ic"><use href="#i-x"/></svg></button></div>` : '';
   const b = $('cuSendBtn'); if(b) b.textContent = CH.edit ? 'حفظ' : 'إرسال';
 }
 async function chSend(retryId){
@@ -1452,10 +1461,10 @@ async function chSendBlob(blob, kind, name){
   const lim = {image: 6291456, audio: 12582912, video: 26214400}[kind];
   if(kind === 'image') blob = await chCompress(blob);
   if(blob.size > lim){ toast2('⚠️ الملف كبير (الحد ' + AD(Math.round(lim / 1048576)) + ' ميجابايت) — اختر ملفاً أصغر'); return; }
-  const item = {id: UID(), label: '⏳ جارٍ رفع ' + (kind === 'image' ? 'الصورة' : kind === 'video' ? 'الفيديو' : 'الصوت') + '… ٠٪', body: ''}; CH.pend.push(item); chRender(true);
+  const item = {id: UID(), label: '<svg class="ic"><use href="#i-hourglass"/></svg> جارٍ رفع ' + (kind === 'image' ? 'الصورة' : kind === 'video' ? 'الفيديو' : 'الصوت') + '… ٠٪', body: ''}; CH.pend.push(item); chRender(true);
   const reply = CH.reply ? CH.reply.id : null; CH.reply = null;
   try {
-    const mid = await chUpload(blob, kind, name, p => { item.label = '⏳ جارٍ الرفع… ' + AD(p) + '٪'; const l = $('cuChatList'); if(l) chRender(true); });
+    const mid = await chUpload(blob, kind, name, p => { item.label = '<svg class="ic"><use href="#i-hourglass"/></svg> جارٍ الرفع… ' + AD(p) + '٪'; const l = $('cuChatList'); if(l) chRender(true); });
     await api('chat2_send', {p_key: CH.key, p_kind: kind, p_body: '', p_media: mid, p_reply: reply, p_op: item.id});
     CH.pend = CH.pend.filter(p => p.id !== item.id); CH.sig = ''; await chPoll(true);
   } catch(e){ CH.pend = CH.pend.filter(p => p.id !== item.id); chRender(true); toast2('❌ تعذّر إرسال المرفق: ' + e.message); }
@@ -1490,17 +1499,17 @@ function chMsgMenu(id){
   const m = CH.rows.find(x => String(x.id) === String(id)); if(!m) return;
   const mod = m.mine || CH.staff;
   const md = modal(`<h3>الرسالة</h3><div class="cu-col" style="display:flex;flex-direction:column;gap:8px">
-    ${CH.canPost ? '<button class="cu-btn sec" data-act="c_reply" data-id="' + id + '">↩ رد</button>' : ''}${m.body ? '<button class="cu-btn sec" data-act="c_copy" data-id="' + id + '">📋 نسخ النص</button>' : ''}
-    ${m.mine && m.kind === 'text' ? '<button class="cu-btn sec" data-act="c_edit" data-id="' + id + '">✏️ تعديل</button>' : ''}${mod ? '<button class="cu-btn red" data-act="c_del" data-id="' + id + '">🗑 حذف الرسالة</button>' : ''}
+    ${CH.canPost ? '<button class="cu-btn sec" data-act="c_reply" data-id="' + id + '">↩ رد</button>' : ''}${m.body ? '<button class="cu-btn sec" data-act="c_copy" data-id="' + id + '"><svg class="ic"><use href="#i-clipboard-list"/></svg> نسخ النص</button>' : ''}
+    ${m.mine && m.kind === 'text' ? '<button class="cu-btn sec" data-act="c_edit" data-id="' + id + '"><svg class="ic"><use href="#i-pencil"/></svg> تعديل</button>' : ''}${mod ? '<button class="cu-btn red" data-act="c_del" data-id="' + id + '"><svg class="ic"><use href="#i-trash-2"/></svg> حذف الرسالة</button>' : ''}
     <button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إغلاق</button></div>`);
   bindClicks(md, CHH);
 }
 function chThreadMenu(){
   const t = CH.list && CH.list.rows.find(r => r.key === CH.key), isG = CH.key.startsWith('g:');
   const md = modal(`<h3>${E(CH.title)}</h3><div style="display:flex;flex-direction:column;gap:8px">
-    <button class="cu-btn sec" data-act="c_clr">🧹 مسح المحادثة من عندي فقط</button>
-    ${CH.staff ? '<button class="cu-btn red" data-act="c_clrall">🗑 حذف المحادثة نهائياً للجميع</button>' : ''}
-    ${isG && CH.staff ? '<button class="cu-btn sec" data-act="c_gedit">✏️ تعديل المجموعة (الاسم / إغلاق الكتابة)</button><button class="cu-btn red" data-act="c_gdel">🗑 حذف المجموعة بالكامل</button>' : ''}
+    <button class="cu-btn sec" data-act="c_clr"><svg class="ic"><use href="#i-eraser"/></svg> مسح المحادثة من عندي فقط</button>
+    ${CH.staff ? '<button class="cu-btn red" data-act="c_clrall"><svg class="ic"><use href="#i-trash-2"/></svg> حذف المحادثة نهائياً للجميع</button>' : ''}
+    ${isG && CH.staff ? '<button class="cu-btn sec" data-act="c_gedit"><svg class="ic"><use href="#i-pencil"/></svg> تعديل المجموعة (الاسم / إغلاق الكتابة)</button><button class="cu-btn red" data-act="c_gdel"><svg class="ic"><use href="#i-trash-2"/></svg> حذف المجموعة بالكامل</button>' : ''}
     <button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إغلاق</button></div>`);
   bindClicks(md, CHH);
 }
@@ -1509,7 +1518,7 @@ async function chGroupForm(g){
   const fields = [{k: 'name', label: 'اسم المجموعة', value: g ? g.title : 'مجموعة الحلقة', required: true}];
   if(ro) fields.push({k: 'h', label: 'الحلقة', type: 'select', value: '', options: [['', 'كل طلاب المركز'], ...ro.halaqat.map(h => [h.id, h.name])]});
   fields.push({k: 'a', label: 'هل يستطيع الطلاب الكتابة؟', type: 'select', value: g && g.allow_students === false ? '0' : '1', options: [['1', 'نعم، يكتبون ويردّون'], ['0', 'لا — للمعلم فقط (إعلانات)']]});
-  const v = await formModal(g ? '✏️ تعديل المجموعة' : '👥 مجموعة لجميع الطلاب', fields, {ok: g ? 'حفظ' : 'إنشاء المجموعة', note: g ? '' : 'تظهر مثبّتة في أول قائمة المحادثات عند الطلاب.'}); if(!v) return;
+  const v = await formModal(g ? '<svg class="ic"><use href="#i-pencil"/></svg> تعديل المجموعة' : '<svg class="ic"><use href="#i-users"/></svg> مجموعة لجميع الطلاب', fields, {ok: g ? 'حفظ' : 'إنشاء المجموعة', note: g ? '' : 'تظهر مثبّتة في أول قائمة المحادثات عند الطلاب.'}); if(!v) return;
   await api('chat2_group_save', {p_id: g ? g.group_id : null, p_name: v.name, p_halaqa: v.h || null, p_allow: v.a !== '0'});
   toast2('✅ تم حفظ المجموعة'); CH.key = null; chList(CH.hostId, CH.mode);
 }
@@ -1526,7 +1535,7 @@ const CHH = {
   c_order: () => { CH.order = !CH.order; chListRender(); }, c_up: t => chMove(t.dataset.k, -1), c_dn: t => chMove(t.dataset.k, 1),
   c_notif: async () => { try { const p = await Notification.requestPermission(); toast2(p === 'granted' ? '🔔 تم تفعيل الإشعارات' : 'لم يُمنح إذن الإشعارات'); } catch(e){} chListRender(); },
   c_send: () => chSend(), c_retry: t => chSend(t.dataset.id), c_cancel: () => { CH.reply = null; CH.edit = null; const i = $('cuChatIn'); if(i) i.value = ''; chBarRender(); },
-  c_attach: () => { const md = modal(`<h3>إرفاق</h3><div style="display:flex;flex-direction:column;gap:8px"><button class="cu-btn sec" data-act="c_pick" data-k="cuFImg">📷 صورة</button><button class="cu-btn sec" data-act="c_pick" data-k="cuFVid">🎬 فيديو</button><button class="cu-btn sec" data-act="c_pick" data-k="cuFAud">🎵 ملف صوتي</button><button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إلغاء</button></div>`); bindClicks(md, CHH); },
+  c_attach: () => { const md = modal(`<h3>إرفاق</h3><div style="display:flex;flex-direction:column;gap:8px"><button class="cu-btn sec" data-act="c_pick" data-k="cuFImg"><svg class="ic"><use href="#i-camera"/></svg> صورة</button><button class="cu-btn sec" data-act="c_pick" data-k="cuFVid"><svg class="ic"><use href="#i-video"/></svg> فيديو</button><button class="cu-btn sec" data-act="c_pick" data-k="cuFAud"><svg class="ic"><use href="#i-music"/></svg> ملف صوتي</button><button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إلغاء</button></div>`); bindClicks(md, CHH); },
   c_pick: t => { t.closest('.cu-modal').remove(); const f = $(t.dataset.k); if(f) f.click(); },
   c_rec: () => chRecStart(), c_recx: () => chRecStop(false), c_recs: () => chRecStop(true),
   c_play: t => { const el = t.closest('.cu-media'); if(el) chShowMedia(el, t.dataset.kind !== 'image'); },
@@ -1534,7 +1543,7 @@ const CHH = {
   c_goto: t => { const el = $('msg' + t.dataset.id); if(el){ el.scrollIntoView({block: 'center'}); el.style.outline = '2px solid var(--g2)'; setTimeout(() => el.style.outline = '', 1400); } },
   c_msg: t => chMsgMenu(t.dataset.id),
   c_reply: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m){ CH.reply = m; CH.edit = null; chBarRender(); const i = $('cuChatIn'); if(i) i.focus(); } },
-  c_copy: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m && typeof clip === 'function') clip(m.body, '✅ تم النسخ'); },
+  c_copy: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m && typeof clip === 'function') clip(m.body, '<svg class="ic"><use href="#i-circle-check"/></svg> تم النسخ'); },
   c_edit: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m){ CH.edit = m; CH.reply = null; const i = $('cuChatIn'); if(i){ i.value = m.body; i.focus(); } chBarRender(); } },
   c_del: async t => { const id = t.dataset.id; t.closest('.cu-modal').remove(); if(!(await ask('حذف هذه الرسالة للجميع؟', {danger: true, ok: 'حذف'}))) return; await api('chat2_delete', {p_id: Number(id)}); CH.sig = ''; await chPoll(true); },
   c_menu: () => chThreadMenu(),
@@ -1608,28 +1617,28 @@ function repStudentHtml(d){
 }
 async function tRepRender(){
   const main = $('cuMain'); if(!main || T.tab !== 'rep' || !T.rep) return; const r = T.rep, c = r.competition, m = T.repMode;
-  const modes = [['all', '👥 كل الطلاب'], ['student', '👤 طالب محدد'], ['week', '📅 أسبوع'], ['top', '🌟 المتميزون']];
+  const modes = [['all', '<svg class="ic"><use href="#i-users"/></svg> كل الطلاب'], ['student', '<svg class="ic"><use href="#i-user"/></svg> طالب محدد'], ['week', '<svg class="ic"><use href="#i-calendar"/></svg> أسبوع'], ['top', '<svg class="ic"><use href="#i-sparkles"/></svg> المتميزون']];
   let h = `<div class="cu-chips" style="margin:0 0 10px">${modes.map(x => `<button class="cu-pill ${m === x[0] ? 'on' : ''}" data-act="r_mode" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>`;
-  if(!r.students.length){ main.innerHTML = h + emptyBox('📈', 'لا توجد بيانات للتقرير'); return; }
+  if(!r.students.length){ main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-trending-up"/></svg>', 'لا توجد بيانات للتقرير'); return; }
   if(m === 'student'){
     h += `<select class="cu-sel" id="rSel" style="margin-bottom:10px">${r.students.map(s => `<option value="${E(s.student_id)}" ${s.student_id === T.repSid ? 'selected' : ''}>${E(s.name)}</option>`).join('')}</select><div id="rBody">${skel(2)}</div>`;
     main.innerHTML = h;
     try { if(!T.repStu || T.repStu.student_id !== T.repSid) T.repStu = await api('comp_student_detail', {p_comp: T.cid, p_student: T.repSid});
-      $('rBody').innerHTML = `<div class="cu-row wrap" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print">🖨 طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv">📤 تصدير Excel</button></div><div class="cu-card">${repStudentHtml(T.repStu)}</div>`;
+      $('rBody').innerHTML = `<div class="cu-row wrap" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><div class="cu-card">${repStudentHtml(T.repStu)}</div>`;
     } catch(e){ $('rBody').innerHTML = errBox(e.message); }
     return;
   }
   const d = repData(m);
   if(m === 'week') h += `<select class="cu-sel" id="rWeek" style="margin-bottom:10px">${Array.from({length: c.weeks_total}, (_, i) => `<option value="${i + 1}" ${T.repWeek === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>`;
-  h += `<div class="cu-row wrap" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print">🖨 طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv">📤 تصدير Excel</button></div><div class="cu-card"><div class="cu-h">${E(d.title)}</div>${tblHtml(d.head, d.rows.map(row => row.map(x => typeof x === 'number' ? NF(x) : x)))}</div>`;
+  h += `<div class="cu-row wrap" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><div class="cu-card"><div class="cu-h">${E(d.title)}</div>${tblHtml(d.head, d.rows.map(row => row.map(x => typeof x === 'number' ? NF(x) : x)))}</div>`;
   if(m === 'week'){ const w = (r.weeks || []).find(x => x.week === T.repWeek); h += `<div class="cu-mut">${w ? 'إجمالي نقاط الأسبوع: ' + NF(w.total) + ' · متوسط الطالب: ' + NF(w.average) : 'لا توجد نقاط في هذا الأسبوع.'}</div>`; }
   if(m === 'top'){
-    h += `<div class="cu-card"><div class="cu-h">📈 الأكثر تطوراً (الأسبوع الأخير مقابل السابق)</div>${(d.improved || []).length ? d.improved.map((x, i) => `<div class="cu-ent"><span>${AD(i + 1)}. ${E(x.name)}</span><b class="cu-delta up">+${NF(x.improvement)}</b></div>`).join('') : '<div class="cu-mut">يظهر بعد اكتمال تقييم أسبوعين على الأقل.</div>'}</div>`;
+    h += `<div class="cu-card"><div class="cu-h"><svg class="ic"><use href="#i-trending-up"/></svg> الأكثر تطوراً (الأسبوع الأخير مقابل السابق)</div>${(d.improved || []).length ? d.improved.map((x, i) => `<div class="cu-ent"><span>${AD(i + 1)}. ${E(x.name)}</span><b class="cu-delta up">+${NF(x.improvement)}</b></div>`).join('') : '<div class="cu-mut">يظهر بعد اكتمال تقييم أسبوعين على الأقل.</div>'}</div>`;
   }
   main.innerHTML = h;
 }
 function repPrintHtml(){
-  const c = T.rep.competition, head = `<h2>🏆 ${E(c.name)}</h2><div>${fmtD(c.start_date)} ← ${fmtD(c.end_date)} · طُبع ${fmtT(new Date())}</div>`;
+  const c = T.rep.competition, head = `<h2><svg class="ic"><use href="#i-trophy"/></svg> ${E(c.name)}</h2><div>${fmtD(c.start_date)} ← ${fmtD(c.end_date)} · طُبع ${fmtT(new Date())}</div>`;
   if(T.repMode === 'student') return head + (T.repStu ? repStudentHtml(T.repStu) : '');
   const d = repData(T.repMode); return head + `<h3>${E(d.title)}</h3>` + tblHtml(d.head, d.rows.map(row => row.map(x => typeof x === 'number' ? NF(x) : x)))
     + (T.repMode === 'top' && (d.improved || []).length ? '<h3>الأكثر تطوراً</h3>' + tblHtml(['الطالب', 'الأسبوع الأخير', 'السابق', 'التحسن'], d.improved.map(x => [x.name, NF(x.last_week), NF(x.prev_week), '+' + NF(x.improvement)])) : '');
@@ -1637,7 +1646,7 @@ function repPrintHtml(){
 function repPrint(){ printHtml(repPrintHtml()); }
 async function repStudentPrint(sid){
   try { const d = await api('comp_student_detail', {p_comp: T.cid, p_student: sid}); const c = T.comp.competition;
-    printHtml(`<h2>🏆 ${E(c.name)}</h2><div>${fmtD(c.start_date)} ← ${fmtD(c.end_date)} · طُبع ${fmtT(new Date())}</div>` + repStudentHtml(d)); }
+    printHtml(`<h2><svg class="ic"><use href="#i-trophy"/></svg> ${E(c.name)}</h2><div>${fmtD(c.start_date)} ← ${fmtD(c.end_date)} · طُبع ${fmtT(new Date())}</div>` + repStudentHtml(d)); }
   catch(e){ toast2('❌ ' + e.message); }
 }
 function repCsv(){

@@ -3,24 +3,29 @@
    يحفظ الملفات محلياً للعمل بدون إنترنت
 ═══════════════════════════════════════════ */
 
-const CACHE_NAME = 'markaz-alkitab-v2-3-3';
+const CACHE_NAME = 'markaz-alkitab-v2-4-0';
 
 /* ملفات التطبيق الأساسية (تُحفظ كلها عند التثبيت، والمكتبات محلية فتعمل بلا إنترنت) */
 const CORE = [
   './',
   './index.html',
-  './competition.js?v=2.3.3',
+  './competition.js?v=2.4.0',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
   './vendor/jszip.min.js',
   './vendor/chart.umd.min.js',
-  './vendor/sbclient.umd.js'
+  './vendor/sbclient.umd.js',
+  './vendor/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-latin-500-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-latin-700-normal.woff2'
 ];
-
-/* اختياري: خط IBM Plex (إن فشل تحميله لا يفشل التثبيت) */
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&display=swap';
 
 /* أقصى انتظار للشبكة قبل الرجوع للنسخة المحفوظة (يمنع التعليق عند ضعف الإنترنت) */
 const NET_TIMEOUT = 3500;
@@ -30,7 +35,6 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await Promise.all(CORE.map(u => cache.add(u).catch(() => {})));
-    await cache.add(FONT_CSS).catch(() => {});
     if (!(await cache.match('./index.html'))) throw new Error('index.html not cached');
   })());
   self.skipWaiting();
