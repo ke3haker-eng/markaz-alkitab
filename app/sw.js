@@ -3,13 +3,13 @@
    يحفظ الملفات محلياً للعمل بدون إنترنت
 ═══════════════════════════════════════════ */
 
-const CACHE_NAME = 'markaz-alkitab-v2-4-1';
+const CACHE_NAME = 'markaz-alkitab-v2-4-2';
 
 /* ملفات التطبيق الأساسية (تُحفظ كلها عند التثبيت، والمكتبات محلية فتعمل بلا إنترنت) */
 const CORE = [
   './',
   './index.html',
-  './competition.js?v=2.4.1',
+  './competition.js?v=2.4.2',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

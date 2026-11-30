@@ -488,6 +488,18 @@ input[type=date]{min-width:0;max-width:100%}
 .day-menu-list .ic{width:17px;height:17px}
 .acc.menu-open{overflow:visible;position:relative;z-index:70}
 .acc.menu-open .acc-trigger{border-radius:var(--r3)}
+
+/* ── محدّد نوع التسجيل ── */
+.seg-type{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg2);padding:4px;border-radius:var(--r2)}
+.seg-type button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink3);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.seg-type button .ic{width:16px;height:16px}
+.seg-type button:active{transform:scale(.97)}
+.seg-type button.on{background:#fff;box-shadow:var(--sh2)}
+.seg-type .t-hifz.on{color:#047857;border-color:#a7f3d0}
+.seg-type .t-rev.on{color:#1d4ed8;border-color:#bfdbfe}
+.seg-type .t-talq.on{color:#7c3aed;border-color:#ddd6fe}
+.seg-type .t-sard.on{color:#b45309;border-color:#fde68a}
+@media(max-width:380px){.seg-type button{font-size:11.5px;gap:3px;padding:0 2px}.seg-type button .ic{display:none}}
 /* ── أزرار بدرجات (بدل الألوان المضمّنة) ── */
 .btn-info{background:var(--info);color:#fff}.btn-info:hover{background:#1d4ed8}
 .btn-violet{background:#7c3aed;color:#fff}.btn-violet:hover{background:#6d28d9}
@@ -1168,6 +1180,8 @@ input[type=date]{min-width:0;max-width:100%}
         <div class="sp-filter-pill" onclick="spFilterRec('معذور',this)"><span class="dot dot-b"></span> معذور</div>
         <div class="sp-filter-pill" onclick="spFilterRec('حفظ',this)"><svg class="ic"><use href="#i-book-open"/></svg> حفظ</div>
         <div class="sp-filter-pill" onclick="spFilterRec('مراجعة',this)"><svg class="ic"><use href="#i-refresh-cw"/></svg> مراجعة</div>
+        <div class="sp-filter-pill" onclick="spFilterRec('تلقين',this)"><svg class="ic"><use href="#i-graduation-cap"/></svg> تلقين</div>
+        <div class="sp-filter-pill" onclick="spFilterRec('سرد',this)"><svg class="ic"><use href="#i-repeat"/></svg> سرد</div>
       </div>
       <div id="stuPortalRecords" class="sp-timeline">
         <div style="text-align:center;padding:32px;color:var(--sp-muted);font-size:13px"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ التحميل...</div>
@@ -1503,7 +1517,7 @@ input[type=date]{min-width:0;max-width:100%}
                 <option value="معذور">معذور</option>
               </select>
             </div>
-            <div class="g2">
+            <div class="stack">
               <div><label class="fl">اليوم</label>
                 <select id="inpDay" class="fi">
                   <option>السبت</option><option>الأحد</option><option>الاثنين</option>
@@ -1511,11 +1525,14 @@ input[type=date]{min-width:0;max-width:100%}
                 </select>
               </div>
               <div><label class="fl">النوع</label>
-                <select id="inpType" class="fi">
-                  <option value="حفظ">حفظ</option>
-                  <option value="مراجعة">مراجعة</option>
-                </select>
+              <div class="seg-type" id="inpTypeSeg">
+                <button type="button" data-v="حفظ" class="t-hifz on"><svg class="ic"><use href="#i-book-open"/></svg> حفظ</button>
+                <button type="button" data-v="مراجعة" class="t-rev"><svg class="ic"><use href="#i-refresh-cw"/></svg> مراجعة</button>
+                <button type="button" data-v="تلقين" class="t-talq"><svg class="ic"><use href="#i-graduation-cap"/></svg> تلقين</button>
+                <button type="button" data-v="سرد" class="t-sard"><svg class="ic"><use href="#i-repeat"/></svg> سرد</button>
               </div>
+              <input type="hidden" id="inpType" value="حفظ">
+            </div>
             </div>
             <div id="hifzBlock" class="stack">
               <div>
@@ -1611,7 +1628,7 @@ input[type=date]{min-width:0;max-width:100%}
             </div>
             <input id="bulkDate" type="date" class="fi" onchange="bulkSyncDay()">
           </div>
-          <div class="g2">
+          <div class="stack">
             <div><label class="fl">اليوم</label>
               <select id="bulkDay" class="fi" disabled>
                 <option>السبت</option><option>الأحد</option><option>الاثنين</option>
@@ -1619,9 +1636,13 @@ input[type=date]{min-width:0;max-width:100%}
               </select>
             </div>
             <div><label class="fl">نوع التسميع</label>
-              <select id="bulkType" class="fi">
-                <option value="حفظ">حفظ</option><option value="مراجعة">مراجعة</option>
-              </select>
+              <div class="seg-type" id="bulkTypeSeg">
+                <button type="button" data-v="حفظ" class="t-hifz on"><svg class="ic"><use href="#i-book-open"/></svg> حفظ</button>
+                <button type="button" data-v="مراجعة" class="t-rev"><svg class="ic"><use href="#i-refresh-cw"/></svg> مراجعة</button>
+                <button type="button" data-v="تلقين" class="t-talq"><svg class="ic"><use href="#i-graduation-cap"/></svg> تلقين</button>
+                <button type="button" data-v="سرد" class="t-sard"><svg class="ic"><use href="#i-repeat"/></svg> سرد</button>
+              </div>
+              <input type="hidden" id="bulkType" value="حفظ">
             </div>
           </div>
           <div>
@@ -1985,13 +2006,24 @@ input[type=date]{min-width:0;max-width:100%}
           <div class="rt-sw" id="rt-sw-showStatus"></div>
         </label>
         <label class="rt-toggle-row" onclick="toggleRtField('showType')">
-          <div class="rt-info"><span class="rt-name">نوع التسميع</span><span class="rt-ex">← [حفظ] / [مراجعة]</span></div>
+          <div class="rt-info"><span class="rt-name">نوع التسميع</span><span class="rt-ex">← [حفظ] / [مراجعة] / [تلقين] / [سرد]</span></div>
           <div class="rt-sw" id="rt-sw-showType"></div>
         </label>
         <label class="rt-toggle-row" onclick="toggleRtField('showSura')">
           <div class="rt-info"><span class="rt-name">السور المسمَّعة</span><span class="rt-ex">البقرة، آل عمران</span></div>
           <div class="rt-sw" id="rt-sw-showSura"></div>
         </label>
+        <label class="rt-toggle-row" onclick="toggleRtField('showSuraArrow')">
+          <div class="rt-info"><span class="rt-name">اختصار السور الكثيرة بسهم</span><span class="rt-ex">الانشقاق ← التكوير (الأولى ← الأخيرة)</span></div>
+          <div class="rt-sw" id="rt-sw-showSuraArrow"></div>
+        </label>
+        <div class="rt-toggle-row" style="cursor:default">
+          <div class="rt-info"><span class="rt-name">يبدأ الاختصار عند</span><span class="rt-ex">إذا بلغ عدد السور المختارة هذا العدد أو زاد</span></div>
+          <select id="rt-suraArrowMin" class="fi" style="width:auto;min-height:38px;padding:6px 30px 6px 12px;font-size:13px" onclick="event.stopPropagation()">
+            <option value="3">٣ سور</option><option value="4">٤ سور</option><option value="5">٥ سور</option>
+            <option value="6">٦ سور</option><option value="8">٨ سور</option><option value="10">١٠ سور</option>
+          </select>
+        </div>
         <label class="rt-toggle-row" onclick="toggleRtField('showVerses')">
           <div class="rt-info"><span class="rt-name">الآيات (من - إلى)</span><span class="rt-ex">(من ١ إلى ١٥)</span></div>
           <div class="rt-sw" id="rt-sw-showVerses"></div>
@@ -2432,7 +2464,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.4.2';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -2457,7 +2489,7 @@ function _authFailMsg(e){
 function _loginErrMsg(r){
   if(r.error === 'locked'){
     const m = Math.max(1, Math.ceil((r.retry_after || 60) / 60));
-    return '<svg class="ic"><use href="#i-lock"/></svg> تم إيقاف الدخول مؤقتاً بسبب محاولات خاطئة كثيرة — حاول بعد ' + m + ' دقيقة';
+    return 'تم إيقاف الدخول مؤقتاً بسبب محاولات خاطئة كثيرة — حاول بعد ' + m + ' دقيقة';
   }
   if(r.error === 'pending')  return 'حسابك لا يزال بانتظار الموافقة — تواصل مع المشرف أو مالك التطبيق';
   if(r.error === 'disabled') return 'هذا الحساب معطّل — تواصل مع المشرف';
@@ -3038,9 +3070,9 @@ async function _flushPendingQueue(){
       } else if(item.type==='halaqa'){
         await _deleteHalaqaFromSupabase(item.id, item);
       }
-      console.log('[Delete] <svg class="ic"><use href="#i-circle-check"/></svg>', item.type, item.id);
+      console.log('[Delete] ✅', item.type, item.id);
     } catch(e){
-      console.warn('[Delete] <svg class="ic"><use href="#i-circle-x"/></svg>', item.type, item.id, _syncErrMessage(e));
+      console.warn('[Delete] ❌', item.type, item.id, _syncErrMessage(e));
       _notifySyncError('فشل حذف مؤجل من Supabase', e, true);
       failedDel.push({...item, last_error:_syncErrMessage(e), last_try:new Date().toISOString()});
     }
@@ -3109,7 +3141,7 @@ async function _flushPendingQueue(){
         }
       }
     } catch(e){
-      console.warn('[Flush] <svg class="ic"><use href="#i-circle-x"/></svg>', hid, _syncErrMessage(e));
+      console.warn('[Flush] ❌', hid, _syncErrMessage(e));
       _notifySyncError('فشل رفع بيانات معلقة إلى Supabase', e, true);
       failed.push(hid);
     }
@@ -4784,8 +4816,8 @@ function _spRenderHomeTab(records, surasSet){
   }
 
   /* ملخص الحفظ */
-  const hifzRecs = records.filter(r=>r.att==='حضور'&&r.type==='حفظ');
-  const revRecs  = records.filter(r=>r.att==='حضور'&&r.type==='مراجعة');
+  const hifzRecs = records.filter(r=>r.att==='حضور'&&_isNewType(r.type));
+  const revRecs  = records.filter(r=>r.att==='حضور'&&_isRevType(r.type));
   const sumEl = document.getElementById('stuPortalSummary');
   if(sumEl){
     sumEl.innerHTML = `
@@ -4844,7 +4876,7 @@ function _spRenderTimeline(records, filter){
   if(filter && filter !== 'all'){
     if(filter === 'حضور' || filter === 'غياب' || filter === 'معذور'){
       filtered = records.filter(r=>r.att===filter);
-    } else if(filter === 'حفظ' || filter === 'مراجعة'){
+    } else if(['حفظ','مراجعة','تلقين','سرد'].includes(filter)){
       filtered = records.filter(r=>r.att==='حضور' && r.type===filter);
     }
   }
@@ -5215,8 +5247,8 @@ function _showLocalStudentPortal(user){
   }
 
   const stuSummary = document.getElementById('stuPortalSummary');
-  const hifzRecs = recentRecs.filter(r=>r.att==='حضور'&&r.type==='حفظ');
-  const revRecs  = recentRecs.filter(r=>r.att==='حضور'&&r.type==='مراجعة');
+  const hifzRecs = recentRecs.filter(r=>r.att==='حضور'&&_isNewType(r.type));
+  const revRecs  = recentRecs.filter(r=>r.att==='حضور'&&_isRevType(r.type));
   stuSummary.innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
       <div style="background:#f0fdf4;border-radius:12px;padding:12px;text-align:center">
@@ -7420,7 +7452,7 @@ function renderReports(){
       }).length;
       let hs=[],rs=[];
       mr.forEach(r=>{if(r.att==='حضور'&&r.sura&&r.sura.length){
-        if(r.type==='حفظ') r.sura.forEach(x=>{if(!hs.includes(x))hs.push(x);});
+        if(_isNewType(r.type)) r.sura.forEach(x=>{if(!hs.includes(x))hs.push(x);});
         else r.sura.forEach(x=>{if(!rs.includes(x))rs.push(x);});
       }});
       hs=sortSuras(hs);rs=sortSuras(rs);
@@ -7611,8 +7643,8 @@ function _buildDetailedWeeklyRows(wk, mk, accId){
         return;
       }
 
-      const hifzRec = dayRecs.find(r=>r.type==='حفظ'&&r.att==='حضور');
-      const revRec  = dayRecs.find(r=>r.type==='مراجعة'&&r.att==='حضور');
+      const hifzRec = dayRecs.find(r=>_isNewType(r.type)&&r.att==='حضور');
+      const revRec  = dayRecs.find(r=>_isRevType(r.type)&&r.att==='حضور');
       const attRec  = dayRecs[0];
       const att     = attRec.att;
       const attColor= att==='حضور'?'var(--g2)': att==='غياب'?'#dc2626':'#2563eb';
@@ -7705,8 +7737,8 @@ function _buildDetailedMonthlyRows(mk, accId){
         return;
       }
 
-      const hifzRec=dayRecs.find(r=>r.type==='حفظ'&&r.att==='حضور');
-      const revRec =dayRecs.find(r=>r.type==='مراجعة'&&r.att==='حضور');
+      const hifzRec=dayRecs.find(r=>_isNewType(r.type)&&r.att==='حضور');
+      const revRec =dayRecs.find(r=>_isRevType(r.type)&&r.att==='حضور');
       const att    =dayRecs[0].att;
       const attColor=att==='حضور'?'var(--g2)':att==='غياب'?'#dc2626':'#2563eb';
       const attBg  =att==='حضور'?'#f0fdf4':att==='غياب'?'#fff1f2':'#eff6ff';
@@ -7793,7 +7825,7 @@ function _rebuildNormalWeeklyRows(wk, mk, accId){
     const g = uniqueDatesW.filter(d=>{const recs=mr.filter(r=>r.date===d);return recs.every(r=>r.att==='غياب');}).length;
     const m = uniqueDatesW.filter(d=>{const recs=mr.filter(r=>r.date===d);return recs.some(r=>r.att==='معذور')&&!recs.some(r=>r.att==='حضور');}).length;
     let hs=[],rs=[];
-    mr.forEach(r=>{if(r.att==='حضور'&&r.sura&&r.sura.length){if(r.type==='حفظ')r.sura.forEach(x=>{if(!hs.includes(x))hs.push(x);});else r.sura.forEach(x=>{if(!rs.includes(x))rs.push(x);});}});
+    mr.forEach(r=>{if(r.att==='حضور'&&r.sura&&r.sura.length){if(_isNewType(r.type))r.sura.forEach(x=>{if(!hs.includes(x))hs.push(x);});else r.sura.forEach(x=>{if(!rs.includes(x))rs.push(x);});}});
     hs=sortSuras(hs);rs=sortSuras(rs);
     const ht=hs.length?(hs.length===1?hs[0]:`${hs[0]} ← ${hs[hs.length-1]}`):'لم يسجل';
     const rt=rs.length?(rs.length===1?rs[0]:`${rs[0]} ← ${rs[rs.length-1]}`):'لم يسجل';
@@ -7832,7 +7864,7 @@ function _rebuildNormalMonthlyRows(mk, accId){
     const g = uniqueDates.filter(d=>{const recs=mr.filter(r=>r.date===d);return recs.every(r=>r.att==='غياب');}).length;
     const m = uniqueDates.filter(d=>{const recs=mr.filter(r=>r.date===d);return recs.some(r=>r.att==='معذور')&&!recs.some(r=>r.att==='حضور');}).length;
     let hs=[],rs=[];
-    mr.forEach(r=>{if(r.att==='حضور'&&r.sura&&r.sura.length){if(r.type==='حفظ')r.sura.forEach(x=>{if(!hs.includes(x))hs.push(x);});else r.sura.forEach(x=>{if(!rs.includes(x))rs.push(x);});}});
+    mr.forEach(r=>{if(r.att==='حضور'&&r.sura&&r.sura.length){if(_isNewType(r.type))r.sura.forEach(x=>{if(!hs.includes(x))hs.push(x);});else r.sura.forEach(x=>{if(!rs.includes(x))rs.push(x);});}});
     hs=sortSuras(hs);rs=sortSuras(rs);
     const ht=hs.length?(hs.length===1?hs[0]:`${hs[0]} ← ${hs[hs.length-1]}`):'لم يسجل';
     const rt=rs.length?(rs.length===1?rs[0]:`${rs[0]} ← ${rs[rs.length-1]}`):'لم يسجل';
@@ -8132,7 +8164,7 @@ function renderReportsWeekly(){
       }).length;
       let hs=[],rs=[];
       mr.forEach(r=>{if(r.att==='حضور'&&r.sura&&r.sura.length){
-        if(r.type==='حفظ') r.sura.forEach(x=>{if(!hs.includes(x))hs.push(x);});
+        if(_isNewType(r.type)) r.sura.forEach(x=>{if(!hs.includes(x))hs.push(x);});
         else r.sura.forEach(x=>{if(!rs.includes(x))rs.push(x);});
       }});
       hs=sortSuras(hs);rs=sortSuras(rs);
@@ -8355,6 +8387,16 @@ function copyReport(mk,aid){
         const rtxt = _suraVerseText(revRec.sura,revRec.from||revRec.from_verse||'',revRec.to||revRec.to_verse||'');
         line += `\n      المراجعة : ${rtxt}`;
       }
+      const talqRec = dayRecs.find(r=>r.type==='تلقين'&&r.att==='حضور');
+      const sardRec = dayRecs.find(r=>r.type==='سرد'&&r.att==='حضور');
+      if(talqRec){
+        const ttxt = _suraVerseText(talqRec.sura,talqRec.from||talqRec.from_verse||'',talqRec.to||talqRec.to_verse||'');
+        line += `\n      التلقين  : ${ttxt}`;
+      }
+      if(sardRec){
+        const stxt = _suraVerseText(sardRec.sura,sardRec.from||sardRec.from_verse||'',sardRec.to||sardRec.to_verse||'');
+        line += `\n      السرد    : ${stxt}`;
+      }
       if(errTxt)   line += `\n      الأخطاء  : ${errTxt}`;
       if(notesTxt) line += `\n      ملاحظة   : ${notesTxt}`;
       line += '\n';
@@ -8418,14 +8460,14 @@ function copyReport(mk,aid){
       });
     }
     t+=`${'─'.repeat(28)}\n`;
-    clip(t, isWeekly ? 'تم نسخ التقرير الأسبوعي المفصّل <svg class="ic"><use href="#i-clipboard-list"/></svg>' : 'تم نسخ التقرير الشهري المفصّل <svg class="ic"><use href="#i-clipboard-list"/></svg>');
+    clip(t, isWeekly ? 'تم نسخ التقرير الأسبوعي المفصّل 📋' : 'تم نسخ التقرير الشهري المفصّل 📋');
     return;
   }
 
   // الوضع العادي (الأصلي)
   const rows=document.getElementById(aid).querySelectorAll('.srow');
   // isWeekly already declared above
-  const label = isWeekly ? '<svg class="ic"><use href="#i-calendar-days"/></svg> *التقرير الأسبوعي لحلقة التحفيظ*' : '<svg class="ic"><use href="#i-chart-column"/></svg> *التقرير الشهري لحلقة التحفيظ*';
+  const label = isWeekly ? '📆 *التقرير الأسبوعي لحلقة التحفيظ*' : '📊 *التقرير الشهري لحلقة التحفيظ*';
   const period = isWeekly ? `الأسبوع: ${mk}` : `الشهر: ${mk}`;
   let t=`${label}\n📅 ${period}\n👤 المحفظ: ${db.config.sheikhName}\n━━━━━━━━━━━━━━━\n\n`;
   let idx=0;
@@ -8452,7 +8494,7 @@ function copyReport(mk,aid){
     t+=`${idx}. *${name}*\n← الحفظ: ${hifz}\n← المراجعة: ${rev}\n${pagesLine}← الحضور: (ح:${h} | غ:${g} | ع:${m})\n📝 ملاحظة: ${note}\n\n`;
   });
   t+=`━━━━━━━━━━━━━━━\n`;
-  clip(t, isWeekly ? 'تم نسخ التقرير الأسبوعي بنجاح <svg class="ic"><use href="#i-clipboard-list"/></svg>' : 'تم نسخ التقرير الشهري بنجاح <svg class="ic"><use href="#i-clipboard-list"/></svg>');
+  clip(t, isWeekly ? 'تم نسخ التقرير الأسبوعي بنجاح 📋' : 'تم نسخ التقرير الشهري بنجاح 📋');
 }
 
 function copyStudentWeekly(btn, name, weekLabel){
@@ -8465,7 +8507,7 @@ function copyStudentWeekly(btn, name, weekLabel){
   const m    = row.dataset.m || '0';
   const note = row.querySelector('.ni').value.trim() || 'لا يوجد';
   const t = buildStudentWeeklyText(name, weekLabel, hifz, rev, pages, h, g, m, note);
-  clip(t, `تم نسخ إنجاز ${name} <svg class="ic"><use href="#i-clipboard-list"/></svg>`);
+  clip(t, `تم نسخ إنجاز ${name} 📋`);
 }
 
 /* ── إرسال على واتساب (ضغط مطول) ── */
@@ -8473,7 +8515,7 @@ function sendStudentWhatsApp(btn, name, weekLabel){
   const row = btn.closest('tr');
   const phone = row.dataset.phone || '';
   if(!phone){
-    showToast('لا يوجد رقم هاتف مسجل لهذا الطالب','<svg class="ic"><use href="#i-triangle-alert"/></svg>');
+    showToast('لا يوجد رقم هاتف مسجل لهذا الطالب','⚠️');
     return;
   }
   const hifz = row.querySelector('.hi').value || 'لم يسجل';
@@ -8488,7 +8530,7 @@ function sendStudentWhatsApp(btn, name, weekLabel){
   if(num.startsWith('0')) num = '966' + num.slice(1);
   const waUrl = `https://wa.me/${num}?text=${encodeURIComponent(t)}`;
   window.open(waUrl,'_blank');
-  showToast(`جارٍ الفتح على واتساب لـ ${name} <svg class="ic"><use href="#i-message-circle"/></svg>`,'');
+  showToast(`جارٍ الفتح على واتساب لـ ${name} 📲`,'');
 }
 
 /* متغير للضغط المطول على موبايل */
@@ -8603,7 +8645,7 @@ ${document.getElementById('svgSprite')?document.getElementById('svgSprite').oute
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(()=>URL.revokeObjectURL(url),1000);
     closeModal('mHtmlExport');
-    showToast('تم تحميل التقرير المفصّل ','<svg class="ic"><use href="#i-circle-check"/></svg>');
+    showToast('تم تحميل التقرير المفصّل 🎉','✅');
     return;
   }
 
@@ -9042,9 +9084,9 @@ function exportExcel(){
   try{
     const blob = new Blob([htmlContent], {type:'text/html;charset=utf-8'});
     const ok = await _shareOrDownload(blob, fileName);
-    if(ok) showToast('<svg class="ic"><use href="#i-circle-check"/></svg> جارٍ تحميل ملف HTML…');
-    else showToast('<svg class="ic"><use href="#i-triangle-alert"/></svg> تعذّر التحميل','');
-  }catch(e){ showToast('<svg class="ic"><use href="#i-triangle-alert"/></svg> تعذّر التحميل',''); }
+    if(ok) showToast('✅ جارٍ تحميل ملف HTML…');
+    else showToast('⚠️ تعذّر التحميل','');
+  }catch(e){ showToast('⚠️ تعذّر التحميل',''); }
 }
 
 let _htmlExportMk = null;
@@ -9069,7 +9111,7 @@ function exportReportHtml(mk, aid){
     // وضع مفصّل: نبني rowData من السجلات اليومية
     _htmlExportIsDetail = true;
     _htmlExportDetailRows = _buildDetailedRowData(mk, aid, isWeeklyAid);
-    if(!_htmlExportDetailRows.length){ showToast('لا توجد بيانات لتصديرها','<svg class="ic"><use href="#i-triangle-alert"/></svg>'); return; }
+    if(!_htmlExportDetailRows.length){ showToast('لا توجد بيانات لتصديرها','⚠️'); return; }
     const period = isWeeklyAid ? `أسبوع: ${mk}` : `شهر: ${mk}`;
     _htmlExportPeriod  = period;
     _htmlExportShowPgs = false;
@@ -9083,7 +9125,7 @@ function exportReportHtml(mk, aid){
 
   _htmlExportIsDetail = false;
   const rows = document.getElementById(aid).querySelectorAll('.srow');
-  if(!rows.length){ showToast('لا توجد بيانات لتصديرها','<svg class="ic"><use href="#i-triangle-alert"/></svg>'); return; }
+  if(!rows.length){ showToast('لا توجد بيانات لتصديرها','⚠️'); return; }
 
   const showPgs = isWeeklyAid ? _isWeeklyPagesVisible() : _isMonthlyPagesVisible();
   const period = isWeeklyAid ? `أسبوع: ${mk}` : `شهر: ${mk}`;
@@ -9141,8 +9183,8 @@ function _buildDetailedRowData(mk, aid, isWeekly){
         const dayRecs=mr.filter(r=>{const d2=_parseArDate(r.date);return d2&&_isoDate(d2)===dayIso;});
         if(!dayRecs.length){rows.push({sid:s.id,name:s.name,dayLabel,att:'—',hifz:'—',rev:'—',errors:'-',notes:'—'});return;}
         const att=dayRecs[0].att;
-        const hifzRec=dayRecs.find(r=>r.type==='حفظ'&&r.att==='حضور');
-        const revRec =dayRecs.find(r=>r.type==='مراجعة'&&r.att==='حضور');
+        const hifzRec=dayRecs.find(r=>_isNewType(r.type)&&r.att==='حضور');
+        const revRec =dayRecs.find(r=>_isRevType(r.type)&&r.att==='حضور');
         rows.push({
           sid:s.id, name:s.name, dayLabel, att,
           hifz:hifzRec?_suraVerseText(hifzRec.sura,hifzRec.from||hifzRec.from_verse||'',hifzRec.to||hifzRec.to_verse||''):(att==='حضور'?'—':'-'),
@@ -9169,8 +9211,8 @@ function _buildDetailedRowData(mk, aid, isWeekly){
         const dayRecs=mr.filter(r=>{const d2=_parseArDate(r.date);return d2&&_isoDate(d2)===dayIso;});
         if(!dayRecs.length){rows.push({sid:s.id,name:s.name,dayLabel,att:'—',hifz:'—',rev:'—',errors:'-',notes:'—'});return;}
         const att=dayRecs[0].att;
-        const hifzRec=dayRecs.find(r=>r.type==='حفظ'&&r.att==='حضور');
-        const revRec =dayRecs.find(r=>r.type==='مراجعة'&&r.att==='حضور');
+        const hifzRec=dayRecs.find(r=>_isNewType(r.type)&&r.att==='حضور');
+        const revRec =dayRecs.find(r=>_isRevType(r.type)&&r.att==='حضور');
         rows.push({
           sid:s.id, name:s.name, dayLabel, att,
           hifz:hifzRec?_suraVerseText(hifzRec.sura,hifzRec.from||hifzRec.from_verse||'',hifzRec.to||hifzRec.to_verse||''):(att==='حضور'?'—':'-'),
@@ -9188,7 +9230,7 @@ function _buildDetailedRowData(mk, aid, isWeekly){
 function exportDetailedExcel(mk, aid, silentForHtml){
   if(!_guard('reports')) return;
   const detRows = _htmlExportDetailRows || _buildDetailedRowData(mk, aid, aid.startsWith('rw'));
-  if(!detRows.length){ showToast('لا توجد بيانات','<svg class="ic"><use href="#i-triangle-alert"/></svg>'); return; }
+  if(!detRows.length){ showToast('لا توجد بيانات','⚠️'); return; }
   const period = aid.startsWith('rw') ? `أسبوع: ${mk}` : `شهر: ${mk}`;
 
   const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -9288,8 +9330,8 @@ function _downloadXlsx(buf, fileName){
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     if(navigator.canShare){try{const f=new File([blob],fileName,{type:blob.type});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:'تقرير مركز الكتاب'});return;}}catch(err){if(err.name==='AbortError')return;}}
     const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;a.style.display='none';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),30000);
-    showToast('تم تحميل Excel المفصّل <svg class="ic"><use href="#i-circle-check"/></svg>','');
-  } catch(e){ showToast('<svg class="ic"><use href="#i-triangle-alert"/></svg> تعذّر تنزيل الملف',''); }
+    showToast('تم تحميل Excel المفصّل ✅','');
+  } catch(e){ showToast('⚠️ تعذّر تنزيل الملف',''); }
 }
 
 function exportMonthExcel(mk, aid, silentForHtml){
@@ -9708,7 +9750,7 @@ function showDetails(sid,eid){
   document.getElementById('detDate').textContent=`${tr.day} | ${tr.date}`;
   const body=document.getElementById('detBody');body.innerHTML='';
   s.records.filter(r=>r.date===tr.date).forEach(r=>{
-    const tl=r.type==='حفظ'?'<svg class="ic"><use href="#i-book-open"/></svg> حفظ جديد':r.type==='مراجعة'?'<svg class="ic"><use href="#i-refresh-cw"/></svg> مراجعة':'<svg class="ic"><use href="#i-map-pin"/></svg> حالة';
+    const tl=r.type==='حفظ'?'<svg class="ic"><use href="#i-book-open"/></svg> حفظ جديد':r.type==='مراجعة'?'<svg class="ic"><use href="#i-refresh-cw"/></svg> مراجعة':r.type==='تلقين'?'<svg class="ic"><use href="#i-graduation-cap"/></svg> تلقين':r.type==='سرد'?'<svg class="ic"><use href="#i-repeat"/></svg> سرد':'<svg class="ic"><use href="#i-map-pin"/></svg> حالة';
     const ab=r.att==='حضور'?'bx-g':r.att==='غياب'?'bx-r':'bx-b';
     const sec=document.createElement('div');
     sec.style.cssText='margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--bg)';
@@ -10068,16 +10110,16 @@ function confirmImport(silent){
 function copyGroup(date){
   const t = buildGroupReport(date);
   if(!t){ alert('لا يوجد سجلات لهذا التاريخ'); return; }
-  clip(t,'تم نسخ التقرير المدمج بنجاح <svg class="ic"><use href="#i-clipboard-list"/></svg>');
+  clip(t,'تم نسخ التقرير المدمج بنجاح 📋');
 }
 
 function copySingle(sid,eid){
   const s=db.students.find(x=>x.id===sid);
   const r=s.records.find(x=>x.id===eid);
-  const em=r.att==='غياب'?'<span class="dot dot-r"></span>':r.att==='معذور'?'<span class="dot dot-b"></span>':'<span class="dot dot-g"></span>';
+  const em=r.att==='غياب'?'🔴':r.att==='معذور'?'🔵':'🟢';
   let t=`📜 *سجل متابعة فردي*\n━━━━━━━━━━━━━━━\n👤 الطالب: *${s.name}*\n📅 ${r.day} ${r.date}\n📍 ${em} ${r.att}\n`;
   if(r.att==='حضور'){
-    t+=`📖 ${r.type}\n📑 ${r.sura.join('، ')||'-'}\n`;
+    t+=`📖 ${r.type}\n📑 ${_fmtSuras(r.sura)||'-'}\n`;
     if(r.from&&r.to) t+=`🔢 من ${r.from} إلى ${r.to}\n`;
     if(r.errors>0) t+=`⚠️ الأخطاء: ${r.errors}\n`;
   }
@@ -10256,11 +10298,44 @@ function fillSuraRange(selId){
 /* ════════════════════════════════════════════════
    REPORT TEMPLATE SETTINGS
 ════════════════════════════════════════════════ */
+/* ── أنواع التسجيل: حفظ / مراجعة / تلقين / سرد ──
+   «تلقين» يُحتسب مع الحفظ، و«سرد» مع المراجعة، في جداول الإحصاء والتقارير؛
+   وتظهر باسمها الحقيقي في الرسائل المنسوخة وفي تفاصيل السجل. */
+function _isNewType(t){ return t==='حفظ' || t==='تلقين'; }
+function _isRevType(t){ return t==='مراجعة' || t==='سرد'; }
+
+/* ── تنسيق السور في الرسائل المنسوخة: سهم بين الأولى والأخيرة عند كثرة السور (خيار في تخصيص التقرير اليومي) ── */
+function _fmtSuras(list, rt){
+  const a = (list||[]).filter(Boolean);
+  if(!a.length) return '';
+  rt = rt || getRt();
+  const min = Math.max(2, parseInt(rt.suraArrowMin,10) || 4);
+  if(rt.showSuraArrow && a.length >= min){
+    /* بترتيب السور كما سُجّلت (الأولى المذكورة ← الأخيرة المذكورة) */
+    return a[0] + ' ← ' + a[a.length-1];
+  }
+  return a.join('، ');
+}
+
+/* ── محدّد نوع التسجيل (أزرار بدل القائمة): يبقى الحقل المخفي هو مصدر القيمة ── */
+function _initTypeSeg(inputId){
+  const inp = document.getElementById(inputId), seg = document.getElementById(inputId+'Seg');
+  if(!inp || !seg || inp._segReady) return;
+  inp._segReady = true;
+  const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  const paint = ()=>{ const v = d.get.call(inp); seg.querySelectorAll('button[data-v]').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); };
+  Object.defineProperty(inp,'value',{ configurable:true, get(){ return d.get.call(this); }, set(v){ d.set.call(this,v); paint(); } });
+  seg.addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(b) inp.value = b.dataset.v; });
+  paint();
+}
+window.addEventListener('DOMContentLoaded',()=>{ _initTypeSeg('inpType'); _initTypeSeg('bulkType'); });
+
 const DEFAULT_RT = {
   showTitle:true, showDate:true, showSheikh:true, showDivider:true,
   showStatus:true, showType:true, showSura:true, showVerses:true,
   showErrors:true, showNotes:true, showAbsent:true,
   showAttStatus:false,
+  showSuraArrow:false, suraArrowMin:4,
   prefix:'', suffix:''
 };
 
@@ -10269,11 +10344,12 @@ function getRt(){ return Object.assign({}, DEFAULT_RT, db.config.reportTemplate|
 function openReportSettings(){
   const rt = getRt();
   const fields = ['showTitle','showDate','showSheikh','showDivider',
-    'showStatus','showType','showSura','showVerses','showErrors','showNotes','showAbsent','showAttStatus'];
+    'showStatus','showType','showSura','showSuraArrow','showVerses','showErrors','showNotes','showAbsent','showAttStatus'];
   fields.forEach(f=>{
     const sw = document.getElementById('rt-sw-'+f);
     if(sw) sw.classList.toggle('on', rt[f]);
   });
+  const _min = document.getElementById('rt-suraArrowMin'); if(_min) _min.value = String(rt.suraArrowMin||4);
   document.getElementById('rt-prefix').value = rt.prefix||'';
   document.getElementById('rt-suffix').value = rt.suffix||'';
   // تبديل مباشر بدون setTimeout — نُخفي كل المودالات ونُظهر هذا مباشرة
@@ -10290,12 +10366,13 @@ function toggleRtField(field){
 
 function saveReportSettings(){
   const fields = ['showTitle','showDate','showSheikh','showDivider',
-    'showStatus','showType','showSura','showVerses','showErrors','showNotes','showAbsent','showAttStatus'];
+    'showStatus','showType','showSura','showSuraArrow','showVerses','showErrors','showNotes','showAbsent','showAttStatus'];
   const rt = {};
   fields.forEach(f=>{
     const sw = document.getElementById('rt-sw-'+f);
-    rt[f] = sw ? sw.classList.contains('on') : true;
+    rt[f] = sw ? sw.classList.contains('on') : (f==='showSuraArrow' ? false : true);
   });
+  rt.suraArrowMin = parseInt((document.getElementById('rt-suraArrowMin')||{}).value,10) || 4;
   rt.prefix = document.getElementById('rt-prefix').value.trim();
   rt.suffix = document.getElementById('rt-suffix').value.trim();
   db.config.reportTemplate = rt;
@@ -10352,7 +10429,7 @@ function buildGroupReport(date, rt){
   Object.values(map).forEach(sd=>{
     const att=sd.records.some(r=>r.att==='حضور')?'حضور':sd.records.some(r=>r.att==='معذور')?'معذور':'غياب';
     if(att==='غياب' && !rt.showAbsent) return;
-    const em=att==='حضور'?'<span class="dot dot-g"></span>':att==='غياب'?'<span class="dot dot-r"></span>':'<span class="dot dot-b"></span>';
+    const em=att==='حضور'?'🟢':att==='غياب'?'🔴':'🔵';
     if(rt.showStatus) t+=`${em} *${sd.name}*\n`;
     else t+=`*${sd.name}*\n`;
     if(rt.showAttStatus) t+=`← [الحالة]: ${att}\n`;
@@ -10360,9 +10437,9 @@ function buildGroupReport(date, rt){
       if(r.att==='حضور'){
         let l='';
         if(rt.showType) l+=`← [${r.type}]: `;
-        if(rt.showSura) l+=r.sura.join('، ')||'-';
+        if(rt.showSura) l+=_fmtSuras(r.sura, rt)||'-';
         if(rt.showVerses && r.from&&r.to) l+=` (من ${r.from} إلى ${r.to})`;
-        if(rt.showErrors && r.errors>0) l+=` [<svg class="ic"><use href="#i-triangle-alert"/></svg> الأخطاء: ${r.errors}]`;
+        if(rt.showErrors && r.errors>0) l+=` [⚠️ الأخطاء: ${r.errors}]`;
         if(l) t+=l+'\n';
       }
       if(rt.showNotes && r.notes&&r.notes.trim()) t+=`📝 ملاحظة: ${r.notes}\n`;
@@ -10512,9 +10589,9 @@ function exportMonthExcelSafe(mk, aid, xlsxBuf, silentMode){
     link.href = url; link.download = fileName; link.style.display='none';
     document.body.appendChild(link); link.click(); document.body.removeChild(link);
     setTimeout(()=>URL.revokeObjectURL(url), 30000);
-    showToast('<svg class="ic"><use href="#i-circle-check"/></svg> جارٍ تحميل ملف Excel…');
+    showToast('✅ جارٍ تحميل ملف Excel…');
   } catch(e) {
-    showToast('<svg class="ic"><use href="#i-triangle-alert"/></svg> تعذّر تنزيل الملف','');
+    showToast('⚠️ تعذّر تنزيل الملف','');
   }
 }
 
@@ -10531,12 +10608,12 @@ function downloadReportAsExcel(){
 function copyHtmlExportData(){
   const data = document.getElementById('htmlExportCsvData').value;
   document.getElementById('htmlExportCsvWrap').style.display='block';
-  clip(data, 'تم نسخ بيانات الجدول — الصق في Excel أو Google Sheets <svg class="ic"><use href="#i-circle-check"/></svg>');
+  clip(data, 'تم نسخ بيانات الجدول — الصق في Excel أو Google Sheets ✅');
 }
 
 function copyExcelData(){
   const data = document.getElementById('excelCsvData').value;
-  clip(data, 'تم نسخ بيانات الجدول — الصق في Excel أو Google Sheets <svg class="ic"><use href="#i-circle-check"/></svg>');
+  clip(data, 'تم نسخ بيانات الجدول — الصق في Excel أو Google Sheets ✅');
 }
 
 /* ────────────────────────────────────────────────
@@ -10646,7 +10723,7 @@ function exportHalaqaTxt(){
     toast('تم تصدير النسخة الاحتياطية ✅');
   } catch(e) {
     /* Fallback — نسخ النص للحافظة */
-    clip(encoded, 'تم نسخ كود الحلقة — الصقه في ملف نصي <svg class="ic"><use href="#i-circle-check"/></svg>');
+    clip(encoded, 'تم نسخ كود الحلقة — الصقه في ملف نصي ✅');
   }
 }
 
@@ -10770,7 +10847,7 @@ function copyStudentMonthly(btn, name, monthLabel){
   const m    = row.dataset.m || '0';
   const note = row.querySelector('.ni').value.trim() || 'لا يوجد';
   const t = _buildMonthlyReportText(name, monthLabel, hifz, rev, pages, h, g, m, note);
-  clip(t, `تم نسخ تقرير ${name} الشهري <svg class="ic"><use href="#i-clipboard-list"/></svg>`);
+  clip(t, `تم نسخ تقرير ${name} الشهري 📋`);
 }
 
 function sendStudentMonthlyWhatsApp(btn, name, monthLabel){
@@ -10958,7 +11035,7 @@ async function exportAllHalaqatOneTxt(){
   const blob = new Blob([encoded],{type:'text/plain;charset=utf-8'});
   const ok = await _shareOrDownload(blob, fileName);
   if(ok) toast(`✅ تم تصدير ${halaqatList.length} حلقة في ملف TXT واحد`);
-  else    clip(encoded, `تم نسخ البيانات — الصقها في ملف نصي <svg class="ic"><use href="#i-circle-check"/></svg>`);
+  else    clip(encoded, `تم نسخ البيانات — الصقها في ملف نصي ✅`);
 }
 
 /* ────────────────────────────────────────────
@@ -11723,7 +11800,7 @@ async function exportFullReport(opts){
   function _calcSurahRange(recsRange, typeFilter){
     const suraSet = [];
     recsRange.forEach(r=>{
-      if(r.att==='حضور' && r.type===typeFilter && r.sura && r.sura.length){
+      if(r.att==='حضور' && (typeFilter==='حفظ' ? _isNewType(r.type) : typeFilter==='مراجعة' ? _isRevType(r.type) : r.type===typeFilter) && r.sura && r.sura.length){
         r.sura.forEach(x=>{ if(!suraSet.includes(x)) suraSet.push(x); });
       }
     });
@@ -12873,7 +12950,7 @@ async function _leaveConversation(rootId){
       sender_role: _currentUser?.role,
       type: 'note',
       title: 'رد على: '+(_convRootMsg?.title||rootId),
-      body: '<svg class="ic"><use href="#i-log-out"/></svg> '+(_currentUser?.full_name||_currentUser?.username||'معلم')+' غادر المحادثة',
+      body: '🚪 '+(_currentUser?.full_name||_currentUser?.username||'معلم')+' غادر المحادثة',
       target: 'specific',
       is_read_by: [uid]
     });
@@ -12889,13 +12966,13 @@ async function _showGroupMembers(rootId){
     const rootMsg = _convRootMsg;
     if(!rootMsg){ toast('جارٍ التحميل...'); return; }
     const names = [];
-    if(rootMsg.sender_name) names.push('<svg class="ic"><use href="#i-megaphone"/></svg> المشرف: '+rootMsg.sender_name);
+    if(rootMsg.sender_name) names.push('📢 المشرف: '+rootMsg.sender_name);
     if(rootMsg.target==='all'){
-      names.push('<svg class="ic"><use href="#i-users"/></svg> موجّه لجميع المعلمين');
+      names.push('👥 موجّه لجميع المعلمين');
     } else if(rootMsg.target_halaqat&&rootMsg.target_halaqat.length){
       const _rt = await _rpcT('app_center_teachers', {p_halaqa_ids: rootMsg.target_halaqat}, true);
       const teachers = (_rt && _rt.ok) ? (_rt.rows || []) : [];
-      (teachers||[]).forEach(t=> names.push('<svg class="ic"><use href="#i-school"/></svg> '+(t.full_name||t.username||'معلم')));
+      (teachers||[]).forEach(t=> names.push('👨‍🏫 '+(t.full_name||t.username||'معلم')));
     }
     alert('أعضاء المحادثة:\n\n'+names.join('\n'));
   } catch(e){ toast('❌ '+e.message); }
@@ -13668,6 +13745,6 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.4.1"></script>
+<script src="competition.js?v=2.4.2"></script>
 </body>
 </html>
