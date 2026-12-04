@@ -1085,6 +1085,10 @@ input[type=date]{min-width:0;max-width:100%}
           </div>
         </div>
         <div class="sp-header-btns">
+          <button class="sp-dark-btn" id="spHeaderNotifBtn" onclick="spOpenNotifBell()" title="الإشعارات" style="position:relative">
+            <svg class="ic"><use href="#i-bell"/></svg>
+            <span id="spHeaderNotifBadge" style="display:none;position:absolute;top:-4px;left:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;align-items:center;justify-content:center;border:2px solid #064e3b">0</span>
+          </button>
           <button class="sp-dark-btn" id="stuDarkBtn" onclick="toggleStudentDark()" title="تبديل الثيم"><svg class="ic"><use href="#i-moon"/></svg></button>
           <button class="sp-dark-btn" onclick="openStudentSettings()" title="الإعدادات"><svg class="ic"><use href="#i-settings"/></svg></button>
         </div>
@@ -1136,6 +1140,9 @@ input[type=date]{min-width:0;max-width:100%}
 
     <!-- TAB: HOME -->
     <div class="sp-panel on" id="sp-panel-home">
+
+      <!-- الإشعارات والواجبات الجديدة -->
+      <div id="spHomeNotifs" style="margin-bottom:12px"></div>
 
       <!-- Daily Question -->
       <div id="spDailyQuestion"></div>
@@ -1423,16 +1430,29 @@ input[type=date]{min-width:0;max-width:100%}
     <!-- INBOX TAB -->
     <div id="pg-inbox" class="page hidden">
       <div style="display:flex;flex-direction:column;height:calc(100vh - 120px)">
-        <!-- هيدر الرسائل -->
-        <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0">
-          <h2 style="font-size:15px;font-weight:800;color:var(--ink)"><svg class="ic"><use href="#i-message-square"/></svg> الرسائل</h2>
-          <button onclick="openNewConversation()" style="background:var(--g2);border:none;color:#fff;padding:7px 14px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer">
+        <!-- هيدر الرسائل الموحّد -->
+        <div style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;flex-wrap:wrap">
+          <div style="display:flex;gap:4px;background:var(--soft,#eef1f6);padding:4px;border-radius:12px;flex:1;min-width:210px">
+            <button id="inboxSubBtnStudents" onclick="_openInboxSubTab('students')" style="flex:1;border:0;background:var(--card,#fff);color:var(--ink);font:inherit;font-size:12px;font-weight:800;padding:8px 10px;border-radius:9px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 4px rgba(15,23,42,.08)">
+              <svg class="ic"><use href="#i-message-square"/></svg> محادثات الطلاب
+              <span id="inboxChatSubBadge" style="display:none;min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;align-items:center;justify-content:center">0</span>
+            </button>
+            <button id="inboxSubBtnAdmin" onclick="_openInboxSubTab('admin')" style="flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:800;padding:8px 10px;border-radius:9px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;gap:6px">
+              <svg class="ic"><use href="#i-mail"/></svg> رسائل الإدارة
+              <span id="inboxAdminSubBadge" style="display:none;min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;align-items:center;justify-content:center">0</span>
+            </button>
+          </div>
+          <button id="inboxNewAdminBtn" onclick="openNewConversation()" style="display:none;background:var(--g2);border:none;color:#fff;padding:7px 14px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer">
             + رسالة جديدة
           </button>
         </div>
-        <!-- قائمة المحادثات -->
-        <div id="inboxList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px">
-          <div style="text-align:center;padding:40px;color:var(--muted);font-size:13px"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ التحميل...</div>
+        <!-- محادثات الطلاب والجموعات -->
+        <div id="inboxStudentChat" style="flex:1;overflow-y:auto;padding:12px"></div>
+        <!-- رسائل الإدارة والمشرف -->
+        <div id="inboxAdminWrap" style="display:none;flex:1;overflow-y:auto;flex-direction:column">
+          <div id="inboxList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px">
+            <div style="text-align:center;padding:40px;color:var(--muted);font-size:13px"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ التحميل...</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1869,6 +1889,13 @@ input[type=date]{min-width:0;max-width:100%}
 
       <p class="set-heading">قائمة الطلاب</p>
       <div id="settingsList" class="stack"></div>
+
+      <!-- إدارة المسابقات (أرشفة / حذف نهائي) -->
+      <div class="set-card" id="settingsCompCard" style="display:none">
+        <div class="set-title"><span class="set-ico tone-amber"><svg class="ic"><use href="#i-trophy"/></svg></span>إدارة المسابقات (أرشفة / حذف)</div>
+        <p class="f11 fc-m" style="margin-bottom:10px;line-height:1.6">يمكنك أرشفة المسابقات المنتهية لإخفائها عن الطلاب، أو حذف أي مسابقة بشكل كامل ونهائي من التطبيق ومن عند الطلاب.</p>
+        <div id="settingsCompList" class="stack" style="gap:8px"></div>
+      </div>
 
       <!-- تسجيل الخروج (يظهر لكل المستخدمين داخل الحلقة) -->
       <div id="teacherLogoutCard" style="display:none">
@@ -2464,7 +2491,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.4.2';
+const APP_VERSION = '2.5.0';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -4800,6 +4827,71 @@ function _renderStudentPortalData(records){
   _spRenderHomeTab(records, surasSet);
   _spDrawCharts(records);
   _spLoadDailyQuestion();
+  _spRenderHomeNotifs(window.CompUI && CompUI.getStudentNotifs ? CompUI.getStudentNotifs() : null);
+  if(window.CompUI && CompUI.notify) CompUI.notify(true);
+}
+
+function _spRenderHomeNotifs(info){
+  const box = document.getElementById('spHomeNotifs');
+  if(!box) return;
+  if(!info){
+    box.innerHTML = '';
+    return;
+  }
+  const chatN = info.chatUnread || 0;
+  const asgN = info.asgPending || 0;
+  const _escH = x => String(x||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const senders = (info.senders || []).slice(0, 2).map(_escH).join('، ');
+  const asgItems = info.asgItems || [];
+  let html = '';
+  if(chatN > 0){
+    html += `<div onclick="spOpenNotifTarget('chat')" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(5,150,105,.08));border:1.5px solid rgba(16,185,129,.42);margin-bottom:8px;transition:transform .15s" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform=''">
+      <div style="width:40px;height:40px;border-radius:12px;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(5,150,105,.28)"><svg class="ic" style="width:20px;height:20px"><use href="#i-message-square"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:900;color:var(--sp-ink)">رسالة جديدة ${senders ? 'من ' + senders : 'من المعلم'}</div>
+        <div style="font-size:11.5px;color:var(--sp-muted);margin-top:2px">لديك ${chatN} رسالة غير مقروءة — اضغط للفتح</div>
+      </div>
+      <span style="background:#ef4444;color:#fff;min-width:22px;height:22px;border-radius:99px;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 6px">${chatN}</span>
+    </div>`;
+  }
+  if(asgN > 0){
+    const firstTitle = asgItems[0] ? _escH(asgItems[0].title) : '';
+    const firstId = asgN === 1 && asgItems[0] ? asgItems[0].id : '';
+    html += `<div onclick="spOpenNotifTarget('asg','${firstId}')" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(59,130,246,.07));border:1.5px solid rgba(37,99,235,.38);margin-bottom:8px;transition:transform .15s" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform=''">
+      <div style="width:40px;height:40px;border-radius:12px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(37,99,235,.28)"><svg class="ic" style="width:20px;height:20px"><use href="#i-square-pen"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:900;color:var(--sp-ink)">${asgN === 1 && firstTitle ? 'واجب جديد: ' + firstTitle : 'لديك ' + asgN + ' واجبات جديدة'}</div>
+        <div style="font-size:11.5px;color:var(--sp-muted);margin-top:2px">${asgN === 1 ? 'بانتظار الحل — اضغط لفتح الواجب' : 'بانتظار الحل — اضغط للانتقال إلى الواجبات'}</div>
+      </div>
+      <span style="background:#2563eb;color:#fff;min-width:22px;height:22px;border-radius:99px;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 6px">${asgN}</span>
+    </div>`;
+  }
+  if(!html){
+    html = `<div style="display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:13px;background:var(--sp-card);border:1px solid var(--sp-border);font-size:11.5px;color:var(--sp-muted);font-weight:700">
+      <svg class="ic" style="width:15px;height:15px;opacity:.7"><use href="#i-bell"/></svg>
+      <span>لا توجد رسائل أو واجبات جديدة حالياً</span>
+    </div>`;
+  }
+  box.innerHTML = html;
+}
+window._spRenderHomeNotifs = _spRenderHomeNotifs;
+
+function spOpenNotifTarget(seg, asgId){
+  if(window.CompUI && CompUI.openStudentSection){
+    CompUI.openStudentSection(seg, asgId || null);
+  } else {
+    spSwitchTab('badges');
+  }
+}
+
+function spOpenNotifBell(){
+  const info = window.CompUI && CompUI.getStudentNotifs ? CompUI.getStudentNotifs() : {chatUnread:0, asgPending:0, asgItems:[]};
+  if(info.chatUnread > 0){ spOpenNotifTarget('chat'); return; }
+  if(info.asgPending > 0){ spOpenNotifTarget('asg', info.asgPending === 1 && info.asgItems[0] ? info.asgItems[0].id : null); return; }
+  spSwitchTab('home');
+  const box = document.getElementById('spHomeNotifs');
+  if(box) box.scrollIntoView({behavior:'smooth', block:'center'});
+  toast('🔔 لا توجد إشعارات جديدة حالياً');
 }
 
 /* ── تاب الرئيسية ── */
@@ -5520,6 +5612,7 @@ function unlockCenter(){
   if(_isSupMsg()){
     setTimeout(_addSupervisorMsgBtn, 400);
   }
+  if(window.CompUI){ CompUI.syncNav(); if(CompUI.notify) CompUI.notify(true); }
   setTimeout(()=>{ _checkBackupReminder(); _flushAudit(); if(window.CompUI) CompUI.syncNav(); }, 2500);
   /* تشغيل Realtime لقائمة الحلقات (يُحدِّث المشرف فوراً عند أي تغيير) */
   if(centerCfg.supabase_center_id){
@@ -5898,8 +5991,9 @@ async function openHalaqa(hid){
   initHistory();
   checkFinishBtn();
   _initSyncIndicator();
-  /* تحميل عدد الإشعارات غير المقروءة */
-  setTimeout(_loadTeacherUnreadCount, 800);
+  /* تحميل عدد الإشعارات غير المقروءة فوراً بدون تأخير */
+  _loadTeacherUnreadCount();
+  if(window.CompUI && CompUI.notify) CompUI.notify(true);
 
   /* تحميل centerCfg من localStorage إذا كان فارغاً */
   if(!centerCfg.supabase_center_id){
@@ -6890,8 +6984,11 @@ function goTab(tab){
   }
   if(tab==='students'){activeId=null;renderDash(); syncHistory('home');}
   if(tab==='reports'){renderReports(); syncHistory('tab','reports');}
+  if(tab!=='inbox' && window.CompUI && CompUI.unmountTeacherChat){
+    CompUI.unmountTeacherChat();
+  }
   if(tab==='inbox'){
-    loadInbox();
+    _openInboxSubTab(_inboxSubTab || 'students');
     syncHistory('tab','inbox');
     /* تشغيل Realtime للقائمة الرئيسية عند فتح تبويب الرسائل */
     _startInboxRealtime();
@@ -9813,7 +9910,59 @@ function showSettings(){
   if(_rpCard) _rpCard.style.display = (_currentUser && _currentUser.role==='employee' && !can('reports')) ? 'none' : '';
   /* تحميل السؤال اليومي الحالي */
   setTimeout(_loadCurrentDQForTeacher, 200);
+  _renderSettingsComps();
   openModal('mSettings');
+}
+
+async function _renderSettingsComps(){
+  const card = document.getElementById('settingsCompCard');
+  const list = document.getElementById('settingsCompList');
+  if(!card || !list) return;
+  if(!window.CompUI || !CompUI.listCompsForSettings || !_currentUser || (_currentUser.role !== 'teacher' && _currentUser.role !== 'supervisor' && !(_currentUser.role === 'employee' && can('competitions')))){
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = '';
+  list.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0">جارٍ تحميل المسابقات...</div>';
+  try {
+    const rows = await CompUI.listCompsForSettings();
+    const manageable = rows.filter(c => c.can_manage);
+    if(!manageable.length){
+      list.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0">لا توجد مسابقات حالياً.</div>';
+      return;
+    }
+    const stMap = {draft:'مسودة', upcoming:'لم تبدأ', running:'جارية', paused:'متوقفة', ended:'منتهية'};
+    list.innerHTML = manageable.map(c => {
+      const arch = !!(c.settings && c.settings.archived);
+      const stLabel = arch ? 'مؤرشفة (مخفية عن الطلاب)' : (stMap[c.state] || c.state);
+      return `<div style="background:var(--card);padding:10px 12px;border-radius:var(--r1);border:1.5px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="flex:1;min-width:140px">
+          <p class="f12 fw8">${String(c.name||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}</p>
+          <p class="f10 fc-m">${stLabel} · ${c.participants} مشارك</p>
+        </div>
+        <div class="row" style="gap:6px">
+          ${c.state === 'ended' ? `<button onclick="_settingsArchiveComp('${c.id}', ${!arch})" class="btn btn-gh btn-sm">${arch ? 'إظهار للطلاب' : 'أرشفة'}</button>` : ''}
+          <button onclick="_settingsDeleteComp('${c.id}')" class="btn btn-red btn-sm"><svg class="ic"><use href="#i-trash-2"/></svg> حذف نهائي</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e){
+    list.innerHTML = '<div style="font-size:12px;color:var(--muted)">تعذّر تحميل المسابقات</div>';
+  }
+}
+async function _settingsDeleteComp(id){
+  if(!window.CompUI || !CompUI.deleteCompFromSettings) return;
+  try {
+    const ok = await CompUI.deleteCompFromSettings(id);
+    if(ok) _renderSettingsComps();
+  } catch(e){ toast('❌ ' + (e.message || e)); }
+}
+async function _settingsArchiveComp(id, arch){
+  if(!window.CompUI || !CompUI.archiveCompFromSettings) return;
+  try {
+    const ok = await CompUI.archiveCompFromSettings(id, arch);
+    if(ok) _renderSettingsComps();
+  } catch(e){ toast('❌ ' + (e.message || e)); }
 }
 
 function updateProfile(){
@@ -13148,16 +13297,61 @@ async function _doSendMessage(){
   }
 }
 
-/* ══ Badge الإشعارات ══ */
-function _updateInboxBadge(count){
-  const badge = document.getElementById('inboxBadge');
-  if(!badge) return;
-  if(count > 0){
-    badge.style.display = 'flex';
-    badge.textContent = count > 9 ? '9+' : count;
-  } else {
-    badge.style.display = 'none';
+/* ══ تبويب الرسائل الموحّد (محادثات الطلاب + رسائل الإدارة) ══ */
+let _inboxSubTab = 'students';
+let _adminInboxUnread = 0;
+function _openInboxSubTab(sub){
+  _inboxSubTab = sub || 'students';
+  const btnS = document.getElementById('inboxSubBtnStudents');
+  const btnA = document.getElementById('inboxSubBtnAdmin');
+  const wrapS = document.getElementById('inboxStudentChat');
+  const wrapA = document.getElementById('inboxAdminWrap');
+  const newBtn = document.getElementById('inboxNewAdminBtn');
+  if(btnS && btnA){
+    const isS = _inboxSubTab === 'students';
+    btnS.style.background = isS ? 'var(--card,#fff)' : 'transparent';
+    btnS.style.color = isS ? 'var(--ink)' : 'var(--muted)';
+    btnS.style.boxShadow = isS ? '0 1px 4px rgba(15,23,42,.08)' : 'none';
+    btnA.style.background = !isS ? 'var(--card,#fff)' : 'transparent';
+    btnA.style.color = !isS ? 'var(--ink)' : 'var(--muted)';
+    btnA.style.boxShadow = !isS ? '0 1px 4px rgba(15,23,42,.08)' : 'none';
   }
+  if(wrapS) wrapS.style.display = _inboxSubTab === 'students' ? '' : 'none';
+  if(wrapA) wrapA.style.display = _inboxSubTab === 'admin' ? 'flex' : 'none';
+  if(newBtn) newBtn.style.display = _inboxSubTab === 'admin' ? '' : 'none';
+  if(_inboxSubTab === 'students'){
+    if(window.CompUI && CompUI.renderTeacherChat && wrapS) CompUI.renderTeacherChat(wrapS);
+  } else {
+    if(window.CompUI && CompUI.unmountTeacherChat) CompUI.unmountTeacherChat();
+    loadInbox();
+  }
+}
+
+/* ══ Badge الإشعارات ══ */
+function _syncCombinedInboxBadge(){
+  const chatN = (window.CompUI && CompUI._teacherChatUnread) ? CompUI._teacherChatUnread : 0;
+  const adminN = _adminInboxUnread || 0;
+  const total = chatN + adminN;
+  const badge = document.getElementById('inboxBadge');
+  if(badge){
+    if(total > 0){ badge.style.display = 'flex'; badge.textContent = total > 99 ? '99+' : total; }
+    else { badge.style.display = 'none'; }
+  }
+  const sbS = document.getElementById('inboxChatSubBadge');
+  if(sbS){
+    if(chatN > 0){ sbS.style.display = 'flex'; sbS.textContent = chatN > 99 ? '99+' : chatN; }
+    else { sbS.style.display = 'none'; }
+  }
+  const sbA = document.getElementById('inboxAdminSubBadge');
+  if(sbA){
+    if(adminN > 0){ sbA.style.display = 'flex'; sbA.textContent = adminN > 99 ? '99+' : adminN; }
+    else { sbA.style.display = 'none'; }
+  }
+}
+window._syncCombinedInboxBadge = _syncCombinedInboxBadge;
+function _updateInboxBadge(count){
+  _adminInboxUnread = count || 0;
+  _syncCombinedInboxBadge();
 }
 
 /* ══ زر رسائل المشرف في الصفحة الرئيسية ══ */
@@ -13745,6 +13939,6 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.4.2"></script>
+<script src="competition.js?v=2.5.0"></script>
 </body>
 </html>

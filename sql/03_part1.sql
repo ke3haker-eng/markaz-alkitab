@@ -283,6 +283,7 @@ begin
   if (p ->> 'show_ranking') in ('true','false') then o := o || jsonb_build_object('show_ranking', (p ->> 'show_ranking')::boolean); end if;
   if (p ->> 'show_scores')  in ('true','false') then o := o || jsonb_build_object('show_scores',  (p ->> 'show_scores')::boolean); end if;
   if (p ->> 'levels')       in ('true','false') then o := o || jsonb_build_object('levels',       (p ->> 'levels')::boolean); end if;
+  if (p ->> 'archived')     in ('true','false') then o := o || jsonb_build_object('archived',     (p ->> 'archived')::boolean); end if;
   if (p ->> 'bonus_weekly_cap') ~ '^[0-9]+(\.[0-9]+)?$' then
     o := o || jsonb_build_object('bonus_weekly_cap', least((p ->> 'bonus_weekly_cap')::numeric, 100));
   end if;

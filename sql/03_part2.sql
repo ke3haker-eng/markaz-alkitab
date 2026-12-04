@@ -64,6 +64,7 @@ begin
              case public._comp_state(k) when 'running' then 0 when 'upcoming' then 1 when 'paused' then 2 else 4 end, k.start_date desc), '[]'::jsonb)
       into rows from public.competitions k
      where k.status <> 'draft'
+       and coalesce((k.settings ->> 'archived')::boolean, false) = false
        and exists (select 1 from public.competition_participants p
                     where p.competition_id = k.id and p.student_id = st.id::text and p.status = 'active');
     return jsonb_build_object('ok', true, 'rows', rows);
@@ -253,7 +254,15 @@ begin
   if k.id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
   if not public._comp_manage_ok(c, k) then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
   v_state := public._comp_state(k);
-  if p_status not in ('active', 'paused', 'ended', 'reopen') then return jsonb_build_object('ok', false, 'error', 'bad_status'); end if;
+  if p_status not in ('active', 'paused', 'ended', 'reopen', 'archive', 'unarchive') then return jsonb_build_object('ok', false, 'error', 'bad_status'); end if;
+  if p_status in ('archive', 'unarchive') then
+    if v_state <> 'ended' then return jsonb_build_object('ok', false, 'error', 'bad_status'); end if;
+    update public.competitions
+       set settings = jsonb_set(coalesce(settings, '{}'::jsonb), '{archived}', to_jsonb(p_status = 'archive'), true),
+           updated_at = now()
+     where id = k.id;
+    return jsonb_build_object('ok', true);
+  end if;
   if p_status = 'reopen' then
     if c.role::text = 'teacher' or v_state <> 'ended' then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
     if k.end_date < public._comp_today(k.settings) then return jsonb_build_object('ok', false, 'error', 'past_end'); end if;
@@ -285,9 +294,7 @@ begin
   select * into k from public.competitions where id::text = p_id;
   if k.id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
   if not public._comp_manage_ok(c, k) then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
-  if k.status <> 'draft' or exists (select 1 from public.competition_scores s where s.competition_id = k.id) then
-    return jsonb_build_object('ok', false, 'error', 'not_deletable');
-  end if;
+  delete from public.competition_scores where competition_id = k.id;
   delete from public.competitions where id = k.id;
   return jsonb_build_object('ok', true);
 end $$;

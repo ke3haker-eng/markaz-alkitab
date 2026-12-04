@@ -296,10 +296,10 @@ function printHtml(html){
 /* ═══════════════════════════════════════════════════════════════════════
    واجهة الطالب: المسابقة | الواجبات | التواصل مع المعلم
 ═══════════════════════════════════════════════════════════════════════ */
-const S = {host: null, seg: 'comp', comps: null, cid: null, d: null, lvl: '', showAll: false, showEnt: false,
+const S = {host: null, seg: 'comp', comps: null, cid: null, d: null, lvl: '', showAll: false, showEnt: false, viewingArchived: false,
            asg: null, asgOpen: null, ans: {}, asgOp: {}, chat: {rows: [], last: 0, pend: []}, timer: null, chatTimer: null, stamp: null};
 
-CU.renderStudent = function(host){
+CU.renderStudent = function(host, initialSeg, initialAsgId){
   injectCss();
   S.host = host;
   if(!/\bcu-root\b/.test(host.className)) host.className += ' cu-root';
@@ -310,12 +310,25 @@ CU.renderStudent = function(host){
   }
   host.innerHTML = `<div class="cu-seg" id="cuSeg">
     <button data-act="seg" data-seg="comp"><svg class="ic"><use href="#i-trophy"/></svg> المسابقة</button>
-    <button data-act="seg" data-seg="asg"><svg class="ic"><use href="#i-square-pen"/></svg> الواجبات</button>
+    <button data-act="seg" data-seg="asg"><svg class="ic"><use href="#i-square-pen"/></svg> الواجبات<span class="cu-dotb" id="cuAsgUnread" style="display:none"></span></button>
     <button data-act="seg" data-seg="chat"><svg class="ic"><use href="#i-message-square"/></svg> المعلم<span class="cu-dotb" id="cuUnread" style="display:none"></span></button>
   </div><div id="cuBody"></div>`;
-  sGo(S.seg || 'comp');
+  if(initialSeg) S.seg = initialSeg;
+  if(initialSeg === 'asg' && initialAsgId){
+    S.seg = 'asg'; S.asgOpen = null; sMark(); clearInterval(S.chatTimer); S.chatTimer = null; chReset();
+    sAsgOpen(initialAsgId);
+  } else {
+    sGo(S.seg || 'comp');
+  }
+  sUnread();
   clearInterval(S.timer);
   S.timer = setInterval(sTick, 30000);
+};
+CU.openStudentSection = function(seg, asgId){
+  S.seg = seg || 'comp';
+  if(typeof spSwitchTab === 'function') spSwitchTab('badges');
+  const host = $('sp-panel-badges');
+  if(host) CU.renderStudent(host, seg, asgId);
 };
 
 function sPanelVisible(){ return S.host && S.host.isConnected && S.host.classList.contains('on') && document.visibilityState === 'visible'; }
@@ -339,6 +352,8 @@ const SH = {
   retryComp: () => sComp(true),
   refresh: () => sComp(true),
   pick: t => { S.cid = t.dataset.id; S.d = null; S.showAll = false; S.showEnt = false; sComp(false); },
+  viewArch: () => { S.viewingArchived = true; S.cid = null; S.d = null; sComp(false); },
+  exitArch: () => { S.viewingArchived = false; S.cid = null; S.d = null; sComp(false); },
   lvl: t => { S.lvl = t.dataset.l || ''; sRenderComp(); },
   toggleAll: () => { S.showAll = !S.showAll; sRenderComp(); },
   toggleEnt: () => { S.showEnt = !S.showEnt; sRenderComp(); },
@@ -351,6 +366,7 @@ const SH = {
 };
 
 /* ── المسابقة ── */
+function sVisibleComps(){ return (S.comps || []).filter(c => !(c.settings && c.settings.archived)); }
 async function sComp(force, soft){
   const body = $('cuBody'); if(!body || S.seg !== 'comp') return;
   LAST.stale = null;
@@ -359,12 +375,18 @@ async function sComp(force, soft){
     try { S.comps = (await api('comp_list')).rows; }
     catch(e){ if(!soft) body.innerHTML = eb(e, 'retryComp'); return; }
   }
-  if(!S.comps.length){
-    body.innerHTML = `<div class="cu-hero" style="opacity:.92"><h2><svg class="ic"><use href="#i-trophy"/></svg> دوري فرسان القرآن</h2><div class="sub">30 يوماً من القرآن والعبادة والأخلاق</div></div>`
-      + emptyBox('<svg class="ic"><use href="#i-moon"/></svg>', 'المسابقة غير متاحة حالياً', 'لا توجد مسابقة نشطة لك الآن. سيُعلمك معلمك عند بدء مسابقة جديدة بإذن الله.');
+  const vis = sVisibleComps();
+  const activeComps = vis.filter(c => c.state !== 'ended');
+  const endedComps = vis.filter(c => c.state === 'ended');
+  if(!activeComps.length && (!S.viewingArchived || !endedComps.length)){
+    S.viewingArchived = false;
+    body.innerHTML = `<div class="cu-hero" style="opacity:.92"><h2><svg class="ic"><use href="#i-trophy"/></svg> دوري فرسان القرآن</h2><div class="sub">المسابقات والنتائج</div></div>`
+      + emptyBox('<svg class="ic"><use href="#i-moon"/></svg>', 'بانتظار دوري آخر أو مسابقة أخرى', 'لا توجد مسابقة جارية حالياً.')
+      + (endedComps.length ? `<button class="cu-btn sec full" style="margin-top:4px" data-act="viewArch"><svg class="ic"><use href="#i-trophy"/></svg> عرض نتائج الدوريات المنتهية (${AD(endedComps.length)})</button>` : '');
     return;
   }
-  const cur = S.comps.find(c => c.id === S.cid) || S.comps[0]; S.cid = cur.id;
+  const pool = S.viewingArchived ? endedComps : activeComps;
+  const cur = pool.find(c => c.id === S.cid) || pool[0]; S.cid = cur.id;
   if(!S.d || S.d.id !== cur.id || force){
     if(!soft && !S.d) body.innerHTML = skel(4);
     try {
@@ -388,8 +410,11 @@ function sRenderComp(){
   else if(c.state === 'paused') when = '<svg class="ic"><use href="#i-pause"/></svg> متوقفة مؤقتاً';
   else when = '<svg class="ic"><use href="#i-flag"/></svg> انتهت';
   const hidden = lb.ranking_hidden;
+  const vis = sVisibleComps(), activeComps = vis.filter(x => x.state !== 'ended'), endedComps = vis.filter(x => x.state === 'ended');
+  const pool = S.viewingArchived ? endedComps : activeComps;
   let h = '';
-  if(S.comps.length > 1) h += `<div class="cu-chips" style="margin:0 0 10px">${S.comps.map(x => `<button class="cu-pill ${x.id === c.id ? 'on' : ''}" data-act="pick" data-id="${x.id}">${E(x.name)}</button>`).join('')}</div>`;
+  if(S.viewingArchived) h += `<button class="cu-btn sec sm" style="margin-bottom:10px" data-act="exitArch">→ رجوع لواجهة المسابقة</button>`;
+  if(pool.length > 1) h += `<div class="cu-chips" style="margin:0 0 10px">${pool.map(x => `<button class="cu-pill ${x.id === c.id ? 'on' : ''}" data-act="pick" data-id="${x.id}">${E(x.name)}</button>`).join('')}</div>`;
   h += `<div class="cu-hero"><h2><svg class="ic"><use href="#i-trophy"/></svg> ${E(c.name)}</h2><div class="sub">${E(c.description || (AD(days) + ' يوماً من القرآن والعبادة والأخلاق'))}</div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><div class="big">${NF(det.total)}</div><div style="font-size:11px;opacity:.92;margin-top:2px">مجموع نقاطك</div></div>
     <div style="text-align:left"><span class="cu-chip">${STATE[c.state] ? STATE[c.state][0] : ''}</span></div></div>
@@ -442,6 +467,7 @@ function sRenderComp(){
   /* تحفيز */
   h += `<div class="cu-msg">${E(MOTIV[(dayOfYear() + (det.student_id ? String(det.student_id).length : 0)) % MOTIV.length])}</div>
     <div class="cu-mut" style="text-align:center;margin-top:10px">آخر تحديث ${S.stamp ? AD(S.stamp.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})) : ''} · <a href="#" data-act="refresh" style="color:var(--g);font-weight:800">تحديث <svg class="ic"><use href="#i-refresh-cw"/></svg></a></div>`;
+  if(!S.viewingArchived && endedComps.length) h += `<button class="cu-btn sec full" style="margin-top:12px" data-act="viewArch"><svg class="ic"><use href="#i-trophy"/></svg> عرض نتائج الدوريات المنتهية (${AD(endedComps.length)})</button>`;
   body.innerHTML = staleHtml() + h;
 }
 
@@ -520,7 +546,7 @@ async function sAsgSubmit(){
 const T = {el: null, tab: 'comps', comps: null, cid: null, comp: null, roster: null, defaults: null, today: null, lb: null,
            G: {date: null, data: null, orig: {}, edits: {}, state: {}, focus: null}, P: {sids: new Set(), cats: new Set(), amt: '', reason: '', date: '', q: ''},
            pts: null, outbox: [], flushing: false, timer: null, chat: {sid: null, name: '', rows: [], last: 0, pend: []}, rep: null, repMode: 'all', repWeek: 1, repSid: ''};
-const TABS = [['comps', '<svg class="ic"><use href="#i-trophy"/></svg> المسابقات'], ['board', '<svg class="ic"><use href="#i-chart-column"/></svg> الترتيب'], ['grid', '<svg class="ic"><use href="#i-square-pen"/></svg> التقييم'], ['pts', '<svg class="ic"><use href="#i-plus"/></svg> النقاط'], ['asg', '<svg class="ic"><use href="#i-clipboard-list"/></svg> الواجبات'], ['chat', '<svg class="ic"><use href="#i-message-square"/></svg> المحادثات'], ['rep', '<svg class="ic"><use href="#i-trending-up"/></svg> التقارير']];
+const TABS = [['comps', '<svg class="ic"><use href="#i-trophy"/></svg> المسابقات'], ['board', '<svg class="ic"><use href="#i-chart-column"/></svg> الترتيب'], ['grid', '<svg class="ic"><use href="#i-square-pen"/></svg> التقييم'], ['pts', '<svg class="ic"><use href="#i-plus"/></svg> النقاط'], ['asg', '<svg class="ic"><use href="#i-clipboard-list"/></svg> الواجبات'], ['rep', '<svg class="ic"><use href="#i-trending-up"/></svg> التقارير']];
 const NEEDS_COMP = ['board', 'grid', 'pts', 'rep'];
 const OB_KEY = 'ridwan_comp_outbox';
 function obLoad(){ try { return JSON.parse(localStorage.getItem(OB_KEY) || '[]'); } catch(e){ return []; } }
@@ -541,6 +567,7 @@ function syncBadge(){
 }
 
 CU.open = async function(tab){
+  if(tab === 'chat'){ tClose(); if(typeof goTab === 'function') goTab('inbox'); return; }
   injectCss();
   if(!canComp()){ toast2('🚫 ليست لديك صلاحية لإدارة المسابقات'); return; }
   if(T.el) T.el.remove();
@@ -662,42 +689,90 @@ const TH = {
 };
 
 /* ───── قائمة المسابقات ───── */
+function tCompCard(c){
+  const hq = c.halaqa_ids.map(hqName).join('، ');
+  const arch = !!(c.settings && c.settings.archived);
+  const acts = [];
+  acts.push(`<button class="cu-btn sm" data-act="open" data-id="${c.id}">فتح</button>`);
+  if(c.can_manage){
+    if(c.state !== 'ended') acts.push(`<button class="cu-btn sec sm" data-act="edit" data-id="${c.id}"><svg class="ic"><use href="#i-pencil"/></svg> تعديل</button>`);
+    if(c.state === 'draft') acts.push(`<button class="cu-btn sm" data-act="status" data-id="${c.id}" data-s="active"><svg class="ic"><use href="#i-zap"/></svg> نشر</button>`);
+    if(c.state === 'running' || c.state === 'upcoming') acts.push(`<button class="cu-btn amb sm" data-act="status" data-id="${c.id}" data-s="paused"><svg class="ic"><use href="#i-pause"/></svg> إيقاف</button>`);
+    if(c.state === 'paused') acts.push(`<button class="cu-btn sm" data-act="status" data-id="${c.id}" data-s="active"><svg class="ic"><use href="#i-play"/></svg> استئناف</button>`);
+    if(['running', 'upcoming', 'paused'].includes(c.state)) acts.push(`<button class="cu-btn red sm" data-act="status" data-id="${c.id}" data-s="ended"><svg class="ic"><use href="#i-flag"/></svg> إنهاء</button>`);
+    if(c.state === 'ended'){
+      acts.push(arch
+        ? `<button class="cu-btn sec sm" data-act="status" data-id="${c.id}" data-s="unarchive"><svg class="ic"><use href="#i-eye"/></svg> إظهار للطلاب</button>`
+        : `<button class="cu-btn amb sm" data-act="status" data-id="${c.id}" data-s="archive"><svg class="ic"><use href="#i-eye-off"/></svg> أرشفة (إخفاء عن الطلاب)</button>`);
+      if(role() !== 'teacher') acts.push(`<button class="cu-btn amb sm" data-act="status" data-id="${c.id}" data-s="reopen">↩ إعادة فتح</button>`);
+    }
+    acts.push(`<button class="cu-btn red sm" data-act="del" data-id="${c.id}" title="حذف نهائي"><svg class="ic"><use href="#i-trash-2"/></svg> حذف</button>`);
+  }
+  return `<div class="cu-card"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14.5px">${E(c.name)}</b><div class="cu-row" style="gap:4px">${arch ? '<span class="cu-st slate">مؤرشفة</span>' : ''}${stChip(c.state)}</div></div>
+    ${c.description ? `<div class="cu-mut" style="margin-top:3px">${E(c.description)}</div>` : ''}
+    <div class="cu-mut" style="margin-top:6px"><svg class="ic"><use href="#i-calendar"/></svg> ${fmtD(c.start_date)} ← ${fmtD(c.end_date)} · ${AD(c.weeks_total)} أسابيع<br><svg class="ic"><use href="#i-users"/></svg> ${AD(c.participants)} مشارك · <svg class="ic"><use href="#i-book-open"/></svg> ${E(hq)}${!c.can_manage ? '<br><svg class="ic"><use href="#i-lock"/></svg> للعرض والتقييم فقط (مسابقة متعددة الحلقات)' : ''}</div>
+    <div class="cu-row wrap" style="margin-top:10px">${acts.join('')}</div></div>`;
+}
 async function tComps(){
   await tLoadComps();
   const main = $('cuMain'); const rows = T.comps;
+  const activeRows = rows.filter(c => c.state !== 'ended');
+  const endedRows = rows.filter(c => c.state === 'ended');
   let h = `<button class="cu-btn full" data-act="new" style="margin-bottom:12px">＋ مسابقة جديدة</button>`;
   if(!rows.length) h += emptyBox('<svg class="ic"><use href="#i-trophy"/></svg>', 'لا توجد مسابقات بعد', 'أنشئ أول مسابقة، حدّد طلابها ومجالات التقييم ثم انشرها.');
-  h += rows.map(c => {
-    const hq = c.halaqa_ids.map(hqName).join('، ');
-    const acts = [];
-    acts.push(`<button class="cu-btn sm" data-act="open" data-id="${c.id}">فتح</button>`);
-    if(c.can_manage){
-      if(c.state !== 'ended') acts.push(`<button class="cu-btn sec sm" data-act="edit" data-id="${c.id}"><svg class="ic"><use href="#i-pencil"/></svg> تعديل</button>`);
-      if(c.state === 'draft') acts.push(`<button class="cu-btn sm" data-act="status" data-id="${c.id}" data-s="active"><svg class="ic"><use href="#i-zap"/></svg> نشر</button>`, `<button class="cu-btn red sm" data-act="del" data-id="${c.id}"><svg class="ic"><use href="#i-trash-2"/></svg></button>`);
-      if(c.state === 'running' || c.state === 'upcoming') acts.push(`<button class="cu-btn amb sm" data-act="status" data-id="${c.id}" data-s="paused"><svg class="ic"><use href="#i-pause"/></svg> إيقاف</button>`);
-      if(c.state === 'paused') acts.push(`<button class="cu-btn sm" data-act="status" data-id="${c.id}" data-s="active"><svg class="ic"><use href="#i-play"/></svg> استئناف</button>`);
-      if(['running', 'upcoming', 'paused'].includes(c.state)) acts.push(`<button class="cu-btn red sm" data-act="status" data-id="${c.id}" data-s="ended"><svg class="ic"><use href="#i-flag"/></svg> إنهاء</button>`);
-      if(c.state === 'ended' && role() !== 'teacher') acts.push(`<button class="cu-btn amb sm" data-act="status" data-id="${c.id}" data-s="reopen">↩ إعادة فتح</button>`);
-    }
-    return `<div class="cu-card"><div class="cu-row" style="justify-content:space-between"><b style="font-size:14.5px">${E(c.name)}</b>${stChip(c.state)}</div>
-      ${c.description ? `<div class="cu-mut" style="margin-top:3px">${E(c.description)}</div>` : ''}
-      <div class="cu-mut" style="margin-top:6px"><svg class="ic"><use href="#i-calendar"/></svg> ${fmtD(c.start_date)} ← ${fmtD(c.end_date)} · ${AD(c.weeks_total)} أسابيع<br><svg class="ic"><use href="#i-users"/></svg> ${AD(c.participants)} مشارك · <svg class="ic"><use href="#i-book-open"/></svg> ${E(hq)}${!c.can_manage ? '<br><svg class="ic"><use href="#i-lock"/></svg> للعرض والتقييم فقط (مسابقة متعددة الحلقات)' : ''}</div>
-      <div class="cu-row wrap" style="margin-top:10px">${acts.join('')}</div></div>`;
-  }).join('');
+  else if(!activeRows.length) h += emptyBox('<svg class="ic"><use href="#i-moon"/></svg>', 'لا توجد مسابقة جارية حالياً', 'يمكنك إنشاء مسابقة جديدة أو مراجعة نتائج الدوريات المنتهية أدناه.');
+  if(activeRows.length) h += activeRows.map(tCompCard).join('');
+  if(endedRows.length) h += `<div class="cu-h" style="margin-top:16px"><span class="dot" style="background:var(--mut)"></span>الدوريات المنتهية / الأرشيف (${AD(endedRows.length)})</div>` + endedRows.map(tCompCard).join('');
   main.innerHTML = h;
 }
 async function tStatus(id, s){
   const c = T.comps.find(x => x.id === id);
   const msg = {active: 'نشر المسابقة وبدء التقييم؟ ستظهر للطلاب المشاركين فوراً.', paused: 'إيقاف المسابقة مؤقتاً؟ لن يمكن تسجيل نقاط حتى تستأنفها.',
-    ended: 'إنهاء المسابقة؟ ستظهر النتائج النهائية للطلاب ويُقفل التعديل (التصحيح بعد الإغلاق للمشرف فقط وبسبب موثق).', reopen: 'إعادة فتح المسابقة (ستصبح متوقفة مؤقتاً لتراجعها)؟'}[s];
+    ended: 'إنهاء المسابقة؟ ستنتقل إلى الأرشيف وتُقفل التعديلات (يمكنك إخفاؤها عن الطلاب بأرشفتها أو عرض نتائجها).', reopen: 'إعادة فتح المسابقة (ستصبح متوقفة مؤقتاً لتراجعها)؟',
+    archive: 'أرشفة هذه المسابقة؟ ستختفي من واجهة الطلاب وتبقى نتائجها في أرشيف المعلم.', unarchive: 'إلغاء الأرشفة وإظهار النتائج المنتهية في أرشيف الطلاب؟'}[s];
   if(!(await ask(msg + (c ? '\n«' + c.name + '»' : ''), {danger: s === 'ended', ok: s === 'ended' ? 'إنهاء المسابقة' : 'تأكيد'}))) return;
   await api('comp_set_status', {p_id: id, p_status: s});
   toast2('✅ تم تحديث حالة المسابقة'); T.comp = null; await tLoadComps(); tGo('comps');
 }
-async function tDelete(id){
-  if(!(await ask('حذف هذه المسودة نهائياً؟', {danger: true, ok: 'حذف'}))) return;
-  await api('comp_delete', {p_id: id}); toast2('🗑 تم حذف المسودة'); T.cid = null; T.comp = null; await tLoadComps(); tGo('comps');
+function clearCompCache(){
+  try {
+    const rm = [];
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith('ridwan_cc:')) rm.push(k); }
+    rm.forEach(k => localStorage.removeItem(k));
+  } catch(e){}
 }
+async function tDelete(id){
+  const c = (T.comps || []).find(x => x.id === id);
+  if(!(await ask('هل أنت متأكد من حذف المسابقة' + (c ? ' «' + c.name + '»' : '') + ' بشكل كامل ونهائي؟ ستختفي من عند المعلم والطلاب مع جميع نقاطها وبياناتها ولا يمكن التراجع.', {danger: true, ok: 'حذف نهائي'}))) return;
+  await api('comp_delete', {p_id: id});
+  clearCompCache();
+  toast2('🗑 تم حذف المسابقة نهائياً');
+  if(T.cid === id){ T.cid = null; T.comp = null; }
+  await tLoadComps(); tGo('comps');
+}
+CU.listCompsForSettings = async function(){
+  if(!canComp()) return [];
+  const r = await api('comp_list');
+  T.comps = r.rows || [];
+  return T.comps;
+};
+CU.deleteCompFromSettings = async function(id){
+  injectCss();
+  const c = (T.comps || []).find(x => x.id === id);
+  if(!(await ask('هل أنت متأكد من حذف المسابقة' + (c ? ' «' + c.name + '»' : '') + ' بشكل كامل ونهائي؟ ستختفي من عند المعلم والطلاب مع جميع نقاطها ولا يمكن التراجع.', {danger: true, ok: 'حذف نهائي'}))) return false;
+  await api('comp_delete', {p_id: id});
+  clearCompCache();
+  if(T.cid === id){ T.cid = null; T.comp = null; }
+  toast2('🗑 تم حذف المسابقة نهائياً');
+  return true;
+};
+CU.archiveCompFromSettings = async function(id, archive){
+  injectCss();
+  await api('comp_set_status', {p_id: id, p_status: archive ? 'archive' : 'unarchive'});
+  clearCompCache();
+  toast2(archive ? '📦 تم أرشفة المسابقة وإخفاؤها عن الطلاب' : '👁 تم إظهار المسابقة للطلاب');
+  return true;
+};
 
 /* ───── نموذج إنشاء/تعديل المسابقة ───── */
 let F = null;
@@ -1316,6 +1391,19 @@ function chReset(){ CH.key = null; CH.reply = null; CH.edit = null; if(CH.rec) c
 const kindPrev = (k, b) => k === 'image' ? '<svg class="ic"><use href="#i-camera"/></svg> صورة' : k === 'video' ? '<svg class="ic"><use href="#i-video"/></svg> فيديو' : k === 'audio' ? '<svg class="ic"><use href="#i-mic"/></svg> رسالة صوتية' : (b || '');
 async function sChat(){ return chList('cuBody', 'student'); }
 async function tChatList(){ return chList('cuMain', 'staff'); }
+CU.renderTeacherChat = function(hostEl){
+  injectCss();
+  if(!hostEl) return;
+  if(!/\bcu-root\b/.test(hostEl.className)) hostEl.className += ' cu-root';
+  if(!hostEl.dataset.cuBound){
+    hostEl.dataset.cuBound = '1';
+    bindClicks(hostEl, TH);
+  }
+  return chList(hostEl.id, 'staff');
+};
+CU.unmountTeacherChat = function(){
+  clearInterval(T.chatTimer); T.chatTimer = null; chReset();
+};
 
 async function chList(hostId, mode){
   CH.hostId = hostId; CH.mode = mode; CH.key = null;
@@ -1555,40 +1643,78 @@ const CHH = {
 Object.assign(SH, CHH); Object.assign(TH, CHH);
 
 /* ── الإشعارات: نقطة حمراء + تنبيه داخل التطبيق + إشعار الجهاز + شارة أيقونة التطبيق ── */
-const NT = {last: 0};
+const NT = {last: 0, lastAsg: 0, chatUnread: 0, asgPending: 0, asgItems: [], senders: []};
+CU._teacherChatUnread = 0;
 function setDot(el, n){
   if(!el) return; let d = [...el.children].find(c => c.classList && c.classList.contains('cu-reddot'));
   if(!n){ if(d) d.remove(); return; }
   if(!d){ if(getComputedStyle(el).position === 'static') el.style.position = 'relative'; d = document.createElement('i'); d.className = 'cu-reddot'; el.appendChild(d); }
   d.textContent = n > 99 ? '99+' : AD(n);
 }
-function applyDots(n){
-  setDot($('nt-comp'), n); setDot($('hqCompBtn'), n); setDot(document.querySelector('.sp-tab[data-tab="badges"]'), n);
-  if(T.el) setDot(T.el.querySelector('#cuTabs [data-t="chat"]'), n);
-  const u = $('cuUnread'); if(u){ u.style.display = n && !(S.seg === 'chat' && CH.key) ? 'flex' : 'none'; u.textContent = AD(n); }
+function applyDots(chatN, asgN){
+  const isStu = role() === 'student';
+  setDot($('nt-comp'), 0); setDot($('hqCompBtn'), 0);
+  if(isStu){
+    const total = (chatN || 0) + (asgN || 0);
+    setDot(document.querySelector('.sp-tab[data-tab="badges"]'), total);
+    const u = $('cuUnread'); if(u){ u.style.display = chatN && !(S.seg === 'chat' && CH.key) ? 'flex' : 'none'; u.textContent = AD(chatN); }
+    const au = $('cuAsgUnread'); if(au){ au.style.display = asgN ? 'flex' : 'none'; au.textContent = AD(asgN); }
+    const hb = $('spHeaderNotifBadge');
+    if(hb){ hb.style.display = total ? 'flex' : 'none'; hb.textContent = total > 99 ? '99+' : AD(total); }
+  } else {
+    CU._teacherChatUnread = chatN || 0;
+    if(typeof window._syncCombinedInboxBadge === 'function') window._syncCombinedInboxBadge();
+  }
 }
 async function notifyTick(force){
   if(typeof _currentUser === 'undefined' || !_currentUser || !online() || !_authToken || (_currentUser.role === 'masool')) return;
-  let r; try { r = await _rpcT('chat2_unread', {}, true); } catch(e){ return; }
+  const isStu = _currentUser.role === 'student';
+  let r, ar = null;
+  try {
+    if(isStu){
+      [r, ar] = await Promise.all([_rpcT('chat2_unread', {}, true), _rpcT('asg_list', {}, true).catch(() => null)]);
+    } else {
+      r = await _rpcT('chat2_unread', {}, true);
+    }
+  } catch(e){ return; }
   if(!r || r.ok === false) return;
-  const n = r.unread || 0; applyDots(n);
+  const n = r.unread || 0;
+  let asgItems = [];
+  if(isStu && ar && ar.ok !== false && Array.isArray(ar.rows)){
+    const now = new Date();
+    asgItems = ar.rows.filter(a => {
+      if(a.my || a.status === 'closed') return false;
+      const due = a.due_at ? new Date(a.due_at) : null;
+      if(due && due < now && !(a.settings && a.settings.allow_late)) return false;
+      return true;
+    });
+  }
+  const asgN = asgItems.length;
+  NT.chatUnread = n; NT.asgPending = asgN; NT.asgItems = asgItems; NT.senders = r.senders || [];
+  applyDots(n, asgN);
+  if(isStu && typeof window._spRenderHomeNotifs === 'function'){
+    window._spRenderHomeNotifs({chatUnread: n, senders: NT.senders, asgPending: asgN, asgItems});
+  }
   if(n > NT.last && !force){
     const who = (r.senders || []).slice(0, 2).join('، ');
-    const viewing = CH.key && ((T.el && T.tab === 'chat') || (S.host && S.host.isConnected && S.seg === 'chat'));
+    const inTeacherChat = typeof currentTab !== 'undefined' && currentTab === 'inbox' && $('pg-inbox') && !$('pg-inbox').classList.contains('hidden');
+    const viewing = CH.key && (inTeacherChat || (S.host && S.host.isConnected && S.seg === 'chat'));
     if(!viewing) toast2('💬 رسالة جديدة' + (who ? ' من ' + who : ''));
     if(document.hidden && 'Notification' in window && Notification.permission === 'granted'){
       try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); const o = {body: 'لديك ' + AD(n) + ' رسالة غير مقروءة' + (who ? ' — ' + who : ''), tag: 'ridwan-chat', icon: './icon-192.png', vibrate: [120, 60, 120]};
         if(reg && reg.showNotification) reg.showNotification('نظام مركز الكتاب', o); else new Notification('نظام مركز الكتاب', o); } catch(e){}
     }
   }
-  NT.last = n;
-  try { if(navigator.setAppBadge){ if(n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch(e){}
+  NT.last = n; NT.lastAsg = asgN;
+  const badgeTotal = isStu ? (n + asgN) : n;
+  try { if(navigator.setAppBadge){ if(badgeTotal) navigator.setAppBadge(badgeTotal); else navigator.clearAppBadge(); } } catch(e){}
 }
 CU.notify = notifyTick;
-setInterval(() => { if(document.visibilityState === 'visible') notifyTick(); }, 60000);
-document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(notifyTick, 800); });
-window.addEventListener('online', () => setTimeout(notifyTick, 1500));
-setTimeout(notifyTick, 5000);
+CU.getStudentNotifs = () => ({chatUnread: NT.chatUnread, senders: NT.senders, asgPending: NT.asgPending, asgItems: NT.asgItems});
+setInterval(() => { if(document.visibilityState === 'visible') notifyTick(); }, 25000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(() => notifyTick(false), 300); });
+window.addEventListener('online', () => setTimeout(() => notifyTick(false), 800));
+if(typeof _authToken !== 'undefined' && _authToken) notifyTick(true);
 
 /* ═════════ التقارير ═════════ */
 const tblHtml = (head, rows) => `<div class="cu-scroll"><table class="cu-tbl"><tr>${head.map((h, i) => `<th${i === 1 ? ' class="nm"' : ''}>${E(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === 1 ? ' class="nm"' : ''}>${E(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
