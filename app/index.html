@@ -879,7 +879,7 @@ input[type=date]{min-width:0;max-width:100%}
     <h2 class="auth-title">دخول الإدارة</h2>
     <p class="auth-sub">مشرف أو معلم حلقة</p>
     <input id="supUsername" type="text" placeholder="اسم المستخدم" class="auth-input rtl" autocomplete="username">
-    <input id="supPassword" type="password" placeholder="كلمة المرور" class="auth-input">
+    <div style="position:relative;width:100%"><input id="supPassword" type="password" placeholder="كلمة المرور" class="auth-input" style="padding-left:42px"><button type="button" onclick="_togglePwEye('supPassword',this)" aria-label="إظهار كلمة المرور" style="position:absolute;left:10px;top:50%;transform:translateY(-62%);background:none;border:none;color:rgba(255,255,255,.65);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div id="supError" style="color:#f87171;font-size:11px;text-align:center;margin-bottom:8px;display:none"></div>
     <button onclick="loginSupervisor()" class="auth-btn" id="supLoginBtn">دخول <svg class="ic"><use href="#i-arrow-left"/></svg></button>
     <button onclick="showAuthPanel('register')" style="background:none;border:none;color:rgba(255,255,255,.35);cursor:pointer;font-size:11px;margin-top:10px;font-family:inherit;width:100%">
@@ -895,7 +895,7 @@ input[type=date]{min-width:0;max-width:100%}
     <h2 class="auth-title">دخول الطالب</h2>
     <p class="auth-sub">اطلع على تقدمك في الحفظ</p>
     <input id="stuUsername" type="text" placeholder="اسم المستخدم" class="auth-input rtl">
-    <input id="stuPassword" type="password" placeholder="كلمة المرور" class="auth-input">
+    <div style="position:relative;width:100%"><input id="stuPassword" type="password" placeholder="كلمة المرور" class="auth-input" style="padding-left:42px"><button type="button" onclick="_togglePwEye('stuPassword',this)" aria-label="إظهار كلمة المرور" style="position:absolute;left:10px;top:50%;transform:translateY(-62%);background:none;border:none;color:rgba(255,255,255,.65);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div id="stuError" style="color:#f87171;font-size:11px;text-align:center;margin-bottom:8px;display:none"></div>
     <button onclick="loginStudent()" class="auth-btn" style="background:#2563eb" id="stuLoginBtn">دخول <svg class="ic"><use href="#i-arrow-left"/></svg></button>
   </div>
@@ -4896,14 +4896,14 @@ function spOpenNotifBell(){
 
 /* ── تاب الرئيسية ── */
 function _spRenderHomeTab(records, surasSet){
-  /* آخر جلستين في الرئيسية */
-  const homeRecs = records.slice(0,5);
+  /* آخر 5 أيام في الرئيسية (مجمعة حسب اليوم) */
+  const homeGroups = _spGroupRecordsByDay(records).slice(0,5);
   const homeContainer = document.getElementById('stuPortalRecordsHome');
   if(homeContainer){
-    if(!homeRecs.length){
+    if(!homeGroups.length){
       homeContainer.innerHTML = '<div style="text-align:center;padding:28px;color:var(--sp-muted);font-size:12px;font-weight:600">لا توجد سجلات بعد <svg class="ic"><use href="#i-inbox"/></svg></div>';
     } else {
-      homeContainer.innerHTML = '<div class="sp-timeline">' + homeRecs.map(r=>_spBuildTimelineItem(r)).join('') + '</div>';
+      homeContainer.innerHTML = '<div class="sp-timeline">' + homeGroups.map(g=>_spBuildDayTimelineItem(g)).join('') + '</div>';
     }
   }
 
@@ -4934,6 +4934,78 @@ function _spRenderHomeTab(records, surasSet){
 
   /* كل السجلات في تاب السجلات */
   _spRenderTimeline(records, _spRecFilter);
+}
+
+
+/* ── تجميع سجلات نفس اليوم في بطاقة واحدة ── */
+function _spGroupRecordsByDay(records){
+  const map = new Map();
+  (records || []).forEach(r => {
+    const key = (r.date || '') + '|' + (r.day || '');
+    if(!map.has(key)){
+      map.set(key, { day: r.day || '', date: r.date || '', items: [] });
+    }
+    map.get(key).items.push(r);
+  });
+  return Array.from(map.values());
+}
+
+function _spBuildDayTimelineItem(group){
+  const items = group.items || [];
+  const hasH = items.some(x => x.att === 'حضور');
+  const hasG = items.every(x => x.att === 'غياب');
+  const mainAtt = hasH ? 'حضور' : (hasG ? 'غياب' : (items[0] && items[0].att || ''));
+  const dotBg = mainAtt === 'حضور' ? '#10b981' : mainAtt === 'غياب' ? '#ef4444' : '#3b82f6';
+  const emoji = mainAtt === 'حضور'
+    ? '<svg class="ic"><use href="#i-check"/></svg>'
+    : mainAtt === 'غياب'
+      ? '<svg class="ic"><use href="#i-x"/></svg>'
+      : '<svg class="ic"><use href="#i-minus"/></svg>';
+
+  const typeColors = {
+    'حفظ': { bg: 'rgba(16,185,129,.12)', fg: '#047857' },
+    'مراجعة': { bg: 'rgba(37,99,235,.12)', fg: '#1d4ed8' },
+    'تلقين': { bg: 'rgba(217,119,6,.13)', fg: '#b45309' },
+    'سرد': { bg: 'rgba(139,92,246,.13)', fg: '#6d28d9' }
+  };
+
+  const rowsHtml = items.map(r => {
+    const isH = r.att === 'حضور';
+    const fromTo = (r.from || r.from_verse) && (r.to || r.to_verse)
+      ? ` (${r.from || r.from_verse}–${r.to || r.to_verse})` : '';
+    const tc = typeColors[r.type] || { bg: 'rgba(100,116,139,.12)', fg: '#334155' };
+    const suraTxt = r.sura && r.sura.length ? r.sura.join('، ') : '';
+    const errTxt = r.errors ? ` · <span style="color:#dc2626;font-weight:700"><svg class="ic"><use href="#i-triangle-alert"/></svg> ${r.errors} أخطاء</span>` : '';
+    if(!isH && !r.type) return '';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(15,23,42,.03);margin-top:6px">
+      <div style="font-size:12.5px;color:var(--sp-ink);line-height:1.5">
+        ${r.type ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${tc.bg};color:${tc.fg};margin-left:6px">${r.type}</span>` : ''}
+        <span style="font-weight:600">${suraTxt || (isH ? 'جلسة حضور' : r.att)}</span><span>${fromTo}</span>${errTxt}
+      </div>
+    </div>`;
+  }).join('');
+
+  const notesList = items.map(r => (r.notes || '').trim()).filter(Boolean);
+  const uniqueNotes = [...new Set(notesList)];
+  const notesHtml = uniqueNotes.length ? `
+    <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.13);border-right:3px solid #d97706;color:#92400e;font-size:12px;font-weight:600;line-height:1.6">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> <strong>ملاحظة:</strong> ${uniqueNotes.join(' • ')}
+    </div>` : '';
+
+  return `<div class="sp-tl-item">
+    <div class="sp-tl-left">
+      <div class="sp-tl-dot" style="background:${dotBg}">${emoji}</div>
+      <div class="sp-tl-line"></div>
+    </div>
+    <div class="sp-tl-card" style="border-right:3px solid ${dotBg}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <span class="sp-tl-date" style="font-weight:800">${group.day} ${group.date}</span>
+        <span class="sp-tl-att" style="color:${dotBg};font-weight:700">${mainAtt}</span>
+      </div>
+      ${rowsHtml}
+      ${notesHtml}
+    </div>
+  </div>`;
 }
 
 /* ── بناء عنصر timeline ── */
@@ -4977,7 +5049,8 @@ function _spRenderTimeline(records, filter){
   if(!filtered.length){
     container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--sp-muted);font-size:12px;font-weight:600">لا توجد سجلات في هذا التصنيف <svg class="ic"><use href="#i-inbox"/></svg></div>';
   } else {
-    container.innerHTML = filtered.map(r=>_spBuildTimelineItem(r)).join('');
+    const groups = _spGroupRecordsByDay(filtered);
+    container.innerHTML = groups.map(g=>_spBuildDayTimelineItem(g)).join('');
   }
 }
 
@@ -13940,5 +14013,54 @@ window.addEventListener('appinstalled', () => {
 });
 </script>
 <script src="competition.js?v=2.5.0"></script>
+<script>
+function _togglePwEye(id, btn){
+  var inp = document.getElementById(id);
+  if(!inp) return;
+  var show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  if(btn){
+    btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+    btn.innerHTML = show
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+}
+</script>
+<script>
+(function(){
+  if (typeof window._rpc !== 'function' || window._rpc.__webAlefHooked) return;
+  function alefVariants(val){
+    var list = []; if(!val) return list;
+    var s = String(val);
+    function add(v){ if(v && list.indexOf(v) === -1) list.push(v); }
+    add(s);
+    var plain = s.replace(/[أإآٱ]/g, 'ا');
+    add(plain);
+    add(plain.replace(/(^|\s)ا/g, '$1أ'));
+    add(plain.replace(/(^|\s)ا/g, '$1إ'));
+    add(plain.replace(/ا/g, 'أ'));
+    return list;
+  }
+  var origRpc = window._rpc;
+  window._rpc = async function(name, args){
+    var res = await origRpc.apply(this, arguments);
+    if(name === 'app_login' && (!res || !res.ok) && args && args.p_username && args.p_password){
+      var uVars = alefVariants(args.p_username), pVars = alefVariants(args.p_password);
+      for(var i=0;i<uVars.length;i++){
+        for(var j=0;j<pVars.length;j++){
+          if(i===0 && j===0) continue;
+          try {
+            var retryRes = await origRpc.call(this, name, Object.assign({}, args, {p_username:uVars[i], p_password:pVars[j]}));
+            if(retryRes && retryRes.ok) return retryRes;
+          } catch(e){}
+        }
+      }
+    }
+    return res;
+  };
+  window._rpc.__webAlefHooked = true;
+})();
+</script>
 </body>
 </html>

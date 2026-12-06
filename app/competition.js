@@ -664,7 +664,7 @@ const TH = {
   f_itemadd: () => { F.settings.bonus_items.push({name: '', points: 2}); fItems(); },
   f_itemdel: t => { F.settings.bonus_items.splice(Number(t.dataset.i), 1); fItems(); },
   /* التقييم اليومي */
-  g_prev: () => gShift(-1), g_next: () => gShift(1), g_save: () => gSave(), g_q: t => gQuick(t.dataset.q), g_col: t => gColFill(t.dataset.c),
+  g_prev: () => gShift(-1), g_next: () => gShift(1), g_save: () => gSave(), g_q: t => gQuick(t.dataset.q), g_col: t => gColFill(t.dataset.c), g_row: t => gRowToggle(t.dataset.s), g_auto_day: () => gAutoFromDaily(), g_fill_all_max: () => gFillAllMax(), g_tap_mode: () => { T.G.tapMode = (T.G.tapMode === false); gRender(); },
   /* الترتيب */
   b_lvl: t => { T.bLvl = t.dataset.l || ''; tBoardRender(); }, b_hq: t => { T.bHq = t.dataset.h || ''; tBoardRender(); }, detail: t => tDetail(t.dataset.s),
   d_edit: t => entEdit(t.dataset.id, t.dataset.p, t.dataset.v), d_void: t => entVoid(t.dataset.id, false), d_restore: t => entVoid(t.dataset.id, true),
@@ -1039,8 +1039,13 @@ function gRender(){
     <div class="cu-mut" style="text-align:center;margin-top:6px">الأسبوع ${AD(d.week)} · الرقم الباهت داخل الخانة = <b>الحد اليومي</b>، وتحتها مجموع الأسبوع من <b>الحد الأسبوعي</b>. يُحفظ ما تغيّر فقط.</div></div>`;
   if(!ed) h += `<div class="cu-warn">${d.state === 'ended' ? '<svg class="ic"><use href="#i-flag"/></svg> المسابقة منتهية — لا يمكن تعديل التقييم اليومي (التصحيح من لوحة النقاط بسبب موثق للمشرف).' : d.status !== 'active' ? '<svg class="ic"><use href="#i-pause"/></svg> المسابقة غير منشورة أو متوقفة — فعّلها من تبويب المسابقات للتقييم.' : d.state === 'upcoming' ? '<svg class="ic"><use href="#i-zap"/></svg> المسابقة لم تبدأ بعد.' : 'لا يمكن التقييم في تاريخ مستقبلي.'}</div>`;
   if(!d.rows.length) { main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-users"/></svg>', 'لا يوجد طلاب في نطاق تقييمك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
-  h += `<div class="cu-card" style="padding:6px"><div class="cu-scroll"><table class="cu-g"><tr><th class="nm">الطالب</th>${d.categories.map(c => `<th>${E(c.name)}<br><span style="font-weight:600">يومي ${NF(dailyOf(c))} · أسبوعي ${NF(c.weekly_max)}</span>${ed ? `<br><a href="#" data-act="g_col" data-c="${c.id}" style="color:var(--g);font-size:10px">ملء الكل</a>` : ''}</th>`).join('')}</tr>
-    ${d.rows.map(row => `<tr><td class="nm">${E(row.name)}</td>${d.categories.map(c => { const k = gk(row.student_id, c.id), o = G.orig[k], ev = G.edits[k], val = ev !== undefined ? ev : o.v;
+  if(ed) h += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center">
+    <button type="button" class="cu-btn sm" data-act="g_auto_day" style="background:#0f766e"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> تعبئة تلقائية من سجل اليوم</button>
+    <button type="button" class="cu-btn sec sm" data-act="g_fill_all_max"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> تعبئة الكل بالحد</button>
+    <button type="button" class="cu-btn sec sm" data-act="g_tap_mode" style="${T.G.tapMode !== false ? 'border-color:#0f766e;color:#0f766e;background:rgba(15,118,110,.08)' : ''}">${T.G.tapMode !== false ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg> اللمس السريع: مفعل' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg> وضع الكتابة'}</button>
+  </div>`;
+  h += `<div class="cu-card" style="padding:6px"><div class="cu-scroll"><table class="cu-g"><tr><th class="nm">الطالب <span style="font-size:9px;font-weight:500;color:var(--cu-muted)">(اضغط للاكمال)</span></th>${d.categories.map(c => `<th>${E(c.name)}<br><span style="font-weight:600">يومي ${NF(dailyOf(c))} · أسبوعي ${NF(c.weekly_max)}</span>${ed ? `<br><a href="#" data-act="g_col" data-c="${c.id}" style="color:var(--g);font-size:10px">ملء الكل</a>` : ''}</th>`).join('')}</tr>
+    ${d.rows.map(row => `<tr><td class="nm" ${ed ? `data-act="g_row" data-s="${row.student_id}" style="cursor:pointer;text-decoration:underline dotted rgba(15,118,110,.45);text-underline-offset:4px" title="اضغط لملء أو مسح صف الطالب"` : ''}>${E(row.name)}</td>${d.categories.map(c => { const k = gk(row.student_id, c.id), o = G.orig[k], ev = G.edits[k], val = ev !== undefined ? ev : o.v;
       const cls = (ev !== undefined && ev !== o.v ? 'dirty ' : '') + (G.state[k] || '');
       return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? '' : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem">أسبوعي ${NF(o.used - o.pts + (val !== '' ? Number(val) || 0 : 0))}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
   h += `<div class="cu-bar2"><div class="cu-qk">${['+1', '+2', '+5', '+10', 'max', 'clear'].map(q => `<button class="cu-pill" data-act="g_q" data-q="${q}">${q === 'max' ? 'الحد' : q === 'clear' ? 'مسح' : q}</button>`).join('')}</div>
@@ -1068,6 +1073,95 @@ function gQuick(q){
   let v = q === 'max' ? lim : q === 'clear' ? '' : Math.min(lim, cur + Number(q.slice(1)));
   inp.value = v === '' ? '' : String(Math.round(v * 100) / 100); gInput(inp);
 }
+
+function gSetVal(k, cat, valNum){
+  const G = T.G;
+  if(valNum === '' || valNum === null || valNum === undefined){
+    G.edits[k] = '';
+  } else {
+    const capped = Math.max(0, Math.min(Number(valNum), gLim(k, cat)));
+    G.edits[k] = String(Math.round(capped * 10) / 10);
+  }
+  delete G.state[k];
+}
+function gRowToggle(sid){
+  const G = T.G, row = G.data.rows.find(r => r.student_id === sid);
+  if(!row) return;
+  const cats = G.data.categories;
+  const allFilled = cats.every(c => {
+    const k = gk(sid, c.id);
+    const v = G.edits[k] !== undefined ? G.edits[k] : G.orig[k].v;
+    return v !== '' && Number(v) > 0;
+  });
+  cats.forEach(c => {
+    const k = gk(sid, c.id);
+    gSetVal(k, c, allFilled ? '' : gLim(k, c));
+  });
+  gRender();
+  toast2(allFilled ? 'تم تفريغ صف ' + row.name : 'تم تعبئة صف ' + row.name + ' بالحد اليومي');
+}
+function gFillAllMax(){
+  const G = T.G;
+  G.data.rows.forEach(r => {
+    G.data.categories.forEach(c => {
+      const k = gk(r.student_id, c.id);
+      gSetVal(k, c, gLim(k, c));
+    });
+  });
+  gRender();
+  toast2('تم تعبئة جميع الخانات بالحد اليومي');
+}
+function gAutoFromDaily(){
+  const G = T.G, targetDate = G.date;
+  const dbStudents = (typeof localDb !== 'undefined' && localDb && Array.isArray(localDb.students)) ? localDb.students : [];
+  if(!dbStudents.length){
+    toast2('افتح تبويب الطلاب أو الحضور أولاً لتحميل سجلات اليوم');
+    return;
+  }
+  let matchedStudents = 0;
+  G.data.rows.forEach(row => {
+    const st = dbStudents.find(s => s.id === row.student_id) || dbStudents.find(s => (s.name || '').trim() === (row.name || '').trim());
+    if(!st || !Array.isArray(st.records)) return;
+    const dayRecs = st.records.filter(r => (r.date || '') === targetDate);
+    if(!dayRecs.length) return;
+    matchedStudents++;
+    const isPresent = dayRecs.some(r => r.att === 'حضور');
+    const isAbsent = !isPresent && dayRecs.some(r => r.att === 'غياب');
+    const hasHifz = dayRecs.some(r => r.att === 'حضور' && (r.type === 'حفظ' || r.type === 'تلقين' || r.type === 'سرد'));
+    const hasRev = dayRecs.some(r => r.att === 'حضور' && r.type === 'مراجعة');
+    const totalErrors = dayRecs.reduce((sum, r) => sum + (Number(r.errors) || 0), 0);
+
+    G.data.categories.forEach(c => {
+      const k = gk(row.student_id, c.id);
+      const cname = (c.name || '');
+      const dMax = gLim(k, c);
+      if(isAbsent || !isPresent){
+        gSetVal(k, c, '');
+        return;
+      }
+      if(cname.indexOf('تسميع') !== -1 || cname.indexOf('حفظ جديد') !== -1){
+        gSetVal(k, c, hasHifz ? dMax : '');
+      } else if(cname.indexOf('إتقان') !== -1 || cname.indexOf('أخطاء') !== -1){
+        if(!hasHifz){ gSetVal(k, c, ''); }
+        else if(totalErrors === 0){ gSetVal(k, c, dMax); }
+        else if(totalErrors <= 2){ gSetVal(k, c, Math.max(1, dMax - 1)); }
+        else { gSetVal(k, c, Math.max(0, Math.min(1, dMax))); }
+      } else if(cname.indexOf('مراجعة') !== -1 || cname.indexOf('تثبيت') !== -1){
+        gSetVal(k, c, hasRev ? dMax : '');
+      } else {
+        // استماع في البيت أو مجالات عامة للحاضر
+        gSetVal(k, c, dMax);
+      }
+    });
+  });
+  if(!matchedStudents){
+    toast2('لا توجد سجلات حضور مسجلة لتاريخ ' + targetDate);
+    return;
+  }
+  gRender();
+  toast2('تمت التعبئة التلقائية لـ ' + AD(matchedStudents) + ' طالب من سجل اليوم');
+}
+
 async function gColFill(cid){
   const cat = gCat(cid); const v = await formModal('ملء «' + cat.name + '» لكل الطلاب', [{k: 'v', label: 'القيمة (تُقصّ تلقائياً عند الحد اليومي/الأسبوعي لكل طالب)', type: 'number', step: '0.5', min: 0, required: true}]);
   if(!v) return; const n = Number(v.v); if(isNaN(n) || n < 0){ toast2('قيمة غير صالحة'); return; }
@@ -1783,3 +1877,30 @@ function repCsv(){
 }
 
 })();
+
+
+document.addEventListener('click', function(ev){
+  const inp = ev.target && ev.target.closest ? ev.target.closest('input[data-g]') : null;
+  if(!inp || inp.disabled || !T || !T.G || T.G.tapMode === false) return;
+  const k = inp.dataset.g, G = T.G;
+  if(!G.orig || !G.orig[k]) return;
+  const cat = gCat(k.split('|')[1]);
+  if(!cat) return;
+  const lim = gLim(k, cat);
+  const curStr = inp.value.trim();
+  let nextVal = '';
+  if(curStr === ''){
+    nextVal = String(lim);
+  } else {
+    const cur = Number(curStr);
+    if(isNaN(cur) || cur <= 0){
+      nextVal = '';
+    } else {
+      const dec = Math.max(0, Math.round((cur - 1) * 10) / 10);
+      nextVal = String(dec);
+    }
+  }
+  inp.value = nextVal;
+  gInput(inp);
+  inp.blur();
+});
