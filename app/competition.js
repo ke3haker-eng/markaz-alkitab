@@ -1041,13 +1041,13 @@ function gRender(){
   if(!d.rows.length) { main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-users"/></svg>', 'لا يوجد طلاب في نطاق تقييمك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
   if(ed) h += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center">
     <button type="button" class="cu-btn sm" data-act="g_auto_day" style="background:#0f766e"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> تعبئة تلقائية من سجل اليوم</button>
-    <button type="button" class="cu-btn sec sm" data-act="g_fill_all_max"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> تعبئة الكل بالحد</button>
+    <button type="button" class="cu-btn sec sm" data-act="g_fill_all_max"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> تعبئة طلاب محددين بالحد</button>
     <button type="button" class="cu-btn sec sm" data-act="g_tap_mode" style="${T.G.tapMode !== false ? 'border-color:#0f766e;color:#0f766e;background:rgba(15,118,110,.08)' : ''}">${T.G.tapMode !== false ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg> اللمس السريع: مفعل' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg> وضع الكتابة'}</button>
   </div>`;
   h += `<div class="cu-card" style="padding:6px"><div class="cu-scroll"><table class="cu-g"><tr><th class="nm">الطالب <span style="font-size:9px;font-weight:500;color:var(--cu-muted)">(اضغط للاكمال)</span></th>${d.categories.map(c => `<th>${E(c.name)}<br><span style="font-weight:600">يومي ${NF(dailyOf(c))} · أسبوعي ${NF(c.weekly_max)}</span>${ed ? `<br><a href="#" data-act="g_col" data-c="${c.id}" style="color:var(--g);font-size:10px">ملء الكل</a>` : ''}</th>`).join('')}</tr>
     ${d.rows.map(row => `<tr><td class="nm" ${ed ? `data-act="g_row" data-s="${row.student_id}" style="cursor:pointer;text-decoration:underline dotted rgba(15,118,110,.45);text-underline-offset:4px" title="اضغط لملء أو مسح صف الطالب"` : ''}>${E(row.name)}</td>${d.categories.map(c => { const k = gk(row.student_id, c.id), o = G.orig[k], ev = G.edits[k], val = ev !== undefined ? ev : o.v;
       const cls = (ev !== undefined && ev !== o.v ? 'dirty ' : '') + (G.state[k] || '');
-      return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? '' : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem">أسبوعي ${NF(o.used - o.pts + (val !== '' ? Number(val) || 0 : 0))}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
+      return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? (T.G.tapMode !== false ? 'readonly' : '') : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem">أسبوعي ${NF(o.used - o.pts + (val !== '' ? Number(val) || 0 : 0))}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
   h += `<div class="cu-bar2"><div class="cu-qk">${['+1', '+2', '+5', '+10', 'max', 'clear'].map(q => `<button class="cu-pill" data-act="g_q" data-q="${q}">${q === 'max' ? 'الحد' : q === 'clear' ? 'مسح' : q}</button>`).join('')}</div>
     <button class="cu-btn full" data-act="g_save" id="gSaveBtn" ${ed ? '' : 'disabled'}><svg class="ic"><use href="#i-save"/></svg> حفظ التقييم</button></div>`;
   main.innerHTML = h; gCount();
@@ -1100,30 +1100,94 @@ function gRowToggle(sid){
   gRender();
   toast2(allFilled ? 'تم تفريغ صف ' + row.name : 'تم تعبئة صف ' + row.name + ' بالحد اليومي');
 }
-function gFillAllMax(){
-  const G = T.G;
-  G.data.rows.forEach(r => {
-    G.data.categories.forEach(c => {
-      const k = gk(r.student_id, c.id);
-      gSetVal(k, c, gLim(k, c));
-    });
-  });
-  gRender();
-  toast2('تم تعبئة جميع الخانات بالحد اليومي');
-}
-function gAutoFromDaily(){
-  const G = T.G, targetDate = G.date;
-  const dbStudents = (typeof localDb !== 'undefined' && localDb && Array.isArray(localDb.students)) ? localDb.students : [];
-  if(!dbStudents.length){
-    toast2('افتح تبويب الطلاب أو الحضور أولاً لتحميل سجلات اليوم');
-    return;
+function normYmd(s){
+  if(!s) return '';
+  const t = String(s).replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+  if(/^\d{4}-\d{1,2}-\d{1,2}/.test(t)){
+    const p = t.slice(0, 10).split('-');
+    return p[0] + '-' + p[1].padStart(2, '0') + '-' + p[2].padStart(2, '0');
   }
-  let matchedStudents = 0;
+  const m = t.match(/^(\d{1,4})[\/\-](\d{1,2})[\/\-](\d{1,4})/);
+  if(m){
+    if(m[1].length === 4) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    if(m[3].length === 4) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  }
+  return t.slice(0, 10);
+}
+function gFillAllMax(){
+  const G = T.G, rows = G.data.rows || [];
+  if(!rows.length){ toast2('لا يوجد طلاب في الجدول'); return; }
+  const old = document.getElementById('gSelectFillModal');
+  if(old) old.remove();
+  const modal = document.createElement('div');
+  modal.id = 'gSelectFillModal';
+  modal.className = 'cu-modal';
+  modal.innerHTML = `<div class="cu-mbox" style="max-width:440px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0;font-size:15px">تعبئة طلاب محددين بالحد اليومي</h3>
+      <button type="button" id="gSelClose" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--cu-muted)">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button type="button" class="cu-btn sec sm" id="gSelAll">تحديد الكل</button>
+      <button type="button" class="cu-btn sec sm" id="gSelNone">إلغاء الكل</button>
+    </div>
+    <div style="max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+      ${rows.map(r => `<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(15,23,42,.08);cursor:pointer">
+        <input type="checkbox" class="gSelChk" value="${E(r.student_id)}" checked style="width:18px;height:18px;accent-color:#0f766e">
+        <span style="font-size:13px;font-weight:600">${E(r.name)}</span>
+      </label>`).join('')}
+    </div>
+    <button type="button" class="cu-btn full" id="gSelApply">تعبئة المحددين بالحد اليومي</button>
+  </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', ev => { if(ev.target === modal) modal.remove(); });
+  modal.querySelector('#gSelClose').onclick = () => modal.remove();
+  modal.querySelector('#gSelAll').onclick = () => modal.querySelectorAll('.gSelChk').forEach(c => c.checked = true);
+  modal.querySelector('#gSelNone').onclick = () => modal.querySelectorAll('.gSelChk').forEach(c => c.checked = false);
+  modal.querySelector('#gSelApply').onclick = () => {
+    const selected = new Set(Array.from(modal.querySelectorAll('.gSelChk:checked')).map(c => c.value));
+    if(!selected.size){ toast2('اختر طالباً واحداً على الأقل'); return; }
+    rows.forEach(r => {
+      if(!selected.has(r.student_id)) return;
+      G.data.categories.forEach(c => {
+        const k = gk(r.student_id, c.id);
+        gSetVal(k, c, gLim(k, c));
+      });
+    });
+    modal.remove();
+    gRender();
+    toast2('تمت تعبئة ' + AD(selected.size) + ' طالب بالحد اليومي');
+  };
+}
+async function gAutoFromDaily(){
+  const G = T.G, targetDate = normYmd(G.date);
+  const dbStudents = [];
+  try {
+    if(typeof db !== 'undefined' && db && Array.isArray(db.students)){
+      dbStudents.push(...db.students);
+    }
+    for(let i = 0; i < localStorage.length; i++){
+      const lk = localStorage.key(i);
+      if(lk && (lk.indexOf('ridwan_hq_') === 0 || lk.indexOf('quran_hq_') === 0)){
+        const parsed = JSON.parse(localStorage.getItem(lk) || 'null');
+        if(parsed && Array.isArray(parsed.students)) dbStudents.push(...parsed.students);
+      }
+    }
+  } catch(e){}
+
+  const recMap = {};
   G.data.rows.forEach(row => {
     const st = dbStudents.find(s => s.id === row.student_id) || dbStudents.find(s => (s.name || '').trim() === (row.name || '').trim());
-    if(!st || !Array.isArray(st.records)) return;
-    const dayRecs = st.records.filter(r => (r.date || '') === targetDate);
-    if(!dayRecs.length) return;
+    if(st && Array.isArray(st.records)){
+      const dayRecs = st.records.filter(r => normYmd(r.date) === targetDate);
+      if(dayRecs.length) recMap[row.student_id] = dayRecs;
+    }
+  });
+
+  let matchedStudents = 0;
+  G.data.rows.forEach(row => {
+    const dayRecs = recMap[row.student_id];
+    if(!dayRecs || !dayRecs.length) return;
     matchedStudents++;
     const isPresent = dayRecs.some(r => r.att === 'حضور');
     const isAbsent = !isPresent && dayRecs.some(r => r.att === 'غياب');
@@ -1149,19 +1213,18 @@ function gAutoFromDaily(){
       } else if(cname.indexOf('مراجعة') !== -1 || cname.indexOf('تثبيت') !== -1){
         gSetVal(k, c, hasRev ? dMax : '');
       } else {
-        // استماع في البيت أو مجالات عامة للحاضر
         gSetVal(k, c, dMax);
       }
     });
   });
+
   if(!matchedStudents){
-    toast2('لا توجد سجلات حضور مسجلة لتاريخ ' + targetDate);
+    toast2('لا توجد سجلات حضور مسجلة لتاريخ ' + fmtD(targetDate));
     return;
   }
   gRender();
   toast2('تمت التعبئة التلقائية لـ ' + AD(matchedStudents) + ' طالب من سجل اليوم');
 }
-
 async function gColFill(cid){
   const cat = gCat(cid); const v = await formModal('ملء «' + cat.name + '» لكل الطلاب', [{k: 'v', label: 'القيمة (تُقصّ تلقائياً عند الحد اليومي/الأسبوعي لكل طالب)', type: 'number', step: '0.5', min: 0, required: true}]);
   if(!v) return; const n = Number(v.v); if(isNaN(n) || n < 0){ toast2('قيمة غير صالحة'); return; }
@@ -1543,7 +1606,7 @@ async function chOpen(key, title){
       <textarea class="cu-in" id="cuChatIn" rows="1" maxlength="1500" placeholder="اكتب رسالتك…" style="resize:none;max-height:90px"></textarea><button class="cu-btn" data-act="c_send" id="cuSendBtn">إرسال</button></div>
     <div class="cu-mut" id="cuChatNote" style="margin-top:6px"></div></div>
     <input type="file" id="cuFImg" accept="image/*" hidden><input type="file" id="cuFVid" accept="video/*" hidden><input type="file" id="cuFAud" accept="audio/*" hidden>`;
-  const ta = $('cuChatIn'); ta.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); chSend(); } });
+  const ta = $('cuChatIn'); ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(110, ta.scrollHeight) + 'px'; });
   [['cuFImg', 'image'], ['cuFVid', 'video'], ['cuFAud', 'audio']].forEach(([id, k]) => $(id).addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if(f) chFile(f, k); }));
   await chPoll(true);
   const o = owner(); clearInterval(o.chatTimer);
@@ -1563,6 +1626,56 @@ async function chPoll(first){
     chRender(first);
   } catch(e){ if(first){ const l = $('cuChatList'); if(l) l.innerHTML = eb(e, 'c_back'); } }
 }
+
+const CU_REACTS = [
+  { k: 'love', label: 'أحببته', color: '#ef4444', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' },
+  { k: 'like', label: 'أعجبني', color: '#2563eb', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>' },
+  { k: 'laugh', label: 'أضحكني', color: '#d97706', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' },
+  { k: 'bless', label: 'بارك الله فيك', color: '#059669', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#059669" stroke="#059669" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+  { k: 'sad', label: 'تأثرت', color: '#64748b', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' }
+];
+function chGetLocalReacts(){
+  try { return JSON.parse(localStorage.getItem('cu_reacts_v1') || '{}'); } catch(e){ return {}; }
+}
+function chGetMsgReacts(m){
+  const local = chGetLocalReacts()[String(m.id)] || {};
+  const remote = (m.reactions && typeof m.reactions === 'object') ? m.reactions : {};
+  const out = {};
+  CU_REACTS.forEach(r => {
+    const cnt = Number(remote[r.k] || 0) + (local[r.k] && !remote[r.k] ? 1 : 0);
+    if(cnt > 0) out[r.k] = { count: cnt, mine: Boolean(local[r.k]) };
+  });
+  return out;
+}
+function chReactBadgesHtml(m){
+  if(m.deleted) return '';
+  const map = chGetMsgReacts(m);
+  const keys = Object.keys(map);
+  if(!keys.length) return '';
+  return `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">` + keys.map(k => {
+    const meta = CU_REACTS.find(x => x.k === k);
+    if(!meta) return '';
+    const info = map[k];
+    const activeBg = info.mine ? 'rgba(15,118,110,.16)' : 'rgba(255,255,255,.9)';
+    const borderCol = info.mine ? '#0f766e' : 'rgba(15,23,42,.12)';
+    return `<button type="button" data-act="c_react" data-id="${m.id}" data-r="${k}" title="${meta.label}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid ${borderCol};background:${activeBg};color:#0f172a;font-size:11px;font-weight:700;cursor:pointer">${meta.svg}<span>${AD(info.count)}</span></button>`;
+  }).join('') + `</div>`;
+}
+async function chToggleReact(id, rk, fromModal){
+  const all = chGetLocalReacts();
+  const key = String(id);
+  if(!all[key]) all[key] = {};
+  if(all[key][rk]) delete all[key][rk];
+  else all[key][rk] = true;
+  try { localStorage.setItem('cu_reacts_v1', JSON.stringify(all)); } catch(e){}
+  if(fromModal){
+    const md = document.querySelector('.cu-modal');
+    if(md) md.remove();
+  }
+  chRender(false);
+  try { await api('chat2_react', { p_id: id, p_emoji: rk }); await chPoll(true); } catch(e){}
+}
+
 function chBubble(m){
   let body = '';
   if(m.deleted) body = '<i style="opacity:.75"><svg class="ic"><use href="#i-ban"/></svg> تم حذف هذه الرسالة</i>';
@@ -1573,7 +1686,7 @@ function chBubble(m){
     else if(m.kind !== 'text') body += '<i style="opacity:.75"><svg class="ic"><use href="#i-hourglass"/></svg> انتهت صلاحية المرفق</i>';
     if(m.body) body += `<div>${E(m.body).replace(/\n/g, '<br>')}</div>`;
   }
-  return `<div class="cu-bub ${m.mine ? 'me' : 'th'}" id="msg${m.id}">${m.mine ? '' : `<b style="font-size:10.5px">${E(m.sender_name || '')}</b><br>`}${body}<small>${fmtT(m.created_at)}${m.edited_at ? ' · معدّلة' : ''}${m.deleted ? '' : ` <a href="#" data-act="c_msg" data-id="${m.id}" style="color:inherit;font-weight:900;text-decoration:none"> ⋯ </a>`}</small></div>`;
+  return `<div class="cu-bub ${m.mine ? 'me' : 'th'}" id="msg${m.id}">${m.mine ? '' : `<b style="font-size:10.5px">${E(m.sender_name || '')}</b><br>`}${body}${chReactBadgesHtml(m)}<small>${fmtT(m.created_at)}${m.edited_at ? ' · معدّلة' : ''}${m.deleted ? '' : ` <a href="#" data-act="c_msg" data-id="${m.id}" style="color:inherit;font-weight:900;text-decoration:none"> ⋯ </a>`}</small></div>`;
 }
 function chRender(scroll){
   const l = $('cuChatList'); if(!l) return;
@@ -1614,7 +1727,7 @@ async function chSend(retryId){
   }
   let item;
   if(retryId){ item = CH.pend.find(p => p.id === retryId); if(!item) return; item.failed = false; }
-  else { const v = (inp.value || '').trim(); if(!v) return; item = {id: UID(), body: v, reply: CH.reply ? CH.reply.id : null, failed: false}; CH.pend.push(item); inp.value = ''; CH.reply = null; }
+  else { const v = (inp.value || '').trim(); if(!v) return; item = {id: UID(), body: v, reply: CH.reply ? CH.reply.id : null, failed: false}; CH.pend.push(item); inp.value = ''; inp.style.height = 'auto'; CH.reply = null; }
   chRender(true);
   try {
     await api('chat2_send', {p_key: CH.key, p_kind: 'text', p_body: item.body, p_media: null, p_reply: item.reply, p_op: item.id});
@@ -1680,7 +1793,8 @@ function chRecStop(send){
 function chMsgMenu(id){
   const m = CH.rows.find(x => String(x.id) === String(id)); if(!m) return;
   const mod = m.mine || CH.staff;
-  const md = modal(`<h3>الرسالة</h3><div class="cu-col" style="display:flex;flex-direction:column;gap:8px">
+  const reactBar = `<div style="display:flex;justify-content:space-around;gap:6px;padding:8px 6px;margin-bottom:10px;border-radius:14px;background:rgba(15,23,42,.04)">` + CU_REACTS.map(r => `<button type="button" data-act="c_react_m" data-id="${id}" data-r="${r.k}" title="${r.label}" style="display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:10px">${r.svg}<span style="font-size:10px;font-weight:700;color:var(--cu-ink)">${r.label}</span></button>`).join('') + `</div>`;
+  const md = modal(`<h3>الرسالة</h3>${!m.deleted ? reactBar : ''}<div class="cu-col" style="display:flex;flex-direction:column;gap:8px">
     ${CH.canPost ? '<button class="cu-btn sec" data-act="c_reply" data-id="' + id + '">↩ رد</button>' : ''}${m.body ? '<button class="cu-btn sec" data-act="c_copy" data-id="' + id + '"><svg class="ic"><use href="#i-clipboard-list"/></svg> نسخ النص</button>' : ''}
     ${m.mine && m.kind === 'text' ? '<button class="cu-btn sec" data-act="c_edit" data-id="' + id + '"><svg class="ic"><use href="#i-pencil"/></svg> تعديل</button>' : ''}${mod ? '<button class="cu-btn red" data-act="c_del" data-id="' + id + '"><svg class="ic"><use href="#i-trash-2"/></svg> حذف الرسالة</button>' : ''}
     <button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إغلاق</button></div>`);
@@ -1723,7 +1837,7 @@ const CHH = {
   c_play: t => { const el = t.closest('.cu-media'); if(el) chShowMedia(el, t.dataset.kind !== 'image'); },
   c_zoom: t => { modal(`<div style="text-align:center"><img src="${t.dataset.src}" style="max-width:100%;max-height:78vh;border-radius:12px"></div><button class="cu-btn sec full" style="margin-top:10px" onclick="this.closest('.cu-modal').remove()">إغلاق</button>`); },
   c_goto: t => { const el = $('msg' + t.dataset.id); if(el){ el.scrollIntoView({block: 'center'}); el.style.outline = '2px solid var(--g2)'; setTimeout(() => el.style.outline = '', 1400); } },
-  c_msg: t => chMsgMenu(t.dataset.id),
+  c_msg: t => chMsgMenu(t.dataset.id), c_react: t => chToggleReact(t.dataset.id, t.dataset.r, false), c_react_m: t => chToggleReact(t.dataset.id, t.dataset.r, true),
   c_reply: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m){ CH.reply = m; CH.edit = null; chBarRender(); const i = $('cuChatIn'); if(i) i.focus(); } },
   c_copy: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m && typeof clip === 'function') clip(m.body, '<svg class="ic"><use href="#i-circle-check"/></svg> تم النسخ'); },
   c_edit: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m){ CH.edit = m; CH.reply = null; const i = $('cuChatIn'); if(i){ i.value = m.body; i.focus(); } chBarRender(); } },
@@ -1876,8 +1990,6 @@ function repCsv(){
   const d = repData(T.repMode); csvDownload(nm + '-' + T.repMode + '.csv', [d.head, ...d.rows]);
 }
 
-})();
-
 
 document.addEventListener('click', function(ev){
   const inp = ev.target && ev.target.closest ? ev.target.closest('input[data-g]') : null;
@@ -1904,3 +2016,5 @@ document.addEventListener('click', function(ev){
   gInput(inp);
   inp.blur();
 });
+
+})();
