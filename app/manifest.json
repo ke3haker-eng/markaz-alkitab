@@ -1,6 +1,6 @@
 {
-  "name": "مركز الكتاب للتحفيظ",
-  "short_name": "مركز الكتاب",
+  "name": "الرضوان",
+  "short_name": "الرضوان",
   "description": "نظام إدارة حلقات تحفيظ القرآن الكريم",
   "start_url": "./index.html",
   "display": "standalone",
