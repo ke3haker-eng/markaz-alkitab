@@ -139,7 +139,8 @@ html.has-session #auth{display:none!important}
 }
 .topbar-logo .ic{width:21px;height:21px}
 .topbar-logo img{width:100%;height:100%;object-fit:cover}
-.topbar-name{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.topbar-brand{min-width:0;flex:1}
+.topbar-name{font-size:clamp(12px,3.3vw,14px);font-weight:700;color:var(--ink);white-space:normal;word-break:break-word;line-height:1.3;min-width:0}
 .topbar-actions{display:flex;gap:8px;flex-shrink:0;align-items:center}
 .tbtn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;min-width:38px;
@@ -4023,18 +4024,174 @@ function renderMasoolHome(){
         <button onclick="openMasoolSettings()" class="tbtn tbtn-outline" style="font-size:13px;padding:8px 12px"><svg class="ic"><use href="#i-settings"/></svg></button>
       </div>
     </div>
-    <div style="flex:1;overflow-y:auto;padding:18px;max-width:900px;margin:0 auto;width:100%">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-        <h2 style="font-size:16px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px"><span><svg class="ic"><use href="#i-building-2"/></svg></span> جميع المراكز</h2>
-        <button onclick="refreshMasoolDashboard()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-refresh-cw"/></svg> تحديث</button>
+    <div style="padding:10px 18px 0;max-width:900px;margin:0 auto;width:100%">
+      <div style="display:flex;gap:8px;background:rgba(15,23,42,.05);padding:5px;border-radius:14px">
+        <button id="masTabCentersBtn" onclick="switchMasoolTab('centers')" class="btn btn-sm" style="flex:1;justify-content:center;border-radius:10px;background:var(--surface,#fff);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)">
+          <svg class="ic"><use href="#i-building-2"/></svg> جميع المراكز
+        </button>
+        <button id="masTabStorageBtn" onclick="switchMasoolTab('storage')" class="btn btn-sm" style="flex:1;justify-content:center;border-radius:10px;background:transparent;color:var(--muted);box-shadow:none">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg> التخزين السحابي
+        </button>
       </div>
-      <div id="masoolCentersList">
-        <div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ التحميل...</div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:18px;max-width:900px;margin:0 auto;width:100%">
+      <div id="masoolCentersTab">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <h2 style="font-size:16px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px"><span><svg class="ic"><use href="#i-building-2"/></svg></span> جميع المراكز</h2>
+          <button onclick="refreshMasoolDashboard()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-refresh-cw"/></svg> تحديث</button>
+        </div>
+        <div id="masoolCentersList">
+          <div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ التحميل...</div>
+        </div>
+      </div>
+      <div id="masoolStorageTab" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <h2 style="font-size:16px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+            متابعة التخزين السحابي
+          </h2>
+          <button onclick="loadMasoolStorage()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-refresh-cw"/></svg> تحديث</button>
+        </div>
+        <div id="masoolStorageBody">
+          <div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة...</div>
+        </div>
       </div>
     </div>
   `;
   document.body.appendChild(screen);
   refreshMasoolDashboard();
+}
+
+
+function switchMasoolTab(tab){
+  const cTab = document.getElementById('masoolCentersTab');
+  const sTab = document.getElementById('masoolStorageTab');
+  const cBtn = document.getElementById('masTabCentersBtn');
+  const sBtn = document.getElementById('masTabStorageBtn');
+  if(!cTab || !sTab) return;
+  const isStorage = tab === 'storage';
+  cTab.style.display = isStorage ? 'none' : 'block';
+  sTab.style.display = isStorage ? 'block' : 'none';
+  if(cBtn && sBtn){
+    cBtn.style.background = isStorage ? 'transparent' : 'var(--surface,#fff)';
+    cBtn.style.color = isStorage ? 'var(--muted)' : 'var(--ink)';
+    cBtn.style.boxShadow = isStorage ? 'none' : '0 1px 4px rgba(0,0,0,.08)';
+    sBtn.style.background = isStorage ? 'var(--surface,#fff)' : 'transparent';
+    sBtn.style.color = isStorage ? 'var(--ink)' : 'var(--muted)';
+    sBtn.style.boxShadow = isStorage ? '0 1px 4px rgba(0,0,0,.08)' : 'none';
+  }
+  if(isStorage) loadMasoolStorage();
+}
+
+function _fmtBytes(bytes){
+  const b = Number(bytes || 0);
+  if(b < 1024) return b + ' B';
+  if(b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  if(b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + ' MB';
+  return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+}
+
+function _renderMasoolStorageResult(r){
+  const box = document.getElementById('masoolStorageBody');
+  if(!box) return;
+  try {
+    if(!r || !r.ok){
+      const errCode = (r && r.error) ? r.error : 'unknown';
+      const msg = (errCode === 'auth' || errCode === 'forbidden')
+        ? 'انتهت جلسة المالك — يرجى تسجيل الخروج ثم الدخول مجدداً بحساب المالك'
+        : ('خطأ من قاعدة البيانات: ' + escHtml(String(errCode)));
+      box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">' + msg + '</div>';
+      return;
+    }
+    const total = Number(r.total_bytes || 0);
+    const quota = Number(r.quota_bytes || 524288000);
+    const remain = Math.max(0, quota - total);
+    const pct = Math.min(100, Math.round((total / quota) * 1000) / 10);
+    const barColor = pct >= 85 ? '#ef4444' : pct >= 65 ? '#d97706' : '#0f766e';
+
+    box.innerHTML = `
+      <div class="card" style="padding:18px;border-radius:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span style="font-size:14px;font-weight:900;color:var(--ink)">إجمالي مساحة قاعدة البيانات (Supabase)</span>
+          <span style="font-size:13px;font-weight:800;color:${barColor}">${pct}%</span>
+        </div>
+        <div style="width:100%;height:12px;border-radius:999px;background:rgba(15,23,42,.08);overflow:hidden;margin-bottom:12px">
+          <div style="width:${pct}%;height:100%;background:${barColor};border-radius:999px;transition:width .4s ease"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:14px">
+          <div style="padding:10px;border-radius:12px;background:rgba(15,118,110,.08)">
+            <div style="font-size:11px;color:var(--muted);font-weight:700">المستخدم</div>
+            <div style="font-size:14px;font-weight:900;color:#0f766e;margin-top:2px">${_fmtBytes(total)}</div>
+          </div>
+          <div style="padding:10px;border-radius:12px;background:rgba(37,99,235,.08)">
+            <div style="font-size:11px;color:var(--muted);font-weight:700">المتبقي</div>
+            <div style="font-size:14px;font-weight:900;color:#1d4ed8;margin-top:2px">${_fmtBytes(remain)}</div>
+          </div>
+          <div style="padding:10px;border-radius:12px;background:rgba(15,23,42,.05)">
+            <div style="font-size:11px;color:var(--muted);font-weight:700">الحد المجاني</div>
+            <div style="font-size:14px;font-weight:900;color:var(--ink);margin-top:2px">${_fmtBytes(quota)}</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px">
+          <span style="padding:5px 10px;border-radius:999px;background:rgba(217,119,6,.1);color:#b45309;font-weight:700">الوسائط والملفات: ${_fmtBytes(r.media_table_bytes)}</span>
+          <span style="padding:5px 10px;border-radius:999px;background:rgba(16,185,129,.1);color:#047857;font-weight:700">المحادثات: ${_fmtBytes(r.chat_table_bytes)}</span>
+          <span style="padding:5px 10px;border-radius:999px;background:rgba(37,99,235,.1);color:#1d4ed8;font-weight:700">السجلات اليومية: ${_fmtBytes(r.records_table_bytes)}</span>
+        </div>
+      </div>
+    `;
+  } catch(e){
+    const errTxt = (e && e.message) ? e.message : String(e || 'خطأ');
+    box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">' + escHtml(errTxt) + '</div>';
+  }
+}
+
+window._onMasoolStorageResult = function(jsonStr){
+  if(window._masoolStorageTimer){ clearTimeout(window._masoolStorageTimer); window._masoolStorageTimer = null; }
+  try {
+    const r = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+    _renderMasoolStorageResult(r);
+  } catch(e){
+    _renderMasoolStorageResult({ ok: false, error: 'parse_error' });
+  }
+};
+
+async function loadMasoolStorage(){
+  const box = document.getElementById('masoolStorageBody');
+  if(!box) return;
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.5.23)...</div>';
+  if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
+  window._masoolStorageTimer = setTimeout(() => {
+    const b = document.getElementById('masoolStorageBody');
+    if(b && b.textContent.indexOf('جارٍ فحص المساحة') !== -1){
+      b.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">انتهت مهلة الاتصال — تأكد من الإنترنت أو أعد تشغيل SQL المبسط في Supabase ثم اضغط تحديث</div>';
+    }
+  }, 6000);
+
+  try {
+    const tok = (typeof _authToken !== 'undefined' && _authToken) ? _authToken : (function(){ try { return JSON.parse(localStorage.getItem('ridwan_session')||'{}').token || ''; } catch(e){ return ''; } })();
+    if(!tok){
+      clearTimeout(window._masoolStorageTimer);
+      box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">لا يوجد رمز جلسة — يرجى تسجيل الخروج ثم الدخول مجدداً بحساب المالك</div>';
+      return;
+    }
+    const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/masool_storage_stats', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_token: tok })
+    });
+    clearTimeout(window._masoolStorageTimer);
+    const txt = await resp.text();
+    if(!resp.ok) throw new Error('HTTP ' + resp.status + ': ' + txt.slice(0, 180));
+    _renderMasoolStorageResult(JSON.parse(txt));
+  } catch(e){
+    clearTimeout(window._masoolStorageTimer);
+    const errTxt = (e && (e.message || e.details || e.hint)) ? (e.message || e.details || e.hint) : String(e || 'خطأ غير معروف');
+    box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">تعذر تحميل إحصائيات التخزين:<br><code style="font-size:11px;direction:ltr;display:inline-block;margin-top:6px">' + escHtml(errTxt) + '</code></div>';
+  }
 }
 
 async function refreshMasoolDashboard(){
@@ -4950,8 +5107,15 @@ function _spGroupRecordsByDay(records){
   return Array.from(map.values());
 }
 
+function _recTypeOrder(t){
+  if(t === 'تلقين') return 1;
+  if(t === 'سرد') return 2;
+  if(t === 'حفظ') return 3;
+  if(t === 'مراجعة') return 4;
+  return 5;
+}
 function _spBuildDayTimelineItem(group){
-  const items = group.items || [];
+  const items = [...(group.items || [])].sort((a,b)=>_recTypeOrder(a.type)-_recTypeOrder(b.type));
   const hasH = items.some(x => x.att === 'حضور');
   const hasG = items.every(x => x.att === 'غياب');
   const mainAtt = hasH ? 'حضور' : (hasG ? 'غياب' : (items[0] && items[0].att || ''));
@@ -10655,7 +10819,7 @@ function buildGroupReport(date, rt){
     if(rt.showStatus) t+=`${em} *${sd.name}*\n`;
     else t+=`*${sd.name}*\n`;
     if(rt.showAttStatus) t+=`← [الحالة]: ${att}\n`;
-    sd.records.forEach(r=>{
+    [...sd.records].sort((a,b)=>_recTypeOrder(a.type)-_recTypeOrder(b.type)).forEach(r=>{
       if(r.att==='حضور'){
         let l='';
         if(rt.showType) l+=`← [${r.type}]: `;
@@ -14012,7 +14176,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.16"></script>
+<script src="competition.js?v=2.5.24"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
