@@ -12413,6 +12413,61 @@ tr:hover td{background:#f8fafc}
   main{padding:12px}
 }
 
+
+/* ══ تحسينات واجهة الكمبيوتر فقط (900px+) دون المساس بالجوال ══ */
+@media (min-width: 900px) {
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(15,23,42,.18); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(15,118,110,.45); }
+
+  /* توسيع حاويات المعلم والمشرف والصفحات الرئيسية */
+  .topbar-in, .hq-search-wrap, .bnav-in { max-width: 1240px !important; }
+  .pg { max-width: 1240px !important; padding: 20px 24px 96px !important; }
+  .hq-grid {
+    max-width: 1240px !important;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+    gap: 16px !important;
+    padding: 20px 24px !important;
+  }
+  .stu-list, .entries-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .card, .sp-tl-card, .hq-card {
+    transition: transform .16s ease, box-shadow .16s ease !important;
+  }
+  .card:hover, .sp-tl-card:hover, .hq-card:hover {
+    box-shadow: 0 8px 24px rgba(15,23,42,.08) !important;
+  }
+  .tbtn, .btn { transition: filter .15s ease, transform .12s ease !important; }
+  .tbtn:hover, .btn:hover { filter: brightness(0.97); }
+
+  /* توسيع وتنسيق واجهة الطالب على الكمبيوتر */
+  .sp-hdr-in, .sp-tabs, .sp-body {
+    max-width: 1180px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100% !important;
+  }
+  .sp-body { padding: 22px 24px !important; }
+  #spTab-home {
+    display: grid !important;
+    grid-template-columns: 1.25fr 1fr !important;
+    gap: 20px !important;
+    align-items: start !important;
+  }
+  #spTab-home.hidden { display: none !important; }
+  #stuPortalRecords {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+  #spTab-progress .sp-sum-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -14176,7 +14231,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.24"></script>
+<script src="competition.js?v=2.5.25"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
