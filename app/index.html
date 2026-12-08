@@ -1822,10 +1822,10 @@ input[type=date]{min-width:0;max-width:100%}
 
       <!-- سؤال اليوم -->
       <div class="set-group">
-        <div class="set-title"><span class="set-ico tone-blue"><svg class="ic"><use href="#i-lightbulb"/></svg></span><span style="flex:1">سؤال اليوم للطلاب</span>
+        <div class="set-title"><span class="set-ico tone-blue"><svg class="ic"><use href="#i-lightbulb"/></svg></span><span style="flex:1">إعلانات المعلم للطلاب</span>
           <span class="set-sw-wrap"><span class="set-hint" style="margin:0">تفعيل</span><span class="rt-sw" id="dqActiveSwitch" onclick="toggleDQSwitch()"></span></span>
         </div>
-        <textarea id="dqTextArea" class="fi" style="height:84px;font-size:13px;margin-bottom:10px" placeholder="اكتب سؤال اليوم هنا... (يظهر فقط لطلاب حلقتك)"></textarea>
+        <textarea id="dqTextArea" class="fi" style="height:84px;font-size:13px;margin-bottom:10px" placeholder="اكتب إعلان المعلم هنا... (يظهر فقط لطلاب حلقتك)"></textarea>
         <div class="g2">
           <button onclick="saveDailyQuestion()" class="btn btn-sm btn-full btn-info"><svg class="ic"><use href="#i-save"/></svg> حفظ ونشر</button>
           <button onclick="clearDailyQuestion()" class="btn btn-sm btn-full btn-gh"><svg class="ic"><use href="#i-trash-2"/></svg> إيقاف السؤال</button>
@@ -5376,7 +5376,7 @@ async function _spLoadDailyQuestion(){
       <div class="sp-dq-card">
         <div class="sp-dq-label">
           <span class="sp-dq-dot"></span>
-          سؤال اليوم من المعلم
+          إعلانات المعلم
         </div>
         <div class="sp-dq-text">${_escHtml(q.question_text)}</div>
       </div>
@@ -14231,7 +14231,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.27"></script>
+<script src="competition.js?v=2.5.32"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
@@ -14245,41 +14245,6 @@ function _togglePwEye(id, btn){
       : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   }
 }
-</script>
-<script>
-(function(){
-  if (typeof window._rpc !== 'function' || window._rpc.__webAlefHooked) return;
-  function alefVariants(val){
-    var list = []; if(!val) return list;
-    var s = String(val);
-    function add(v){ if(v && list.indexOf(v) === -1) list.push(v); }
-    add(s);
-    var plain = s.replace(/[أإآٱ]/g, 'ا');
-    add(plain);
-    add(plain.replace(/(^|\s)ا/g, '$1أ'));
-    add(plain.replace(/(^|\s)ا/g, '$1إ'));
-    add(plain.replace(/ا/g, 'أ'));
-    return list;
-  }
-  var origRpc = window._rpc;
-  window._rpc = async function(name, args){
-    var res = await origRpc.apply(this, arguments);
-    if(name === 'app_login' && (!res || !res.ok) && args && args.p_username && args.p_password){
-      var uVars = alefVariants(args.p_username), pVars = alefVariants(args.p_password);
-      for(var i=0;i<uVars.length;i++){
-        for(var j=0;j<pVars.length;j++){
-          if(i===0 && j===0) continue;
-          try {
-            var retryRes = await origRpc.call(this, name, Object.assign({}, args, {p_username:uVars[i], p_password:pVars[j]}));
-            if(retryRes && retryRes.ok) return retryRes;
-          } catch(e){}
-        }
-      }
-    }
-    return res;
-  };
-  window._rpc.__webAlefHooked = true;
-})();
 </script>
 </body>
 </html>
