@@ -720,6 +720,14 @@ input[type=date]{min-width:0;max-width:100%}
 }
 
 </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" media="print" onload="this.media='all'">
+  <style>
+    /* v2.6.0: خلفية زخرفية إسلامية خفيفة جداً تشمل كامل التطبيق دون التأثير على البيانات أو النقر */
+    body::before{content:"";position:fixed;inset:0;background:url("assets/islamic-bg.jpg") repeat;background-size:320px 320px;opacity:.42;pointer-events:none;z-index:-1}
+    .att-subnav{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:14px;margin-bottom:12px}
+    .att-subnav button{flex:1;border:0;background:transparent;color:#475569;font:inherit;font-size:13px;font-weight:800;padding:9px 10px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .18s ease}
+    .att-subnav button.on{background:#0f172a;color:#fff;box-shadow:0 2px 8px rgba(15,23,42,.18)}
+  </style>
 </head>
 <body>
 <svg id="svgSprite" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -1000,6 +1008,38 @@ input[type=date]{min-width:0;max-width:100%}
 .sp-sec-title{font-size:14px;font-weight:700;color:var(--sp-ink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .sp-sec-title .ic{color:var(--sp-accent2)}
 .sp-sec-dot{width:4px;height:16px;border-radius:99px;display:inline-block;flex-shrink:0}
+
+/* ── v2.6.2: تحديث بوابة الطلاب (شريط سفلي مثل المعلم + بانر زخرفي + خلفية إسلامية) ── */
+.sp-hdr{background:linear-gradient(150deg,rgba(6,78,59,.92),rgba(4,120,87,.86)),url("assets/student-hero-bg.jpg") center/cover no-repeat !important;padding-bottom:14px !important}
+.sp-tabs{
+  position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;
+  margin:0 !important;padding:6px 8px calc(8px + var(--safe-b, 0px)) !important;
+  background:#ffffff !important;border-top:1px solid #e2e8f0 !important;
+  border-radius:20px 20px 0 0 !important;
+  box-shadow:0 -6px 24px rgba(15,23,42,.10) !important;
+  z-index:650 !important;display:flex !important;gap:4px !important;
+}
+#studentPortal[data-dark="1"] .sp-tabs{background:#141c2e !important;border-top-color:#24304a !important}
+.sp-tabs .sp-tab{
+  position:relative !important;flex:1 !important;padding:7px 4px 6px !important;
+  border-bottom:0 !important;border-radius:14px !important;
+  color:#64748b !important;font-size:11px !important;font-weight:700 !important;
+  transition:background .18s ease,color .18s ease,transform .12s ease !important;
+}
+.sp-tabs .sp-tab.on{background:#dcfce7 !important;color:#065f46 !important;font-weight:800 !important}
+#studentPortal[data-dark="1"] .sp-tabs .sp-tab.on{background:rgba(16,185,129,.2) !important;color:#86efac !important}
+.sp-tabs .sp-tab:active{transform:scale(.95)}
+.sp-tabs .sp-tab .cu-reddot{position:absolute !important;top:2px !important;left:calc(50% - 22px) !important;min-width:17px !important;height:17px !important;font-size:9.5px !important;padding:0 4px !important;margin:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;border-radius:99px !important;background:#ef4444 !important;color:#fff !important;box-shadow:0 0 0 2px #fff !important;line-height:1 !important}
+.sp-body{
+  padding-bottom:calc(88px + var(--safe-b, 0px)) !important;
+  position:relative !important;
+  background-color:var(--sp-bg) !important;
+  background-image:linear-gradient(rgba(241,245,249,.62),rgba(241,245,249,.62)),url("assets/islamic-bg.jpg") !important;
+  background-repeat:repeat !important;background-size:320px 320px !important;
+}
+#studentPortal[data-dark="1"] .sp-body{background-image:none !important}
+.sp-surah{font-size:9.2px !important;line-height:1.25 !important}
+
 
 .sp-dq-card{background:linear-gradient(150deg,#064e3b,#047857);border-radius:var(--r3);padding:18px;margin-bottom:16px;box-shadow:0 8px 22px rgba(4,120,87,.25);position:relative;overflow:hidden}
 .sp-dq-card::before{content:'';position:absolute;top:-40px;left:-40px;width:160px;height:160px;background:rgba(255,255,255,.07);border-radius:50%;pointer-events:none}
@@ -1469,17 +1509,24 @@ input[type=date]{min-width:0;max-width:100%}
 
     <!-- ATTENDANCE TAB -->
     <div id="pg-attendance" class="page hidden">
-      <div class="lock-notice"><svg class="ic"><use href="#i-lock"/></svg> لديك صلاحية الاطّلاع على السجلات فقط — لا يمكن إضافة أو تعديل أو حذف سجل.</div>
-      <div class="sec-hd">
-        <h3 class="sec-title"><span class="sec-dot"></span> سجل الحضور اليومي</h3>
-        <div class="row-wrap">
-          <button id="dateSortBtn" onclick="toggleDateSort()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-arrow-down"/></svg> الأحدث أولاً</button>
-          <button onclick="showAttendanceStats()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-chart-column"/></svg> إحصائيات</button>
-          <button onclick="openFinishPastDayModal()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-calendar"/></svg> إنهاء يوم سابق</button>
-          <button id="finishBtn" onclick="finishDay()" class="btn btn-red btn-sm">إنهاء اليوم <svg class="ic"><use href="#i-hourglass"/></svg></button>
-        </div>
+      <div class="att-subnav" id="attSubnav">
+        <button type="button" class="on" id="attSubAtt" onclick="switchAttSub('att')"><svg class="ic"><use href="#i-calendar"/></svg> الحضور اليومي</button>
+        <button type="button" id="attSubAsg" onclick="switchAttSub('asg')"><svg class="ic"><use href="#i-clipboard-list"/></svg> الواجبات</button>
       </div>
-      <div id="attContainer"></div>
+      <div id="attPaneMain">
+        <div class="lock-notice"><svg class="ic"><use href="#i-lock"/></svg> لديك صلاحية الاطّلاع على السجلات فقط — لا يمكن إضافة أو تعديل أو حذف سجل.</div>
+        <div class="sec-hd">
+          <h3 class="sec-title"><span class="sec-dot"></span> سجل الحضور اليومي</h3>
+          <div class="row-wrap">
+            <button id="dateSortBtn" onclick="toggleDateSort()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-arrow-down"/></svg> الأحدث أولاً</button>
+            <button onclick="showAttendanceStats()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-chart-column"/></svg> إحصائيات</button>
+            <button onclick="openFinishPastDayModal()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-calendar"/></svg> إنهاء يوم سابق</button>
+            <button id="finishBtn" onclick="finishDay()" class="btn btn-red btn-sm">إنهاء اليوم <svg class="ic"><use href="#i-hourglass"/></svg></button>
+          </div>
+        </div>
+        <div id="attContainer"></div>
+      </div>
+      <div id="attPaneAsg" class="hidden"></div>
     </div>
 
     <!-- REPORTS TAB -->
@@ -2492,7 +2539,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.3';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -3465,7 +3512,64 @@ async function _handleRemoteHalaqaDeleted(hid){
 }
 
 /* تحميل حلقة من Supabase */
+let _halaqaLoadSeq = 0;
+let _halaqaStatsCache = {};
+let _halaqaStatsFetching = false;
+
+async function _prefetchCenterHalaqaStats(force){
+  if(_halaqaStatsFetching && !force) return;
+  if(!centerCfg || !centerCfg.supabase_center_id || !navigator.onLine || typeof _supa === 'undefined' || !_supa) return;
+  const hqs = (typeof _visibleHalaqat === 'function') ? _visibleHalaqat() : (halaqatList || []);
+  if(!hqs.length) return;
+  _halaqaStatsFetching = true;
+  try {
+    const hids = hqs.map(h => h.id);
+    const { data: stuRows, error: stuErr } = await _supa
+      .from('students')
+      .select('id, halaqa_id')
+      .in('halaqa_id', hids);
+    if(stuErr) return;
+    const stuCount = {};
+    const stuToHq = {};
+    (stuRows || []).forEach(s => {
+      if(!s || !s.halaqa_id) return;
+      stuCount[s.halaqa_id] = (stuCount[s.halaqa_id] || 0) + 1;
+      stuToHq[s.id] = s.halaqa_id;
+    });
+    const recCount = {};
+    const allStuIds = Object.keys(stuToHq);
+    for(let i = 0; i < allStuIds.length; i += 200){
+      const chunk = allStuIds.slice(i, i + 200);
+      const { data: rRows } = await _supa
+        .from('records')
+        .select('student_id')
+        .in('student_id', chunk);
+      (rRows || []).forEach(r => {
+        const hid = stuToHq[r.student_id];
+        if(hid) recCount[hid] = (recCount[hid] || 0) + 1;
+      });
+    }
+    const nextCache = {};
+    hids.forEach(hid => {
+      nextCache[hid] = { students: stuCount[hid] || 0, records: recCount[hid] || 0 };
+    });
+    _halaqaStatsCache = nextCache;
+    // Update visible cards cleanly without re-triggering fetch
+    hids.forEach(hid => {
+      const sc = document.getElementById('hq-stat-s-' + hid);
+      const rc = document.getElementById('hq-stat-r-' + hid);
+      if(sc) sc.textContent = _halaqaStatsCache[hid].students;
+      if(rc) rc.textContent = _halaqaStatsCache[hid].records;
+    });
+  } catch(e){
+    console.warn('_prefetchCenterHalaqaStats error:', e && e.message);
+  } finally {
+    _halaqaStatsFetching = false;
+  }
+}
+
 async function _loadHalaqaFromSupabase(hid){
+  const _reqSeq = ++_halaqaLoadSeq;
   try {
     const {data:hqRows, error:hqErr} = await _supa.from('halaqat').select('*').eq('id',hid).limit(1);
     _throwIfSupaError(hqErr, 'تحميل الحلقة halaqat.id=' + hid);
@@ -3554,7 +3658,7 @@ async function _loadHalaqaFromSupabase(hid){
 
     /* ── استبعاد الطلاب المحذوفين محلياً من نتائج Supabase ── */
     const _dqStudents = _getDeleteQueue();
-    const _deletedStuIds = new Set(_dqStudents.filter(x=>x.type==='student').map(x=>x.id));
+    const _deletedStuIds = new Set(_dqStudents.filter(x=>x.type==='student' && (!x.halaqa_id || x.halaqa_id===hid)).map(x=>x.id));
     const studentsFiltered = students.filter(s=>!_deletedStuIds.has(s.id));
     const supaHasDataFiltered = studentsFiltered.length > 0;
     const hasPendingLocalUpload = _getPendingQueue().includes(hid);
@@ -3636,8 +3740,18 @@ async function _loadHalaqaFromSupabase(hid){
       ...(hqData.config||{})
     };
 
-    db = _normalizeDbRecords({ config, students: finalStudents });
-    localStorage.setItem(getHalaqaKey(hid), JSON.stringify(db));
+    const _freshDb = _normalizeDbRecords({ config, students: finalStudents });
+    // دائماً احفظ تحت مفتاح الحلقة الصحيحة لهذا الطلب فقط
+    localStorage.setItem(getHalaqaKey(hid), JSON.stringify(_freshDb));
+    _halaqaStatsCache[hid] = {
+      students: _freshDb.students.length,
+      records: _freshDb.students.reduce((a, s) => a + (s.records ? s.records.length : 0), 0)
+    };
+    // لا تُعدّل المتغير العالمي db إلا إذا كانت الحلقة المعادة هي المفتوحة حالياً وبأحدث رقم طلب
+    if(hid !== activeHalaqaId || _reqSeq !== _halaqaLoadSeq){
+      return false;
+    }
+    db = _freshDb;
     return true;
   } catch(e){
     console.warn('_loadHalaqaFromSupabase error:', _syncErrMessage(e));
@@ -4158,7 +4272,7 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.5.23)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.3)...</div>';
   if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
   window._masoolStorageTimer = setTimeout(() => {
     const b = document.getElementById('masoolStorageBody');
@@ -5139,7 +5253,7 @@ function _spBuildDayTimelineItem(group){
       ? ` (${r.from || r.from_verse}–${r.to || r.to_verse})` : '';
     const tc = typeColors[r.type] || { bg: 'rgba(100,116,139,.12)', fg: '#334155' };
     const suraTxt = r.sura && r.sura.length ? r.sura.join('، ') : '';
-    const errTxt = r.errors ? ` · <span style="color:#dc2626;font-weight:700"><svg class="ic"><use href="#i-triangle-alert"/></svg> ${r.errors} أخطاء</span>` : '';
+    const errTxt = r.errors ? ` · <span style="color:#dc2626;font-weight:700"><svg class="ic"><use href="#i-triangle-alert"/></svg> ${r.errors==1?'خطأ واحد':(r.errors==2?'خطآن':(r.errors+' أخطاء'))}</span>` : '';
     if(!isH && !r.type) return '';
     return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(15,23,42,.03);margin-top:6px">
       <div style="font-size:12.5px;color:var(--sp-ink);line-height:1.5">
@@ -6155,9 +6269,11 @@ function renderHalaqatHome(){
   let html = '';
   _visibleHalaqat().forEach(hq => {
     const hdata = localStorage.getItem(getHalaqaKey(hq.id));
-    const hdb = hdata ? JSON.parse(hdata) : {students:[]};
-    const cnt = hdb.students ? hdb.students.length : 0;
-    const totalRec = hdb.students ? hdb.students.reduce((a,s)=>a+s.records.length,0) : 0;
+    const hdb = hdata ? JSON.parse(hdata) : null;
+    const cachedSt = _halaqaStatsCache[hq.id];
+    const hasLocal = hdb && Array.isArray(hdb.students) && hdb.students.length > 0;
+    const cnt = hasLocal ? hdb.students.length : (cachedSt ? cachedSt.students : (centerCfg.supabase_center_id && navigator.onLine ? '…' : 0));
+    const totalRec = hasLocal ? hdb.students.reduce((a,s)=>a+(s.records?s.records.length:0),0) : (cachedSt ? cachedSt.records : (centerCfg.supabase_center_id && navigator.onLine ? '…' : 0));
 
     /* بناء أيقونة البطاقة — صورة مخصصة للحلقة أو صورة المركز أو إيموجي */
     let cardIconHtml;
@@ -6184,11 +6300,11 @@ function renderHalaqatHome(){
       </div>
       <div class="hq-card-stats">
         <div class="hq-stat">
-          <div class="hq-stat-n">${cnt}</div>
+          <div class="hq-stat-n" id="hq-stat-s-${hq.id}">${cnt}</div>
           <div class="hq-stat-l">طالب</div>
         </div>
         <div class="hq-stat">
-          <div class="hq-stat-n">${totalRec}</div>
+          <div class="hq-stat-n" id="hq-stat-r-${hq.id}">${totalRec}</div>
           <div class="hq-stat-l">سجل</div>
         </div>
       </div>
@@ -6201,6 +6317,7 @@ function renderHalaqatHome(){
     </div>`;
   }
   grid.innerHTML = html;
+  if(typeof _prefetchCenterHalaqaStats === 'function') _prefetchCenterHalaqaStats(false);
 }
 
 async function openHalaqa(hid){
@@ -6254,7 +6371,7 @@ async function openHalaqa(hid){
       }
       /* تحميل من Supabase — Supabase مصدر الحقيقة فقط بعد تصفية الطابور */
       const ok = await _loadHalaqaFromSupabase(hid);
-      if(ok){
+      if(ok && hid === activeHalaqaId){
         loadHalaqa(hid);
         renderDash();
         _updateSyncIndicator();
@@ -7194,8 +7311,16 @@ function _applyCenterIcon(){
 ════════════════════════════════════════════════ */
 let currentTab='students';
 function goTab(tab){
-  if(window.CompUI) CompUI.syncNav();
-  if(tab===currentTab&&tab!=='students') return;
+  const _hadComp = Boolean(document.getElementById('cuOverlay'));
+  if(_hadComp){
+    if(window.CompUI && typeof CompUI.close === 'function') CompUI.close();
+    const _ov = document.getElementById('cuOverlay');
+    if(_ov) _ov.remove();
+    const _mn = document.getElementById('mainNav');
+    if(_mn) _mn.classList.remove('cu-nav-elevated');
+  }
+  if(window.CompUI && CompUI.syncNav) CompUI.syncNav();
+  if(tab===currentTab&&tab!=='students'&&!_hadComp) return;
   currentTab=tab;
 
   ['students','attendance','reports','inbox'].forEach(t=>pg(t).classList.add('hidden'));
@@ -11048,7 +11173,7 @@ function exportSelectedStudentsTxt(){
   if(!ids.length){ toast('⚠️ يرجى تحديد طالب واحد على الأقل من القائمة'); return; }
   const selected = db.students.filter(s => ids.includes(s.id));
   if(!selected.length){ toast('⚠️ لم يتم العثور على بيانات الطلاب المحددين'); return; }
-  const pkg = { type:'partial_sync', version:'1.0', data: selected };
+  const pkg = { type:'partial_sync', version:'1.1', sourceHalaqaId: activeHalaqaId || '', data: selected.map(s => ({ ...s, halaqa_id: activeHalaqaId || s.halaqa_id || '' })) };
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(pkg))));
   const blob = new Blob([code], {type:'text/plain;charset=utf-8'});
   const name = `طلاب_محددون_${new Date().toLocaleDateString('ar-EG').replace(/\//g,'-')}.txt`;
@@ -11160,17 +11285,38 @@ function importHalaqaTxt(input){
       /* دمج مباشر بدون أسئلة */
       let added = 0, updated = 0;
       _normalizeDbRecords(importedDb);
+      const _genId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8);
       importedDb.students.forEach(ns => {
+        // إذا كان الطالب قادماً من حلقة أخرى، أنشئ له معرّفاً مستقلاً ومعرّفات مستقلة لسجلاته
+        const fromOtherHalaqa = ns.halaqa_id && activeHalaqaId && ns.halaqa_id !== activeHalaqaId;
+        const copyRecs = (recs, newSid) => (recs || []).map(nr => ({
+          ...nr,
+          id: _genId('r'),
+          student_id: newSid,
+          halaqa_id: activeHalaqaId
+        }));
+        if(fromOtherHalaqa){
+          const newSid = _genId('s');
+          db.students.push({
+            ...ns,
+            id: newSid,
+            halaqa_id: activeHalaqaId,
+            user_id: null,
+            records: copyRecs(ns.records, newSid)
+          });
+          added++;
+          return;
+        }
         const i = db.students.findIndex(s => s.id === ns.id);
         if(i > -1){
-          ns.records.forEach(nr => {
+          (ns.records || []).forEach(nr => {
             if(!db.students[i].records.some(r => r.id === nr.id)){
               db.students[i].records.push(nr);
               updated++;
             }
           });
         } else {
-          db.students.push(ns);
+          db.students.push({ ...ns, halaqa_id: activeHalaqaId });
           added++;
         }
       });
@@ -14052,10 +14198,18 @@ window.addEventListener('load', ()=>{
     /* عند تفعيل نسخة جديدة من التطبيق (وكان هناك نسخة تعمل سابقاً) نُظهر تنبيه التحديث */
     let _swHadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', ()=>{
-      if(_swHadController) _showUpdateBanner();
+      if(_swHadController){
+        _showUpdateBanner();
+        try {
+          if(!sessionStorage.getItem('sw_auto_reload_263')){
+            sessionStorage.setItem('sw_auto_reload_263', '1');
+            window.location.reload();
+          }
+        } catch(e){}
+      }
       _swHadController = true;
     });
-    navigator.serviceWorker.register('./sw.js', {scope: './'})
+    navigator.serviceWorker.register('./sw.js?v=2.6.3', {scope: './', updateViaCache: 'none'})
       .then(reg=>{
         if(reg.update) reg.update();
         /* فحص دوري عن تحديثات جديدة */
@@ -14231,7 +14385,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.32"></script>
+<script src="competition.js?v=2.6.3"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
@@ -14243,6 +14397,22 @@ function _togglePwEye(id, btn){
     btn.innerHTML = show
       ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
       : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+}
+</script>
+<script>
+function switchAttSub(mode){
+  const isAsg = mode === 'asg';
+  const bAtt = document.getElementById('attSubAtt');
+  const bAsg = document.getElementById('attSubAsg');
+  const pAtt = document.getElementById('attPaneMain');
+  const pAsg = document.getElementById('attPaneAsg');
+  if(bAtt) bAtt.classList.toggle('on', !isAsg);
+  if(bAsg) bAsg.classList.toggle('on', isAsg);
+  if(pAtt) pAtt.classList.toggle('hidden', isAsg);
+  if(pAsg) pAsg.classList.toggle('hidden', !isAsg);
+  if(isAsg && pAsg && window.CompUI && typeof CompUI.renderAsgInto === 'function'){
+    CompUI.renderAsgInto(pAsg);
   }
 }
 </script>

@@ -19,7 +19,7 @@ const UID = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addDays = (s, n) => { const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
-const fmtD = d => { if(!d) return '—'; const p = String(d).slice(0, 10).split('-'); return AD(p[2] + '/' + p[1] + '/' + p[0]); };
+const fmtD = d => { if(!d) return '—'; if(d instanceof Date) d = ymd(d); const p = String(d).slice(0, 10).split('-'); return p.length === 3 ? AD(p[2] + '/' + p[1] + '/' + p[0]) : AD(String(d)); };
 const fmtT = ts => { try { return new Date(ts).toLocaleString('ar-EG', {dateStyle: 'medium', timeStyle: 'short'}); } catch(e){ return ''; } };
 const toast2 = m => { try { toast(m); } catch(e){} };
 const online = () => navigator.onLine !== false;
@@ -150,7 +150,7 @@ const CSS = `
 .cu-err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:14px;padding:12px;font-size:12.5px;font-weight:700;margin-bottom:10px;line-height:1.7}
 .cu-ent{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:12px}
 .cu-ent .pt{font-weight:900;white-space:nowrap}.cu-ent .pt.pos{color:#059669}.cu-ent .pt.neg{color:#dc2626}.cu-ent.void{opacity:.5;text-decoration:line-through}
-.cu-q{border:1.5px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.cu-q{border:1.5px solid var(--bd);border-radius:16px;padding:13px;margin-bottom:10px}
 .cu-opt{display:flex;gap:8px;align-items:center;padding:9px 10px;border:1.5px solid var(--bd);border-radius:11px;margin-top:6px;cursor:pointer;font-size:13px}
 .cu-opt.on{border-color:var(--g2);background:rgba(16,185,129,.12)}.cu-opt.right{border-color:#10b981;background:rgba(16,185,129,.18)}.cu-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.12)}
 .cu-chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding:4px 2px 8px}
@@ -165,7 +165,16 @@ const CSS = `
 .cu-media img,.cu-media video{display:block;margin-bottom:4px}.cu-media audio{max-width:210px;height:38px}
 .cu-reddot{position:absolute;top:1px;left:4px;min-width:17px;height:17px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 0 0 2px rgba(255,255,255,.9);z-index:5;line-height:1}
 /* ===== واجهة المعلم (ملء الشاشة) ===== */
-.cu-overlay{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column}
+.cu-overlay{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column;animation:cuSlideIn .2s cubic-bezier(.22,1,.36,1)}
+@keyframes cuSlideIn{from{opacity:.85;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cu-overlay.cu-with-bnav{bottom:calc(var(--nav, 68px) + var(--safe-b, 0px))}
+.cu-overlay.cu-with-bnav .cu-bar2{bottom:calc(var(--nav, 68px) + var(--safe-b, 0px));z-index:9060;box-shadow:0 -8px 22px rgba(15,23,42,.08);border-radius:16px 16px 0 0;padding:10px 12px 12px}
+.cu-overlay.cu-with-bnav .cu-main{padding-bottom:136px !important}
+#mainNav.cu-nav-elevated{z-index:9100 !important;background:#ffffff !important;box-shadow:0 -6px 24px rgba(15,23,42,.10) !important}
+.cu-tabs{scrollbar-width:none}.cu-tabs::-webkit-scrollbar{display:none}
+.cu-tabs button{transition:background .18s ease,color .18s ease,transform .12s ease}
+.cu-tabs button:active{transform:scale(.96)}
+#mainNav.cu-nav-elevated{z-index:9100 !important}
 .cu-top{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;background:#064e3b;color:#fff}
 .cu-top .tt{flex:1;font-size:15px;font-weight:900}.cu-top button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:7px 11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
 .cu-sync{font-size:10px;font-weight:800;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:99px}
@@ -199,6 +208,109 @@ const CSS = `
 .cu-qk{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
 .cu-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px;font-size:12px;font-weight:700;margin-bottom:10px;line-height:1.7}
 .cu-delta.up{color:#059669}.cu-delta.dn{color:#dc2626}.cu-delta.eq{color:var(--mut)}
+/* ── v2.5.35: توحيد الهوية البصرية مع التطبيق الأساسي وتحسين الجداول والنماذج ── */
+.cu-root{--g:#0e9f6e;--g-dark:#064e3b;--navy:#0f172a;--bg:#f1f5f9;--bd:#e2e8f0;--soft:#eef2f6}
+.cu-card{border-radius:20px;border:1px solid var(--bd);box-shadow:0 2px 10px rgba(15,23,42,.045);padding:15px}
+.cu-h{font-size:14.5px;color:var(--navy)}
+.cu-h .dot{width:4px;height:18px;border-radius:4px;background:var(--g)}
+#studentPortal[data-dark="1"] .cu-h{color:var(--ink)}
+.cu-stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 10px;box-shadow:0 1px 4px rgba(15,23,42,.03)}
+.cu-stat b{color:var(--navy);font-size:20px}
+#studentPortal[data-dark="1"] .cu-stat b{color:var(--ink)}
+.cu-tabs{gap:6px;padding:9px 10px;background:#ffffff;border-bottom:1px solid var(--bd)}
+.cu-tabs button{border-radius:99px;padding:8px 14px;font-size:12px;background:#f1f5f9;color:#475569;border:1px solid transparent}
+.cu-tabs button.on{background:var(--g);color:#fff;box-shadow:0 3px 10px rgba(14,159,110,.25)}
+.cu-cbar{background:#f8fafc;border-bottom:1px solid var(--bd);padding:9px 12px}
+.cu-cbar .cu-sel{border-radius:14px;background:#fff;border-color:#cbd5e1;font-weight:800;color:var(--navy)}
+.cu-btn{border-radius:14px;font-weight:800;box-shadow:0 2px 8px rgba(14,159,110,.18)}
+.cu-btn.sec{box-shadow:none;background:#f1f5f9;color:var(--navy);border:1px solid #e2e8f0}
+.cu-btn.red{box-shadow:none}
+.cu-btn.amb{box-shadow:none}
+.cu-tbl td.nm,.cu-tbl th.nm{min-width:124px;max-width:170px;white-space:normal;line-height:1.38;font-weight:800}
+.cu-tbl th{background:#f8fafc;padding:9px 7px;color:#475569}
+.cu-tbl td{padding:9px 7px}
+.cu-g th{min-width:80px;background:#f8fafc;padding:8px 5px;line-height:1.35;color:#334155}
+.cu-g td.nm,.cu-g th.nm{min-width:112px;max-width:136px;line-height:1.35}
+.cu-g-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.cu-g-actions .cu-btn{flex:1 1 auto;justify-content:center;display:inline-flex;align-items:center;gap:5px}
+.cu-toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.cu-seg-row{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:14px;overflow-x:auto;scrollbar-width:none}
+.cu-seg-row::-webkit-scrollbar{display:none}
+.cu-seg-row button{flex:1 0 auto;border:0;background:transparent;color:#475569;font:inherit;font-size:11.5px;font-weight:800;padding:8px 10px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.cu-seg-row button.on{background:#0f172a;color:#fff;box-shadow:0 2px 8px rgba(15,23,42,.18)}
+.cu-act-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cu-wdays-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:11px 12px;margin-bottom:12px}
+.cu-wdays-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.cu-wdays-top b{font-size:12.5px;color:var(--navy)}
+.cu-cat-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:8px}
+.cu-cat-card .cat-head{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.cu-cat-card .cat-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cu-cat-card .cat-lbl{font-size:10.5px;font-weight:800;color:#64748b;margin-bottom:3px;display:block}
+.cu-pill.dark-on{background:#0f172a;color:#fff;border-color:#0f172a}
+.cu-meta-line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:11.5px;color:#64748b;line-height:1.6}
+.cu-chips{gap:6px}
+.cu-chips .cu-pill{padding:7px 11px;font-size:11.5px}
+.cu-podium{gap:8px;padding:6px 2px 2px}
+.cu-pod{border-radius:16px 16px 10px 10px;border:1px solid var(--bd)}
+.cu-pod.p1{background:linear-gradient(180deg,#fef9c3,#fef3c7);border-color:#fde68a}
+/* ── v2.6.0: خلفية إسلامية، شارة مكتمل أسبوعياً، منصة التكريم، استوديو الشهادات ── */
+.cu-overlay{isolation:isolate}
+.cu-overlay::before{content:"";position:absolute;inset:0;background:url("assets/islamic-bg.jpg") repeat;background-size:320px 320px;opacity:.34;pointer-events:none;z-index:-1}
+.cu-g .rem{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:1px 5px;border-radius:99px;margin-top:3px;transition:background .15s ease}
+.cu-g .rem:active{transform:scale(.95)}
+.cu-g .rem.done{background:#dcfce7;color:#166534;font-weight:900;padding:2px 6px}
+.cu-g input.cell-done{background:#f0fdf4;border-color:#86efac}
+.cu-sum-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1}
+.cu-sum-item{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:7px 4px;text-align:center}
+.cu-sum-item b{display:block;font-size:14px;color:#064e3b;font-weight:900}
+.cu-sum-item span{font-size:9.5px;color:#64748b;font-weight:700}
+.cu-pod-switch{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:12px;margin-bottom:10px}
+.cu-pod-switch button{flex:1;border:0;background:transparent;color:#475569;font:inherit;font-size:11.5px;font-weight:800;padding:7px 8px;border-radius:9px;cursor:pointer}
+.cu-pod-switch button.on{background:#064e3b;color:#fff;box-shadow:0 2px 6px rgba(6,78,59,.22)}
+.cu-pod-wrap{border-radius:18px;padding:14px 10px 12px;background:linear-gradient(155deg,#064e3b,#047857);color:#fff;position:relative;overflow:hidden;margin-bottom:12px;box-shadow:0 8px 24px rgba(6,78,59,.22)}
+.cu-pod-wrap::before{content:"";position:absolute;inset:0;background:url("assets/podium-bg.jpg") center/cover no-repeat;opacity:.32;pointer-events:none}
+.cu-pod-wrap > *{position:relative;z-index:1}
+.cu-pod-wrap .cu-pod{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(4px);color:#fff}
+.cu-pod-wrap .cu-pod.p1{background:linear-gradient(180deg,rgba(250,204,21,.34),rgba(217,119,6,.22));border-color:rgba(253,224,71,.7)}
+.cu-pod-wrap .cu-pod .n{color:#fff}
+.cu-pod-wrap .cu-pod .p{color:#fde68a}
+.cu-cert-cv{width:100%;height:auto;border-radius:14px;border:1px solid #cbd5e1;box-shadow:0 8px 24px rgba(15,23,42,.12);background:#fff;display:block}
+.cu-cert-tpl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+.cu-cert-tpl button{border:1.5px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 6px;font:inherit;font-size:11.5px;font-weight:800;color:#334155;cursor:pointer}
+.cu-cert-tpl button.on{border-color:#0e9f6e;background:#ecfdf5;color:#065f46}
+.cu-att-asg-host{padding:2px 0 80px}
+/* ── v2.6.1: منصات تكريم متدرجة + سحب وإفلات الشهادات + قوالب محفوظة ── */
+.cu-studio-tabs{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:12px;margin:8px 0 10px}
+.cu-studio-tabs button{flex:1;border:0;background:transparent;color:#475569;font:inherit;font-size:11.5px;font-weight:800;padding:7px 6px;border-radius:9px;cursor:pointer}
+.cu-studio-tabs button.on{background:#0f172a;color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.cu-color-row{display:flex;gap:6px;align-items:center}
+.cu-color-row input[type="color"]{flex:1;height:36px;border:1px solid #cbd5e1;border-radius:9px;padding:2px;background:#fff;cursor:pointer}
+.cu-rst-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:9px;height:36px;padding:0 10px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.cu-rst-btn:active{background:#e2e8f0}
+.cu-drag-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#065f46;background:#dcfce7;border-radius:99px;padding:3px 9px;margin-bottom:6px}
+.cu-cert-cv.draggable{touch-action:none;cursor:grab}
+.cu-cert-cv.draggable:active{cursor:grabbing}
+.cu-saved-tpl{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 8px;margin-top:6px}
+.cu-saved-tpl button.load{flex:1;text-align:right;border:0;background:none;font:inherit;font-size:12px;font-weight:800;color:#0f172a;cursor:pointer}
+.cu-pod-wrap .cu-podium{align-items:flex-end;gap:8px;padding-top:10px}
+.cu-pod-wrap .cu-pod{border-radius:16px 16px 8px 8px;padding:12px 6px 10px}
+.cu-pod-wrap .cu-pod.p1{min-height:132px}
+.cu-pod-wrap .cu-pod.p2{min-height:106px}
+.cu-pod-wrap .cu-pod.p3{min-height:92px}
+/* ── v2.6.2: أوسمة إسلامية فاخرة + إبراز الأسبوع الحالي والمكافآت ── */
+.cu-bdg{border:1px solid var(--bd);background:#f8fafc;transition:transform .15s ease}
+.cu-bdg.on{background:linear-gradient(180deg,#fffbeb,#fef3c7);border-color:#fde68a;color:#78350f}
+.cu-bdg-img{width:54px;height:54px;border-radius:99px;object-fit:cover;margin:0 auto 5px;display:block;box-shadow:0 3px 10px rgba(15,23,42,.12);transition:filter .2s ease}
+.cu-bdg:not(.on) .cu-bdg-img{filter:grayscale(80%);opacity:.58}
+.cu-bdg-bar{height:4px;border-radius:99px;background:#e2e8f0;margin-top:5px;overflow:hidden}
+.cu-bdg-bar i{display:block;height:100%;border-radius:99px;background:#0e9f6e}
+.cu-bdg.on .cu-bdg-bar i{background:#d97706}
+.cu-wk.cur{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:8px 10px;margin:6px -4px}
+.cu-bonus-tag{display:inline-block;font-size:9.5px;font-weight:900;background:#fef3c7;color:#92400e;border-radius:99px;padding:1px 6px;margin-right:4px}
+
+
+
+
 @media print{body.cu-printing>*:not(#cuPrintArea){display:none!important}#cuPrintArea{display:block!important;direction:rtl;font-family:inherit;color:#000;background:#fff;padding:12px}
  #cuPrintArea table{width:100%;border-collapse:collapse}#cuPrintArea th,#cuPrintArea td{border:1px solid #999;padding:5px;font-size:11px;text-align:center}#cuPrintArea h2{margin:0 0 6px}}
 #cuPrintArea{display:none}
@@ -457,12 +569,25 @@ function sRenderComp(){
   const ew = det.elapsed_weeks;
   h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>تقدمي الأسبوعي</div>${(det.weeks || []).map(w => {
     const cur = w.week === ew && c.state === 'running';
-    const pct = w.max > 0 ? Math.round(100 * w.points / w.max) : 0;
-    return `<div class="cu-wk ${cur ? 'cur' : ''}"><div class="t"><span>الأسبوع ${AD(w.week)}${cur ? ' · الحالي' : ''} <span class="cu-mut">(${fmtD(w.start)} – ${fmtD(w.end)})</span></span><span>${NF(w.points)} / ${NF(w.max)}</span></div>${bar(pct)}</div>`;
+    const pct = w.max > 0 ? Math.min(100, Math.round(100 * w.points / w.max)) : 0;
+    const extra = (w.max > 0 && w.points > w.max) ? (w.points - w.max) : 0;
+    return `<div class="cu-wk ${cur ? 'cur' : ''}"><div class="t"><span>الأسبوع ${AD(w.week)}${cur ? ' · الحالي' : ''} <span class="cu-mut">(${fmtD(w.start)} – ${fmtD(w.end)})</span></span><span>${extra > 0 ? `<span class="cu-bonus-tag">+${NF(extra)} مكافأة ⭐</span>` : ''}${NF(w.points)} / ${NF(w.max)}</span></div>${bar(pct)}</div>`;
   }).join('')}<div class="cu-mut" style="margin-top:6px">المجموع الكلي: <b>${NF(det.total)}</b> نقطة</div></div>`;
 
   /* الشارات */
-  if((det.badges || []).length) h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>شارات المسابقة</div><div class="cu-badges">${det.badges.map(b => `<div class="cu-bdg ${b.earned ? 'on' : ''}"><div class="i">${b.icon}</div><div class="n">${E(b.name)}</div><div class="pr">${b.earned ? '<svg class="ic"><use href="#i-circle-check"/></svg> حصلت عليها' : AD(b.progress) + '٪'}</div></div>`).join('')}</div><div class="cu-mut" style="margin-top:8px">تُمنح الشارة عند بلوغ ٨٠٪ من نقاط مجالها خلال الأسابيع المنقضية.</div></div>`;
+  const badgeImgOf = nm => {
+    const t = String(nm || '');
+    if(t.includes('الحفظ')) return 'assets/badge-hifz.jpg';
+    if(t.includes('الإتقان')) return 'assets/badge-mastery.jpg';
+    if(t.includes('المراجعة')) return 'assets/badge-review.jpg';
+    if(t.includes('الانضباط')) return 'assets/badge-discipline.jpg';
+    if(t.includes('الخلق')) return 'assets/badge-manners.jpg';
+    return 'assets/badge-effort.jpg';
+  };
+  if((det.badges || []).length) h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>شارات المسابقة</div><div class="cu-badges">${det.badges.map(b => {
+    const pr = Math.max(0, Math.min(100, Number(b.progress || 0)));
+    return `<div class="cu-bdg ${b.earned ? 'on' : ''}"><img class="cu-bdg-img" src="${badgeImgOf(b.name)}" alt="${E(b.name)}" loading="lazy"><div class="n">${E(b.name)}</div><div class="pr">${b.earned ? '✓ مكتملة' : AD(pr) + '٪'}</div><div class="cu-bdg-bar"><i style="width:${b.earned ? 100 : pr}%"></i></div></div>`;
+  }).join('')}</div><div class="cu-mut" style="margin-top:8px">تُمنح الشارة عند بلوغ ٨٠٪ من نقاط مجالها خلال الأسابيع المنقضية.</div></div>`;
 
   /* تحفيز */
   h += `<div class="cu-msg">${E(MOTIV[(dayOfYear() + (det.student_id ? String(det.student_id).length : 0)) % MOTIV.length])}</div>
@@ -553,7 +678,7 @@ async function sAsgSubmit(){
 const T = {el: null, tab: 'comps', comps: null, cid: null, comp: null, roster: null, defaults: null, today: null, lb: null,
            G: {date: null, data: null, orig: {}, edits: {}, state: {}, focus: null}, P: {sids: new Set(), cats: new Set(), amt: '', reason: '', date: '', q: ''},
            pts: null, outbox: [], flushing: false, timer: null, chat: {sid: null, name: '', rows: [], last: 0, pend: []}, rep: null, repMode: 'all', repWeek: 1, repSid: ''};
-const TABS = [['comps', '<svg class="ic"><use href="#i-trophy"/></svg> المسابقات'], ['board', '<svg class="ic"><use href="#i-chart-column"/></svg> الترتيب'], ['grid', '<svg class="ic"><use href="#i-square-pen"/></svg> التقييم'], ['pts', '<svg class="ic"><use href="#i-plus"/></svg> النقاط'], ['asg', '<svg class="ic"><use href="#i-clipboard-list"/></svg> الواجبات'], ['rep', '<svg class="ic"><use href="#i-trending-up"/></svg> التقارير']];
+const TABS = [['comps', '<svg class="ic"><use href="#i-trophy"/></svg> المسابقات'], ['board', '<svg class="ic"><use href="#i-chart-column"/></svg> الترتيب'], ['grid', '<svg class="ic"><use href="#i-square-pen"/></svg> التقييم'], ['pts', '<svg class="ic"><use href="#i-plus"/></svg> النقاط'], ['rep', '<svg class="ic"><use href="#i-trending-up"/></svg> التقارير']];
 const NEEDS_COMP = ['board', 'grid', 'pts', 'rep'];
 const OB_KEY = 'ridwan_comp_outbox';
 function obLoad(){ try { return JSON.parse(localStorage.getItem(OB_KEY) || '[]'); } catch(e){ return []; } }
@@ -573,16 +698,49 @@ function syncBadge(){
   s.textContent = !online() ? (n ? 'بلا اتصال · ' + AD(n) + ' لم تُزامن' : 'بلا اتصال') : n ? '' + AD(n) + ' لم تُزامن — اضغط للمزامنة' : 'متزامن';
 }
 
+CU.close = () => tClose();
+CU.isOpen = () => Boolean(T.el && T.el.isConnected);
+CU.openCert = (opts) => openCertStudio(opts || {});
+CU.renderAsgInto = async function(container){
+  if(!container) return;
+  injectCss();
+  if(!canComp()){ container.innerHTML = '<div class="cu-warn">ليست لديك صلاحية لإدارة الواجبات.</div>'; return; }
+  container.classList.add('cu-root', 'cu-att-asg-host');
+  container.innerHTML = skel(2);
+  if(!container.dataset.asgBound){
+    container.dataset.asgBound = '1';
+    bindClicks(container, TH);
+  }
+  const prevMain = $('cuMain');
+  window._cuAsgHost = container;
+  try {
+    await tAsgInto(container);
+  } catch(e){
+    container.innerHTML = errBox(e.message || 'تعذّر تحميل الواجبات');
+  }
+};
 CU.open = async function(tab){
   if(tab === 'chat'){ tClose(); if(typeof goTab === 'function') goTab('inbox'); return; }
   injectCss();
   if(!canComp()){ toast2('🚫 ليست لديك صلاحية لإدارة المسابقات'); return; }
-  if(T.el) T.el.remove();
+  if(T.el){ T.el.remove(); T.el = null; }
   T.outbox = obLoad();
   const el = document.createElement('div'); el.className = 'cu-overlay cu-root'; el.id = 'cuOverlay';
   el.innerHTML = `<div class="cu-top"><button data-act="close"><svg class="ic"><use href="#i-x"/></svg></button><div class="tt"><svg class="ic"><use href="#i-trophy"/></svg> دوري فرسان القرآن</div><span class="cu-sync" id="cuSync" data-act="flush" style="cursor:pointer"></span><button data-act="reload"><svg class="ic"><use href="#i-refresh-cw"/></svg></button></div>
     <div class="cu-tabs" id="cuTabs">${TABS.map(t => `<button data-act="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
     <div class="cu-cbar" id="cuCbar" style="display:none"></div><div class="cu-main" id="cuMain"></div>`;
+  const appEl = document.getElementById('app');
+  const mainNav = document.getElementById('mainNav');
+  if(appEl && !appEl.classList.contains('hidden') && mainNav){
+    el.classList.add('cu-with-bnav');
+    mainNav.classList.add('cu-nav-elevated');
+    document.querySelectorAll('.ntab').forEach(n => n.classList.remove('on'));
+    const compTab = document.getElementById('nt-comp');
+    if(compTab){
+      compTab.classList.add('on');
+      if(typeof moveTrack === 'function') moveTrack(compTab);
+    }
+  }
   document.body.appendChild(el); T.el = el;
   bindClicks(el, TH);
   el.addEventListener('input', tInput); el.addEventListener('change', tInput);
@@ -593,7 +751,20 @@ CU.open = async function(tab){
   tGo(tab || 'comps');
   flushOutbox(); notifyTick(true);
 };
-function tClose(){ if(T.el){ T.el.remove(); T.el = null; } clearInterval(T.timer); clearInterval(T.chatTimer); chReset(); }
+function tClose(){
+  if(T.el){ T.el.remove(); T.el = null; }
+  const mainNav = document.getElementById('mainNav');
+  if(mainNav) mainNav.classList.remove('cu-nav-elevated');
+  if(typeof currentTab !== 'undefined' && currentTab){
+    document.querySelectorAll('.ntab').forEach(n => n.classList.remove('on'));
+    const cur = document.getElementById('nt-' + currentTab);
+    if(cur){
+      cur.classList.add('on');
+      if(typeof moveTrack === 'function') moveTrack(cur);
+    }
+  }
+  clearInterval(T.timer); clearInterval(T.chatTimer); chReset();
+}
 async function tDefaults(){
   if(!T.defaults){ const r = await api('comp_defaults'); T.defaults = r; T.today = r.today; }
   return T.defaults;
@@ -635,6 +806,7 @@ function tNeedComp(){
   return false;
 }
 async function tGo(tab){
+  if(tab === 'asg' && !$('cuMain') && window._cuAsgHost){ return tAsgInto(window._cuAsgHost); }
   T.tab = tab; clearInterval(T.timer); clearInterval(T.chatTimer); chReset(); tMarkTabs(); tCbar();
   const main = $('cuMain'); if(!main) return; main.scrollTop = 0;
   if(NEEDS_COMP.includes(tab) && !tNeedComp()) return;
@@ -668,10 +840,20 @@ const TH = {
   f_catup: t => { const i = Number(t.dataset.i); if(i > 0){ [F.cats[i - 1], F.cats[i]] = [F.cats[i], F.cats[i - 1]]; fCats(); } },
   f_catdn: t => { const i = Number(t.dataset.i); if(i < F.cats.length - 1){ [F.cats[i + 1], F.cats[i]] = [F.cats[i], F.cats[i + 1]]; fCats(); } },
   f_catreset: () => { F.cats = JSON.parse(JSON.stringify(T.defaults.categories)).map(c => ({...c, daily_max_points: null, is_active: true})); fCats(); },
+  f_wdays: t => { const n = Math.max(1, Math.min(14, Number(t.dataset.n) || 6)); F.settings.weekly_days = n; const wi = $('fWdays'); if(wi) wi.value = n; fCats(); },
+  f_recalc_daily: () => { const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6)); F.cats.forEach(c => { if(c.kind === 'core') c.daily_max_points = null; }); fCats(); toast2('تم ضبط الحد اليومي تلقائياً = الأسبوعي ÷ ' + AD(wd)); },
+  f_recalc_weekly: () => { const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6)); F.cats.forEach(c => { if(c.kind === 'core'){ const dVal = (c.daily_max_points !== '' && c.daily_max_points != null) ? Number(c.daily_max_points) : (Number(c.weekly_max_points || 0) / 5); if(!isNaN(dVal) && dVal >= 0){ c.daily_max_points = Math.round(dVal * 100) / 100; c.weekly_max_points = Math.round(dVal * wd * 100) / 100; } } }); fCats(); toast2('تم تحديث الحد الأسبوعي = اليومي × ' + AD(wd)); },
   f_itemadd: () => { F.settings.bonus_items.push({name: '', points: 2}); fItems(); },
   f_itemdel: t => { F.settings.bonus_items.splice(Number(t.dataset.i), 1); fItems(); },
   /* التقييم اليومي */
   g_prev: () => gShift(-1), g_next: () => gShift(1), g_save: () => gSave(), g_q: t => gQuick(t.dataset.q), g_col: t => gColFill(t.dataset.c), g_row: t => gRowToggle(t.dataset.s), g_auto_day: () => gAutoFromDaily(), g_fill_all_max: () => gFillAllMax(), g_tap_mode: () => { T.G.tapMode = (T.G.tapMode === false); gRender(); },
+  g_wkdet: t => gWeekDetail(t.dataset.s, t.dataset.c),
+  p_low: () => pSelectLowest(),
+  b_podmode: t => { T.podMode = t.dataset.m || 'all'; tBoardRender(); },
+  b_sharepod: () => sharePodiumCard(),
+  d_cert: t => openCertStudio({studentId: t.dataset.s, type: 'comp'}),
+  r_cert: () => openCertStudio({studentId: T.repSid, type: 'comp'}),
+  t_cert: () => openCertStudio({type: 'juz'}),
   /* الترتيب */
   b_lvl: t => { T.bLvl = t.dataset.l || ''; tBoardRender(); }, b_hq: t => { T.bHq = t.dataset.h || ''; tBoardRender(); }, detail: t => tDetail(t.dataset.s),
   d_edit: t => entEdit(t.dataset.id, t.dataset.p, t.dataset.v), d_void: t => entVoid(t.dataset.id, false), d_restore: t => entVoid(t.dataset.id, true),
@@ -795,7 +977,7 @@ async function tForm(id){
     F = {id: id || null, expected: comp ? comp.updated_at : null, name: comp ? comp.name : '', desc: comp ? comp.description : '', start: comp ? String(comp.start_date).slice(0, 10) : dfl.today,
          end: comp ? String(comp.end_date).slice(0, 10) : addDays(dfl.today, 29), halaqas: new Set(hqs), parts: new Map(), status: comp ? comp.status : 'draft',
          cats: cats ? cats.map(c => ({id: c.id, key: c.key, name: c.name, weekly_max_points: c.weekly_max_points, daily_max_points: c.daily_max_points == null ? null : c.daily_max_points, kind: c.kind, is_active: c.is_active})) : JSON.parse(JSON.stringify(dfl.categories)).map(c => ({...c, is_active: true})),
-         settings: {show_ranking: s0.show_ranking !== false, levels: s0.levels !== false, bonus_weekly_cap: s0.bonus_weekly_cap, tz: s0.tz, bonus_items: JSON.parse(JSON.stringify(s0.bonus_items || []))}};
+         settings: {show_ranking: s0.show_ranking !== false, levels: s0.levels !== false, bonus_weekly_cap: s0.bonus_weekly_cap, weekly_days: Math.max(1, Math.min(14, Number(s0.weekly_days) || 6)), tz: s0.tz, bonus_items: JSON.parse(JSON.stringify(s0.bonus_items || []))}};
     parts.filter(p => p.status === 'active').forEach(p => F.parts.set(p.student_id, {level: p.level || 'متوسط', note: p.target_note || ''}));
     if(!id && F.halaqas.size) (ro.students || []).filter(s => F.halaqas.has(String(s.halaqa_id))).forEach(s => F.parts.set(s.id, {level: 'متوسط', note: ''}));
   } catch(e){ m.remove(); toast2('❌ ' + e.message); return; }
@@ -812,7 +994,7 @@ function fRender(m){
       <div class="cu-chips"><span class="cu-mut" style="align-self:center">المدة:</span>${[14, 30, 60].map(n => `<button class="cu-pill" data-act="f_dur" data-n="${n}">${AD(n)} يوماً</button>`).join('')}<span class="cu-mut" id="fDays" style="align-self:center"></span></div></div>
     <div class="cu-card"><div class="cu-h">النطاق: الحلقات المشمولة</div><div id="fHq"></div></div>
     <div class="cu-card"><div class="cu-h">الطلاب المشاركون <span class="cu-mut" id="fPc"></span></div><div id="fParts"></div></div>
-    <div class="cu-card"><div class="cu-h">شبكة التقييم (المجالات)</div><div class="cu-mut" style="margin-bottom:8px">لكل مجال: الاسم، ثم <b>الحد الأسبوعي</b>، ثم <b>الحد اليومي</b> (إن تركته فارغاً يُحسب تلقائياً = الأسبوعي ÷ ٥). المجموع الأسبوعي الافتراضي ١٠٠ نقطة.</div><div id="fCats"></div></div>
+    <div class="cu-card"><div class="cu-h"><span class="dot"></span>شبكة التقييم (المجالات)</div><div id="fCats"></div></div>
     <div class="cu-card"><div class="cu-h">الإعدادات</div>
       <label class="cu-row" style="margin-bottom:8px"><input type="checkbox" data-s="show_ranking" ${F.settings.show_ranking ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">إظهار الترتيب الحي للطلاب (النتائج النهائية تظهر دائماً بعد الانتهاء)</span></label>
       <label class="cu-row" style="margin-bottom:8px"><input type="checkbox" data-s="levels" ${F.settings.levels ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">تفعيل مستويات الطلاب (مبتدئ / متوسط / متقدم) للمقارنة العادلة</span></label>
@@ -843,14 +1025,45 @@ function fParts(){
 }
 function fCats(){
   const box = $('fCats'); if(!box) return;
+  const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6));
   const core = F.cats.filter(c => c.kind === 'core' && c.is_active).reduce((a, c) => a + Number(c.weekly_max_points || 0), 0);
-  box.innerHTML = F.cats.map((c, i) => `<div class="cu-row" style="padding:6px 0;border-bottom:1px solid var(--bd);${c.is_active ? '' : 'opacity:.5'}">
-      <input class="cu-in" style="flex:1;padding:8px" data-cn="${i}" value="${E(c.name)}" placeholder="اسم المجال" maxlength="60">
-      <input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-cm="${i}" value="${c.weekly_max_points}" title="الحد الأسبوعي">
-      <input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-cd="${i}" value="${c.daily_max_points == null ? '' : c.daily_max_points}" placeholder="${NF(Number(c.weekly_max_points || 0) / 5)}" title="الحد اليومي (فارغ = الأسبوعي ÷ ٥)">
-      <div style="display:flex;flex-direction:column;gap:2px"><button class="cu-pill" style="padding:1px 7px" data-act="f_catup" data-i="${i}">▲</button><button class="cu-pill" style="padding:1px 7px" data-act="f_catdn" data-i="${i}">▼</button></div>
-      <button class="cu-btn red sm" data-act="f_catdel" data-i="${i}"><svg class="ic"><use href="#i-x"/></svg></button></div>${c.kind === 'bonus' ? '<div class="cu-mut" style="font-size:10px"><svg class="ic"><use href="#i-star"/></svg> مجال مكافآت (يُستخدم من لوحة النقاط)</div>' : ''}`).join('')
-    + `<div class="cu-row wrap" style="margin-top:10px"><button class="cu-btn sec sm" data-act="f_catadd">＋ إضافة مجال</button><button class="cu-btn sec sm" data-act="f_catreset">↺ الافتراضي</button><span class="cu-mut">المجموع الأسبوعي: <b style="color:var(--ink)">${NF(core)}</b></span></div>`;
+  const _capMismatch = F.cats.filter(c => c.kind === 'core' && c.is_active && Number(c.daily_max_points) > 0 && Math.round(Number(c.daily_max_points) * wd * 100) / 100 > Number(c.weekly_max_points || 0));
+  const _capWarn = _capMismatch.length ? `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:#92400e;font-size:12px;line-height:1.6">تنبيه: في ${_capMismatch.length === 1 ? `مجال <b>${esc(_capMismatch[0].name || 'بدون اسم')}</b>` : `<b>${AD(_capMismatch.length)} مجالات</b>`} حاصل (اليومي × ${AD(wd)}) أكبر من الحد الأسبوعي. سيبقى الطالب مسقوفاً بالحد الأسبوعي ما لم تضغط <b>حساب الأسبوعي = اليومي × ${AD(wd)}</b>.</div>` : '';
+  const wdaysHtml = `<div class="cu-wdays-box">
+    <div class="cu-wdays-top"><b>أيام التحفيظ في الأسبوع</b><span class="cu-mut" style="margin:0">الافتراضي: <b>٦ أيام</b> (السبت – الخميس)</span></div>
+    <div class="cu-chips" style="margin-top:0;align-items:center">
+      ${[5, 6, 7].map(n => `<button type="button" class="cu-pill ${wd === n ? 'dark-on' : ''}" data-act="f_wdays" data-n="${n}">${AD(n)} أيام${n === 6 ? ' (السبت–الخميس)' : ''}</button>`).join('')}
+      <input class="cu-in" id="fWdays" type="number" min="1" max="14" step="1" data-s="weekly_days" value="${wd}" style="width:68px;padding:6px 8px;text-align:center;font-weight:800" title="عدد الأيام المخصص">
+    </div>
+    <div class="cu-row wrap" style="margin-top:8px">
+      <button type="button" class="cu-btn sec sm" data-act="f_recalc_daily">حساب اليومي = الأسبوعي ÷ ${AD(wd)}</button>
+      <button type="button" class="cu-btn sec sm" data-act="f_recalc_weekly">حساب الأسبوعي = اليومي × ${AD(wd)}</button>
+    </div>
+    <div class="cu-sum-bar">
+      <div class="cu-sum-item"><b>${NF(core)}</b><span>المجموع الأسبوعي</span></div>
+      <div class="cu-sum-item"><b>${NF(Math.round((core / wd) * 100) / 100)}</b><span>اليومي (÷ ${AD(wd)})</span></div>
+      <div class="cu-sum-item"><b>${NF(core * Math.max(1, Math.ceil((Math.round((new Date(F.end) - new Date(F.start)) / 864e5) + 1) / 7) || 1))}</b><span>إجمالي المسابقة</span></div>
+    </div>
+    ${_capWarn}
+    <div class="cu-mut" style="margin-top:6px;font-size:10.5px">إذا تركت الحد اليومي فارغاً يُحسب تلقائياً = الأسبوعي ÷ ${AD(wd)}. يمكنك أيضاً كتابة حد يومي مخصص لكل مجال.</div>
+  </div>`;
+  box.innerHTML = wdaysHtml + F.cats.map((c, i) => {
+    const autoDaily = Math.round((Number(c.weekly_max_points || 0) / wd) * 100) / 100;
+    return `<div class="cu-cat-card" style="${c.is_active ? '' : 'opacity:.5'}">
+      <div class="cat-head">
+        <input class="cu-in" style="flex:1;padding:8px 10px;font-weight:800" data-cn="${i}" value="${E(c.name)}" placeholder="اسم المجال" maxlength="60">
+        <button type="button" class="cu-pill" style="padding:5px 8px" data-act="f_catup" data-i="${i}" title="أعلى">▲</button>
+        <button type="button" class="cu-pill" style="padding:5px 8px" data-act="f_catdn" data-i="${i}" title="أسفل">▼</button>
+        <button type="button" class="cu-btn red sm" data-act="f_catdel" data-i="${i}" title="حذف"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="cat-nums">
+        <div><span class="cat-lbl">الحد الأسبوعي</span><input class="cu-in" style="padding:7px 10px;text-align:center;font-weight:800" type="number" min="0" step="0.5" data-cm="${i}" value="${c.weekly_max_points}"></div>
+        <div><span class="cat-lbl">الحد اليومي (تلقائي ${NF(autoDaily)})</span><input class="cu-in" style="padding:7px 10px;text-align:center;font-weight:800" type="number" min="0" step="0.5" data-cd="${i}" value="${c.daily_max_points == null ? '' : c.daily_max_points}" placeholder="${NF(autoDaily)}"></div>
+      </div>
+      ${c.kind === 'bonus' ? '<div class="cu-mut" style="font-size:10px;margin-top:6px"><svg class="ic"><use href="#i-star"/></svg> مجال مكافآت (يُستخدم من لوحة النقاط)</div>' : ''}
+    </div>`;
+  }).join('')
+    + `<div class="cu-row wrap" style="margin-top:10px;justify-content:space-between"><div class="cu-row"><button type="button" class="cu-btn sec sm" data-act="f_catadd">＋ إضافة مجال</button><button type="button" class="cu-btn sec sm" data-act="f_catreset">↺ الافتراضي</button></div><span class="cu-mut">المجموع الأسبوعي: <b style="color:var(--navy)">${NF(core)}</b></span></div>`;
 }
 function fItems(){
   const box = $('fItems'); if(!box) return;
@@ -860,7 +1073,7 @@ function fItems(){
 function fInput(e){
   const t = e.target; if(!F) return;
   if(t.dataset.f){ F[t.dataset.f] = t.value; if(t.dataset.f === 'start' || t.dataset.f === 'end') fDays(); }
-  else if(t.dataset.s){ F.settings[t.dataset.s] = t.type === 'checkbox' ? t.checked : t.value; if(t.dataset.s === 'levels') fParts(); }
+  else if(t.dataset.s){ F.settings[t.dataset.s] = t.type === 'checkbox' ? t.checked : t.value; if(t.dataset.s === 'levels') fParts(); if(t.dataset.s === 'weekly_days' && e.type === 'change'){ F.settings.weekly_days = Math.max(1, Math.min(14, Number(t.value) || 6)); fCats(); } }
   else if(t.dataset.h){ t.checked ? F.halaqas.add(t.dataset.h) : F.halaqas.delete(t.dataset.h);
     (T.roster.students || []).forEach(s => { if(String(s.halaqa_id) === t.dataset.h){ if(t.checked){ if(!F.parts.has(s.id)) F.parts.set(s.id, {level: 'متوسط', note: ''}); } else F.parts.delete(s.id); } }); fParts(); }
   else if(t.dataset.sid){ t.checked ? F.parts.set(t.dataset.sid, F.parts.get(t.dataset.sid) || {level: 'متوسط', note: ''}) : F.parts.delete(t.dataset.sid); fParts(); }
@@ -873,9 +1086,16 @@ function fInput(e){
   else if(t.dataset.ip != null){ F.settings.bonus_items[Number(t.dataset.ip)].points = t.value; }
 }
 function fPayload(){
+  const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6));
   return {id: F.id || undefined, expected_updated_at: F.expected || undefined, name: F.name.trim(), description: F.desc.trim(), start_date: F.start, end_date: F.end, halaqa_ids: [...F.halaqas],
-    settings: {show_ranking: !!F.settings.show_ranking, levels: !!F.settings.levels, bonus_weekly_cap: Number(F.settings.bonus_weekly_cap) || 0, bonus_items: F.settings.bonus_items.filter(x => String(x.name).trim()).map(x => ({name: String(x.name).trim(), points: Number(x.points) || 0}))},
-    categories: F.cats.map(c => ({id: c.id, key: c.key, name: String(c.name).trim(), weekly_max_points: Number(c.weekly_max_points), daily_max_points: (c.daily_max_points === '' || c.daily_max_points == null) ? null : Number(c.daily_max_points), kind: c.kind, is_active: c.is_active})),
+    settings: {show_ranking: !!F.settings.show_ranking, levels: !!F.settings.levels, bonus_weekly_cap: Number(F.settings.bonus_weekly_cap) || 0, weekly_days: wd, bonus_items: F.settings.bonus_items.filter(x => String(x.name).trim()).map(x => ({name: String(x.name).trim(), points: Number(x.points) || 0}))},
+    categories: F.cats.map(c => {
+      const wMax = Number(c.weekly_max_points);
+      const dMax = (c.daily_max_points === '' || c.daily_max_points == null)
+        ? Math.round((wMax / wd) * 100) / 100
+        : Number(c.daily_max_points);
+      return {id: c.id, key: c.key, name: String(c.name).trim(), weekly_max_points: wMax, daily_max_points: dMax, kind: c.kind, is_active: c.is_active};
+    }),
     participants: [...F.parts.entries()].map(([sid, p]) => ({student_id: sid, level: p.level, target_note: p.note}))};
 }
 function fCheck(){
@@ -912,8 +1132,20 @@ async function fSave(m, publish){
     T.cid = r.id; T.comp = null; m.remove(); await tLoadComps(); tGo('comps');
   } catch(err){
     m.querySelectorAll('[data-act="f_save"],[data-act="f_pub"]').forEach(b => b.disabled = false);
-    let msg = err.message; if(err.r && err.r.error === 'student_not_found') msg += ' (' + (err.r.ids || []).join('، ') + ')';
-    er.textContent = msg; er.style.display = 'block'; er.scrollIntoView({block: 'center'});
+    if(err.r && err.r.error === 'student_not_found' && Array.isArray(err.r.ids) && err.r.ids.length){
+      const missingIds = err.r.ids.map(String);
+      er.innerHTML = E(err.message) + ' (' + E(missingIds.join('، ')) + ') ' +
+        '<button type="button" id="fCleanMissingBtn" style="margin-top:8px;display:block;width:100%;padding:9px 12px;border-radius:10px;border:none;background:#b91c1c;color:#fff;font-weight:800;cursor:pointer">إزالة الطلاب المحذوفين وإعادة الحفظ تلقائياً</button>';
+      er.style.display = 'block'; er.scrollIntoView({block: 'center'});
+      const cb = document.getElementById('fCleanMissingBtn');
+      if(cb) cb.onclick = () => {
+        missingIds.forEach(mid => F.parts.delete(mid));
+        er.style.display = 'none';
+        fSave(m, publish);
+      };
+    } else {
+      er.textContent = err.message; er.style.display = 'block'; er.scrollIntoView({block: 'center'});
+    }
   }
 }
 
@@ -946,11 +1178,35 @@ function tBoardRender(){
   const c = T.comp.competition, lb = T.lb, rows = lb.rows || [];
   const levels = [...new Set(rows.map(r => r.level).filter(Boolean))], hqs = [...new Set(rows.map(r => String(r.halaqa_id)))];
   let list = rows; if(T.bLvl) list = list.filter(r => r.level === T.bLvl); if(T.bHq) list = list.filter(r => String(r.halaqa_id) === T.bHq);
-  const top = rows.slice(0, 3), order = [top[1], top[0], top[2]].filter(Boolean);
+  const podMode = T.podMode || 'all';
+  const getWkScore = (r, w) => { if(!r || !r.weeks) return 0; const v = r.weeks[w] != null ? r.weeks[w] : r.weeks[String(w)]; return Number(v || 0); };
+  let bestWk = Number(lb.elapsed_weeks || 1);
+  for(let w = Number(lb.weeks_total || 1); w >= 1; w--){
+    if(rows.some(r => getWkScore(r, w) > 0)){ bestWk = w; break; }
+  }
+  const podWk = Number(T.podWk || bestWk || 1);
+  const podRows = podMode === 'week'
+    ? rows.map(r => ({...r, _score: getWkScore(r, podWk)})).sort((a, b) => b._score - a._score).slice(0, 3).map((x, i) => ({...x, rank: i + 1, total: x._score}))
+    : rows.slice(0, 3).map(x => ({...x, _score: Number(x.total || 0)}));
+  T._lastPod = {mode: podMode, week: podWk, weeksTotal: Number(lb.weeks_total || 1), compName: c.name, winners: podRows, allRows: rows};
+  const order = [podRows[1], podRows[0], podRows[2]].filter(Boolean);
   let h = `<div class="cu-grid2" style="margin-bottom:12px"><div class="cu-stat"><b>${AD(lb.participants)}</b><span>المشاركون</span></div><div class="cu-stat"><b>${AD(lb.elapsed_weeks)}/${AD(lb.weeks_total)}</b><span>الأسبوع</span></div>
     <div class="cu-stat"><b>${c.state === 'running' ? AD(c.days_left) : '—'}</b><span>أيام متبقية</span></div><div class="cu-stat"><b style="font-size:15px">${rows[0] && rows[0].total > 0 ? E(rows[0].name) : '—'}</b><span>المتصدر</span></div></div>`;
   if(c.state === 'ended') h += `<div class="cu-warn" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46"><svg class="ic"><use href="#i-flag"/></svg> انتهت المسابقة — هذه النتائج النهائية.</div>`;
-  if(top.length && top[0].total > 0) h += `<div class="cu-card"><div class="cu-podium">${order.map(x => `<div class="cu-pod p${Math.min(3, x.rank)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div></div>`;
+  if(rows.length && rows[0].total > 0){
+    h += `<div class="cu-pod-wrap">
+      <div class="cu-pod-switch">
+        <button type="button" class="${podMode === 'all' ? 'on' : ''}" data-act="b_podmode" data-m="all">منصة المسابقة الكاملة</button>
+        <button type="button" class="${podMode === 'week' ? 'on' : ''}" data-act="b_podmode" data-m="week">منصة الأسبوع</button>
+      </div>
+      ${podMode === 'week' ? `<select class="cu-sel" id="podWkSel" style="margin-bottom:8px;padding:6px 10px;font-size:12px;font-weight:800;background:rgba(255,255,255,.94);color:#0f172a" data-podwk="1">${Array.from({length: lb.weeks_total || 1}, (_, i) => `<option value="${i + 1}" ${podWk === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>` : ''}
+      <div class="cu-podium">${order.map(x => `<div class="cu-pod p${Math.min(3, x.rank)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div>
+      <div class="cu-row" style="margin-top:10px;justify-content:center">
+        <button type="button" class="cu-btn sm" style="background:#f59e0b;color:#fff;box-shadow:0 3px 10px rgba(245,158,11,.35)" data-act="b_sharepod">تخصيص ومشاركة المنصة</button>
+        <button type="button" class="cu-btn sm" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none" data-act="t_cert">شهادة تقدير</button>
+      </div>
+    </div>`;
+  }
   h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>الترتيب العام</div>`;
   if(levels.length > 1 || hqs.length > 1) h += `<div class="cu-chips" style="margin:0 0 8px">${levels.length > 1 ? `<button class="cu-pill ${T.bLvl ? '' : 'on'}" data-act="b_lvl" data-l="">كل المستويات</button>${LEVELS.filter(l => levels.includes(l)).map(l => `<button class="cu-pill ${T.bLvl === l ? 'on' : ''}" data-act="b_lvl" data-l="${l}">${l}</button>`).join('')}` : ''}
     ${hqs.length > 1 ? `<button class="cu-pill ${T.bHq ? '' : 'on'}" data-act="b_hq" data-h="">كل الحلقات</button>${hqs.map(x => `<button class="cu-pill ${T.bHq === x ? 'on' : ''}" data-act="b_hq" data-h="${E(x)}">${E(hqName(x))}</button>`).join('')}` : ''}</div>`;
@@ -960,6 +1216,8 @@ function tBoardRender(){
       ${Array.from({length: lb.weeks_total}, (_, i) => `<td>${r.weeks && r.weeks[i + 1] != null ? NF(r.weeks[i + 1]) : '·'}</td>`).join('')}<td>${deltaHtml(r.delta)}</td><td class="cu-mut" style="white-space:nowrap">${r.last_update ? fmtD(r.last_update) : '—'}</td></tr>`).join('')}</table></div>
     <div class="cu-mut" style="margin-top:8px">اضغط على أي طالب لعرض تفاصيل نقاطه وتصحيحها. يتحدث الترتيب تلقائياً بعد كل تعديل.</div>`;
   main.innerHTML = h + '</div>';
+  const pw = main.querySelector('#podWkSel');
+  if(pw){ pw.addEventListener('change', () => { T.podWk = Number(pw.value) || 1; tBoardRender(); }); }
 }
 
 /* ───── تفاصيل طالب + تصحيح العمليات ───── */
@@ -983,7 +1241,8 @@ async function tDetail(sid, reopen){
     <div class="cu-mut">المستوى: ${lvlChip(d.level)} ${d.target_note ? '· الهدف: ' + E(d.target_note) : ''}</div>
     <div class="cu-card" style="margin-top:10px"><div class="cu-h">نقاط كل مجال</div>${(d.categories || []).map(g => `<div style="margin-bottom:8px"><div class="cu-row" style="justify-content:space-between;font-size:12px;font-weight:800"><span>${g.kind === 'bonus' ? '<svg class="ic"><use href="#i-star"/></svg> ' : ''}${E(g.name)}</span><span>${NF(g.total)} <span class="cu-mut">/ ${NF(g.possible)}</span></span></div>${bar(g.possible > 0 ? 100 * g.total / g.possible : 0)}</div>`).join('')}</div>
     <div class="cu-card"><div class="cu-h">سجل العمليات</div>${entRows(d.entries, ce)}</div>
-    <div class="cu-grid2"><button class="cu-btn" data-act="d_pts" data-s="${E(sid)}"><svg class="ic"><use href="#i-plus"/></svg> إضافة/خصم نقاط</button><button class="cu-btn sec" data-act="d_print" data-s="${E(sid)}"><svg class="ic"><use href="#i-printer"/></svg> تقرير الطالب</button></div>`;
+    <div class="cu-grid2"><button class="cu-btn" data-act="d_pts" data-s="${E(sid)}"><svg class="ic"><use href="#i-plus"/></svg> إضافة/خصم نقاط</button><button class="cu-btn sec" data-act="d_print" data-s="${E(sid)}"><svg class="ic"><use href="#i-printer"/></svg> تقرير الطالب</button></div>
+    <button class="cu-btn full" style="margin-top:8px;background:linear-gradient(135deg,#0f172a,#1e293b)" data-act="d_cert" data-s="${E(sid)}">إصدار شهادة تقدير مخصصة</button>`;
 }
 async function entEdit(id, pts, ver){
   const v = await formModal('<svg class="ic"><use href="#i-pencil"/></svg> تعديل نقاط عملية', [{k: 'p', label: 'النقاط الجديدة', type: 'number', value: pts, step: '0.5', required: true}, {k: 'r', label: 'سبب التعديل (إلزامي)', type: 'textarea', required: true, ph: 'مثال: تصحيح خطأ في الإدخال'}], {ok: 'حفظ التعديل'});
@@ -1015,7 +1274,7 @@ async function gFetch(date){
     const c = T.comp.competition, today = ymd(new Date()), st = String(c.start_date).slice(0, 10), en = String(c.end_date).slice(0, 10);
     const d = date || (today < st ? st : today > en ? en : today);
     const wk = Math.floor((new Date(d + 'T12:00:00') - new Date(st + 'T12:00:00')) / 864e5 / 7) + 1;
-    const cats = (T.comp.categories || []).filter(x => x.is_active && x.kind === 'core').map(x => ({id: x.id, key: x.key, name: x.name, weekly_max: x.weekly_max_points, daily_max: x.daily_max != null ? x.daily_max : Math.round(x.weekly_max_points / 5 * 100) / 100}));
+    const cats = (T.comp.categories || []).filter(x => x.is_active && x.kind === 'core').map(x => ({id: x.id, key: x.key, name: x.name, weekly_max: x.weekly_max_points, daily_max: x.daily_max != null ? x.daily_max : Math.round(x.weekly_max_points / weeklyDaysOf(c.settings) * 100) / 100}));
     const own = role() === 'teacher' ? String(_currentUser.halaqa_id) : null;
     const rows = (T.comp.participants || []).filter(p => p.status === 'active' && (!own || String(p.halaqa_id) === own)).map(p => ({student_id: p.student_id, name: p.name, halaqa_id: p.halaqa_id, level: p.level, cells: {}}));
     const state = c.status === 'active' ? (today < st ? 'upcoming' : today > en ? 'ended' : 'running') : (c.status === 'ended' ? 'ended' : c.state);
@@ -1035,7 +1294,8 @@ async function gLoad(keep){
   gRender();
 }
 function gEditable(){ const d = T.G.data; return d && d.state === 'running' && d.status === 'active' && T.G.date <= d.today; }
-const dailyOf = cat => Number(cat.daily_max != null ? cat.daily_max : Math.round(cat.weekly_max / 5 * 100) / 100);
+const weeklyDaysOf = s => Math.max(1, Math.min(14, Number(s && s.weekly_days) || 6));
+const dailyOf = cat => { const wd = weeklyDaysOf(T.comp && T.comp.competition && T.comp.competition.settings); return Number(cat.daily_max != null ? cat.daily_max : Math.round(cat.weekly_max / wd * 100) / 100); };
 function gRem(k, cat){ const o = T.G.orig[k]; return Math.max(0, Number(cat.weekly_max) - (o.used - o.pts)); }
 function gLim(k, cat){ return Math.min(dailyOf(cat), gRem(k, cat)); }
 function gRender(){
@@ -1046,7 +1306,7 @@ function gRender(){
     <div class="cu-mut" style="text-align:center;margin-top:6px">الأسبوع ${AD(d.week)} · الرقم الباهت داخل الخانة = <b>الحد اليومي</b>، وتحتها مجموع الأسبوع من <b>الحد الأسبوعي</b>. يُحفظ ما تغيّر فقط.</div></div>`;
   if(!ed) h += `<div class="cu-warn">${d.state === 'ended' ? '<svg class="ic"><use href="#i-flag"/></svg> المسابقة منتهية — لا يمكن تعديل التقييم اليومي (التصحيح من لوحة النقاط بسبب موثق للمشرف).' : d.status !== 'active' ? '<svg class="ic"><use href="#i-pause"/></svg> المسابقة غير منشورة أو متوقفة — فعّلها من تبويب المسابقات للتقييم.' : d.state === 'upcoming' ? '<svg class="ic"><use href="#i-zap"/></svg> المسابقة لم تبدأ بعد.' : 'لا يمكن التقييم في تاريخ مستقبلي.'}</div>`;
   if(!d.rows.length) { main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-users"/></svg>', 'لا يوجد طلاب في نطاق تقييمك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
-  if(ed) h += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center">
+  if(ed) h += `<div class="cu-g-actions">
     <button type="button" class="cu-btn sm" data-act="g_auto_day" style="background:#0f766e"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> تعبئة تلقائية من سجل اليوم</button>
     <button type="button" class="cu-btn sec sm" data-act="g_fill_all_max"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> تعبئة طلاب محددين بالحد</button>
     <button type="button" class="cu-btn sec sm" data-act="g_tap_mode" style="${T.G.tapMode !== false ? 'border-color:#0f766e;color:#0f766e;background:rgba(15,118,110,.08)' : ''}">${T.G.tapMode !== false ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg> اللمس السريع: مفعل' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg> وضع الكتابة'}</button>
@@ -1054,7 +1314,9 @@ function gRender(){
   h += `<div class="cu-card" style="padding:6px"><div class="cu-scroll"><table class="cu-g"><tr><th class="nm">الطالب <span style="font-size:9px;font-weight:500;color:var(--cu-muted)">(اضغط للاكمال)</span></th>${d.categories.map(c => `<th>${E(c.name)}<br><span style="font-weight:600">يومي ${NF(dailyOf(c))} · أسبوعي ${NF(c.weekly_max)}</span>${ed ? `<br><a href="#" data-act="g_col" data-c="${c.id}" style="color:var(--g);font-size:10px">ملء الكل</a>` : ''}</th>`).join('')}</tr>
     ${d.rows.map(row => `<tr><td class="nm" ${ed ? `data-act="g_row" data-s="${row.student_id}" style="cursor:pointer;text-decoration:underline dotted rgba(15,118,110,.45);text-underline-offset:4px" title="اضغط لملء أو مسح صف الطالب"` : ''}>${E(row.name)}</td>${d.categories.map(c => { const k = gk(row.student_id, c.id), o = G.orig[k], ev = G.edits[k], val = ev !== undefined ? ev : o.v;
       const cls = (ev !== undefined && ev !== o.v ? 'dirty ' : '') + (G.state[k] || '');
-      return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? (T.G.tapMode !== false ? 'readonly' : '') : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem">أسبوعي ${NF(o.used - o.pts + (val !== '' ? Number(val) || 0 : 0))}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
+      const wkTot = o.used - o.pts + (val !== '' ? Number(val) || 0 : 0);
+      const isDone = Number(c.weekly_max) > 0 && wkTot >= Number(c.weekly_max) - 1e-9;
+      return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}${isDone ? ' cell-done' : ''}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? (T.G.tapMode !== false ? 'readonly' : '') : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem${isDone ? ' done' : ''}" data-act="g_wkdet" data-s="${E(row.student_id)}" data-c="${E(c.id)}" title="اضغط لعرض تفصيل أيام الأسبوع">${isDone ? 'مكتمل ✓ ' : 'أسبوعي '}${NF(wkTot)}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
   h += `<div class="cu-bar2"><div class="cu-qk">${['+1', '+2', '+5', '+10', 'max', 'clear'].map(q => `<button class="cu-pill" data-act="g_q" data-q="${q}">${q === 'max' ? 'الحد' : q === 'clear' ? 'مسح' : q}</button>`).join('')}</div>
     <button class="cu-btn full" data-act="g_save" id="gSaveBtn" ${ed ? '' : 'disabled'}><svg class="ic"><use href="#i-save"/></svg> حفظ التقييم</button></div>`;
   main.innerHTML = h; gCount();
@@ -1070,7 +1332,7 @@ function gInput(t){
   const n = Number(raw), lim = gLim(k, cat), bad = raw !== '' && (isNaN(n) || n < 0 || n > lim + 1e-9);
   t.classList.toggle('bad', bad); t.classList.remove('ok', 'pend'); t.classList.toggle('dirty', raw !== G.orig[k].v && !bad);
   t.title = bad ? (n > dailyOf(cat) + 1e-9 ? 'أكبر من الحد اليومي (' + NF(dailyOf(cat)) + ')' : 'أكبر من المتبقي هذا الأسبوع (' + NF(gRem(k, cat)) + ')') : '';
-  const sp = t.nextElementSibling; if(sp && sp.classList.contains('rem')) sp.textContent = 'أسبوعي ' + NF(G.orig[k].used - G.orig[k].pts + (isNaN(n) ? 0 : n)) + '/' + NF(cat.weekly_max);
+  const sp = t.nextElementSibling; if(sp && sp.classList.contains('rem')){ const wt = G.orig[k].used - G.orig[k].pts + (isNaN(n) ? 0 : n); const dn = Number(cat.weekly_max) > 0 && wt >= Number(cat.weekly_max) - 1e-9; sp.classList.toggle('done', dn); t.classList.toggle('cell-done', dn); sp.textContent = (dn ? 'مكتمل ✓ ' : 'أسبوعي ') + NF(wt) + '/' + NF(cat.weekly_max); }
   gCount();
 }
 function gQuick(q){
@@ -1081,15 +1343,22 @@ function gQuick(q){
   inp.value = v === '' ? '' : String(Math.round(v * 100) / 100); gInput(inp);
 }
 
-function gSetVal(k, cat, valNum){
+function gSetVal(k, cat, valNum, skipZeroCap){
   const G = T.G;
   if(valNum === '' || valNum === null || valNum === undefined){
     G.edits[k] = '';
-  } else {
-    const capped = Math.max(0, Math.min(Number(valNum), gLim(k, cat)));
-    G.edits[k] = String(Math.round(capped * 10) / 10);
+    delete G.state[k];
+    return true;
   }
+  const lim = gLim(k, cat);
+  if(skipZeroCap && lim <= 0){
+    delete G.state[k];
+    return false;
+  }
+  const capped = Math.max(0, Math.min(Number(valNum), lim));
+  G.edits[k] = String(Math.round(capped * 10) / 10);
   delete G.state[k];
+  return true;
 }
 function gRowToggle(sid){
   const G = T.G, row = G.data.rows.find(r => r.student_id === sid);
@@ -1154,16 +1423,17 @@ function gFillAllMax(){
   modal.querySelector('#gSelApply').onclick = () => {
     const selected = new Set(Array.from(modal.querySelectorAll('.gSelChk:checked')).map(c => c.value));
     if(!selected.size){ toast2('اختر طالباً واحداً على الأقل'); return; }
+    let skipped = 0;
     rows.forEach(r => {
       if(!selected.has(r.student_id)) return;
       G.data.categories.forEach(c => {
         const k = gk(r.student_id, c.id);
-        gSetVal(k, c, gLim(k, c));
+        if(!gSetVal(k, c, gLim(k, c), true)) skipped++;
       });
     });
     modal.remove();
     gRender();
-    toast2('تمت تعبئة ' + AD(selected.size) + ' طالب بالحد اليومي');
+    toast2('تمت تعبئة ' + AD(selected.size) + ' طالب' + (skipped ? ' (تخطي ' + AD(skipped) + ' خانة لاكتمال الحد الأسبوعي)' : ' بالحد اليومي'));
   };
 }
 async function gAutoFromDaily(){
@@ -1332,7 +1602,7 @@ function pRender(){
   main.innerHTML = `${p.off ? (staleHtml() || '<div class="cu-warn"><svg class="ic"><use href="#i-wifi-off"/></svg> دون اتصال — ما تضيفه يُحفظ على جهازك ويُرفع عند عودة الإنترنت.</div>') : ''}${warn ? `<div class="cu-warn">${warn}</div>` : ''}${pendHtml()}
     <div class="cu-card"><div class="cu-h"><span class="dot"></span>إضافة أو خصم نقاط</div>
     <label class="cu-lbl">الطلاب — <b id="pSc">${AD(P.sids.size)}</b> محدد</label>
-    <div class="cu-row"><input class="cu-in" id="pSearch" placeholder="بحث عن طالب" value="${E(P.q || '')}"><button class="cu-btn sec sm" data-act="p_all">الكل</button><button class="cu-btn sec sm" data-act="p_none">مسح</button></div>
+    <div class="cu-row"><input class="cu-in" id="pSearch" placeholder="بحث عن طالب" value="${E(P.q || '')}"><button class="cu-btn sec sm" data-act="p_all">الكل</button><button class="cu-btn sec sm" data-act="p_low">الأقل نقاطاً</button><button class="cu-btn sec sm" data-act="p_none">مسح</button></div>
     <div id="pStuList" style="max-height:220px;overflow-y:auto;border:1px solid var(--bd);border-radius:12px;padding:2px 8px;margin-top:8px"></div>
     <label class="cu-lbl">مجالات التقييم — اختر واحداً أو أكثر</label>
     <div class="cu-chips" style="margin-top:0">${p.cats.map(c => `<button class="cu-pill ${P.cats.has(c.id) ? 'on' : ''}" data-act="p_cat" data-c="${c.id}">${c.kind === 'bonus' ? '<svg class="ic"><use href="#i-star"/></svg> ' : ''}${E(c.name)}</button>`).join('')}</div>
@@ -1402,8 +1672,10 @@ async function auditView(more){
 /* ═════════ الواجبات (المعلم) ═════════ */
 let A = null;
 const A_ST = {draft: ['مسودة', 'gray'], published: ['منشور', 'green'], closed: ['مغلق', 'slate']};
-async function tAsg(){
-  const r = await api('asg_list'); const main = $('cuMain');
+async function tAsg(){ return tAsgInto(window._cuAsgHost && !$('cuMain') ? window._cuAsgHost : $('cuMain')); }
+async function tAsgInto(main){
+  if(!main) return;
+  const r = await api('asg_list');
   let h = `<button class="cu-btn full" data-act="a_new" style="margin-bottom:12px">＋ واجب جديد</button>`;
   if(!r.rows.length) h += emptyBox('<svg class="ic"><use href="#i-clipboard-list"/></svg>', 'لا توجد واجبات بعد', 'أنشئ واجباً بأسئلة اختيار من متعدد أو صح/خطأ أو مقالية، وانشره لطلاب حلقتك.');
   h += r.rows.map(a => { const s = A_ST[a.status] || ['', 'gray'];
@@ -1429,10 +1701,10 @@ async function aForm(id){
   try {
     await tRoster();
     const own = role() === 'teacher' ? String(_currentUser.halaqa_id) : '';
-    A = {id: id || null, halaqa: own || (T.roster.halaqat[0] ? String(T.roster.halaqat[0].id) : ''), title: '', desc: '', due: '', mode: 'all', stu: new Set(), reveal: true, late: false, qs: [], hasSub: false, status: 'draft'};
+    A = {id: id || null, halaqa: own || (T.roster.halaqat[0] ? String(T.roster.halaqat[0].id) : ''), title: '', desc: '', due: '', mode: 'all', stu: new Set(), reveal: true, late: false, autoPts: false, autoPtsMode: 'fixed', autoPtsFixed: 5, qs: [], hasSub: false, status: 'draft'};
     if(id){ const r = await api('asg_get', {p_id: id}), a = r.assignment;
       Object.assign(A, {halaqa: String(a.halaqa_id), title: a.title, desc: a.description, due: toLocalDT(a.due_at), mode: (a.student_ids || []).length ? 'sel' : 'all', stu: new Set(a.student_ids || []),
-        reveal: !a.settings || a.settings.reveal_answers !== false, late: !!(a.settings && a.settings.allow_late), hasSub: r.has_submissions, status: a.status,
+        reveal: !a.settings || a.settings.reveal_answers !== false, late: !!(a.settings && a.settings.allow_late), autoPts: !!(a.settings && a.settings.auto_pts), autoPtsMode: (a.settings && a.settings.auto_pts_mode) || 'fixed', autoPtsFixed: (a.settings && a.settings.auto_pts_fixed != null) ? Number(a.settings.auto_pts_fixed) : 5, hasSub: r.has_submissions, status: a.status,
         qs: r.questions.map(q => ({qtype: q.qtype, prompt: q.prompt, options: q.qtype === 'mcq' ? q.options.slice() : [], correct: q.qtype === 'text' ? (q.correct || '') : q.correct, points: q.points}))}); }
     else A.qs = [{qtype: 'mcq', prompt: '', options: ['', ''], correct: 0, points: 1}];
   } catch(e){ m.remove(); toast2('❌ ' + e.message); return; }
@@ -1448,7 +1720,20 @@ function aRender(m){
       <label class="cu-lbl">الطلاب المستهدفون</label><div class="cu-row"><label class="cu-row"><input type="radio" name="aMode" value="all" data-act="a_stud" ${A.mode === 'all' ? 'checked' : ''}> كل طلاب الحلقة</label><label class="cu-row"><input type="radio" name="aMode" value="sel" data-act="a_stud" ${A.mode === 'sel' ? 'checked' : ''}> طلاب محددون</label></div>
       <div id="aStuBox" style="display:${A.mode === 'sel' ? 'block' : 'none'}"></div>
       <label class="cu-row" style="margin-top:10px"><input type="checkbox" data-a="reveal" ${A.reveal ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">إظهار الإجابات الصحيحة للطالب بعد التسليم</span></label>
-      <label class="cu-row" style="margin-top:6px"><input type="checkbox" data-a="late" ${A.late ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">السماح بالتسليم بعد الموعد (يُعلَّم «متأخر»)</span></label></div>
+      <label class="cu-row" style="margin-top:6px"><input type="checkbox" data-a="late" ${A.late ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">السماح بالتسليم بعد الموعد (يُعلَّم «متأخر»)</span></label>
+      <div style="margin-top:12px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
+        <label class="cu-row"><input type="checkbox" data-a="autoPts" ${A.autoPts ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:800;color:#064e3b">إضافة نقاط تلقائية للمسابقة عند حل الطالب</span></label>
+        <div id="aAutoPtsBox" style="display:${A.autoPts ? 'block' : 'none'};margin-top:8px">
+          <div class="cu-row wrap" style="margin-bottom:8px">
+            <label class="cu-row"><input type="radio" name="aPtsMode" value="score" data-a="autoPtsMode" ${A.autoPtsMode === 'score' ? 'checked' : ''}> <span style="font-size:12px;font-weight:700">إضافة علامة الواجب الفعلية</span></label>
+            <label class="cu-row"><input type="radio" name="aPtsMode" value="fixed" data-a="autoPtsMode" ${A.autoPtsMode !== 'score' ? 'checked' : ''}> <span style="font-size:12px;font-weight:700">إضافة نقاط ثابتة أحددها أنا</span></label>
+          </div>
+          <div id="aFixedWrap" style="display:${A.autoPtsMode !== 'score' ? 'block' : 'none'}">
+            <label class="cu-lbl" style="margin-top:0">عدد النقاط الثابتة المضافة تلقائياً</label>
+            <input class="cu-in" type="number" min="0.5" step="0.5" data-a="autoPtsFixed" value="${A.autoPtsFixed}" style="max-width:120px;text-align:center;font-weight:800">
+          </div>
+        </div>
+      </div></div>
     <div class="cu-card"><div class="cu-h">الأسئلة</div>${A.hasSub ? '<div class="cu-warn">وصلت إجابات لهذا الواجب — لا يمكن تغيير الأسئلة، ويمكنك تعديل العنوان والموعد والإعدادات فقط.</div>' : ''}<div id="aQs"></div>
       ${A.hasSub ? '' : `<div class="cu-row wrap" style="margin-top:8px"><button class="cu-btn sec sm" data-act="a_q" data-t="mcq">＋ اختيار من متعدد</button><button class="cu-btn sec sm" data-act="a_q" data-t="truefalse">＋ صح / خطأ</button><button class="cu-btn sec sm" data-act="a_q" data-t="text">＋ سؤال مقالي</button><button type="button" class="cu-btn sm" data-act="a_import" style="background:#0f766e"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> استيراد سريع للأسئلة</button></div>`}</div>
     <div id="aErr" class="cu-err" style="display:none"></div>
@@ -1608,7 +1893,7 @@ function aQRender(){
 }
 function aInput(e){
   const t = e.target; if(!A) return;
-  if(t.dataset.a){ const k = t.dataset.a; A[k === 'desc' ? 'desc' : k] = t.type === 'checkbox' ? t.checked : t.value; if(k === 'halaqa'){ A.stu = new Set(); aStu(); } }
+  if(t.dataset.a){ const k = t.dataset.a; A[k === 'desc' ? 'desc' : k] = t.type === 'checkbox' ? t.checked : t.value; if(k === 'halaqa'){ A.stu = new Set(); aStu(); } if(k === 'autoPts'){ const bx = $('aAutoPtsBox'); if(bx) bx.style.display = A.autoPts ? 'block' : 'none'; } if(k === 'autoPtsMode'){ const fw = $('aFixedWrap'); if(fw) fw.style.display = A.autoPtsMode !== 'score' ? 'block' : 'none'; } }
   else if(t.dataset.as){ t.checked ? A.stu.add(t.dataset.as) : A.stu.delete(t.dataset.as); }
   else if(t.name === 'aMode'){ A.mode = t.value; const b = $('aStuBox'); if(b) b.style.display = t.value === 'sel' ? 'block' : 'none'; }
   else if(t.dataset.qp != null) A.qs[Number(t.dataset.qp)].prompt = t.value;
@@ -1638,7 +1923,7 @@ async function aSave(m, publish){
     }
   }
   const payload = {id: A.id || undefined, halaqa_id: A.halaqa, title: A.title.trim(), description: (A.desc || '').trim(), due_at: A.due ? new Date(A.due).toISOString() : null,
-    student_ids: A.mode === 'sel' ? [...A.stu] : [], settings: {reveal_answers: !!A.reveal, allow_late: !!A.late}};
+    student_ids: A.mode === 'sel' ? [...A.stu] : [], settings: {reveal_answers: !!A.reveal, allow_late: !!A.late, auto_pts: !!A.autoPts, auto_pts_mode: A.autoPtsMode || 'fixed', auto_pts_fixed: Number(A.autoPtsFixed) || 5}};
   if(!A.hasSub) payload.questions = qs;
   m.querySelectorAll('[data-act="a_save"],[data-act="a_pub"]').forEach(b => b.disabled = true);
   try {
@@ -2230,19 +2515,19 @@ function repStudentHtml(d){
 async function tRepRender(){
   const main = $('cuMain'); if(!main || T.tab !== 'rep' || !T.rep) return; const r = T.rep, c = r.competition, m = T.repMode;
   const modes = [['all', '<svg class="ic"><use href="#i-users"/></svg> كل الطلاب'], ['student', '<svg class="ic"><use href="#i-user"/></svg> طالب محدد'], ['week', '<svg class="ic"><use href="#i-calendar"/></svg> أسبوع'], ['top', '<svg class="ic"><use href="#i-sparkles"/></svg> المتميزون']];
-  let h = `<div class="cu-chips" style="margin:0 0 10px">${modes.map(x => `<button class="cu-pill ${m === x[0] ? 'on' : ''}" data-act="r_mode" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  let h = `<div class="cu-toolbar"><div class="cu-seg-row">${modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-act="r_mode" data-m="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
   if(!r.students.length){ main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-trending-up"/></svg>', 'لا توجد بيانات للتقرير'); return; }
   if(m === 'student'){
     h += `<select class="cu-sel" id="rSel" style="margin-bottom:10px">${r.students.map(s => `<option value="${E(s.student_id)}" ${s.student_id === T.repSid ? 'selected' : ''}>${E(s.name)}</option>`).join('')}</select><div id="rBody">${skel(2)}</div>`;
     main.innerHTML = h;
     try { if(!T.repStu || T.repStu.student_id !== T.repSid) T.repStu = await api('comp_student_detail', {p_comp: T.cid, p_student: T.repSid});
-      $('rBody').innerHTML = `<div class="cu-row wrap" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><div class="cu-card">${repStudentHtml(T.repStu)}</div>`;
+      $('rBody').innerHTML = `<div class="cu-act-row" style="margin-bottom:8px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><button class="cu-btn full sm" style="margin-bottom:10px;background:linear-gradient(135deg,#0f172a,#1e293b)" data-act="r_cert">إصدار شهادة تقدير لهذا الطالب</button><div class="cu-card">${repStudentHtml(T.repStu)}</div>`;
     } catch(e){ $('rBody').innerHTML = errBox(e.message); }
     return;
   }
   const d = repData(m);
   if(m === 'week') h += `<select class="cu-sel" id="rWeek" style="margin-bottom:10px">${Array.from({length: c.weeks_total}, (_, i) => `<option value="${i + 1}" ${T.repWeek === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>`;
-  h += `<div class="cu-row wrap" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><div class="cu-card"><div class="cu-h">${E(d.title)}</div>${tblHtml(d.head, d.rows.map(row => row.map(x => typeof x === 'number' ? NF(x) : x)))}</div>`;
+  h += `<div class="cu-act-row" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><div class="cu-card"><div class="cu-h"><span class="dot"></span>${E(d.title)}</div>${tblHtml(d.head, d.rows.map(row => row.map(x => typeof x === 'number' ? NF(x) : x)))}</div>`;
   if(m === 'week'){ const w = (r.weeks || []).find(x => x.week === T.repWeek); h += `<div class="cu-mut">${w ? 'إجمالي نقاط الأسبوع: ' + NF(w.total) + ' · متوسط الطالب: ' + NF(w.average) : 'لا توجد نقاط في هذا الأسبوع.'}</div>`; }
   if(m === 'top'){
     h += `<div class="cu-card"><div class="cu-h"><svg class="ic"><use href="#i-trending-up"/></svg> الأكثر تطوراً (الأسبوع الأخير مقابل السابق)</div>${(d.improved || []).length ? d.improved.map((x, i) => `<div class="cu-ent"><span>${AD(i + 1)}. ${E(x.name)}</span><b class="cu-delta up">+${NF(x.improvement)}</b></div>`).join('') : '<div class="cu-mut">يظهر بعد اكتمال تقييم أسبوعين على الأقل.</div>'}</div>`;
@@ -2338,5 +2623,656 @@ window._onPushOpen = function(p, attempt){
     }
   } catch(_){}
 };
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v2.6.0: تفصيل أيام الأسبوع، الأقل نقاطاً، بطاقة المنصة، استوديو الشهادات
+═══════════════════════════════════════════════════════════════════════ */
+async function gWeekDetail(sid, cid){
+  const G = T.G;
+  const row = (G.data && G.data.rows || []).find(r => r.student_id === sid);
+  const cat = gCat(cid);
+  if(!row || !cat) return;
+  const m = modal(`<div class="cu-row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">تفصيل الأسبوع</h3><button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button></div>${skel(2)}`);
+  try {
+    const d = await api('comp_student_detail', {p_comp: T.cid, p_student: sid});
+    const wk = Number((G.data && G.data.week) || 1);
+    const entries = (d.entries || []).filter(e => !e.voided && Number(e.week) === wk && (e.category === cat.name || String(e.category_id) === String(cid)));
+    const total = entries.reduce((a, x) => a + Number(x.points || 0), 0);
+    const wMax = Number(cat.weekly_max || 0);
+    const rem = Math.max(0, wMax - total);
+    m.querySelector('.cu-sheet').innerHTML = `
+      <div class="cu-row" style="justify-content:space-between;margin-bottom:8px">
+        <h3 style="margin:0">${E(row.name)}</h3>
+        <button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button>
+      </div>
+      <div class="cu-mut" style="margin-bottom:10px">المجال: <b>${E(cat.name)}</b> · الأسبوع ${AD(wk)}</div>
+      <div class="cu-sum-bar" style="margin-top:0;margin-bottom:12px;border-top:0;padding-top:0">
+        <div class="cu-sum-item"><b>${NF(total)}</b><span>المحسوب</span></div>
+        <div class="cu-sum-item"><b>${NF(wMax)}</b><span>الحد الأسبوعي</span></div>
+        <div class="cu-sum-item"><b style="color:${rem > 0 ? '#0e9f6e' : '#64748b'}">${NF(rem)}</b><span>المتبقي</span></div>
+      </div>
+      <div class="cu-card" style="padding:10px">
+        ${entries.length ? entries.map(e => `<div class="cu-ent"><div><b>${DAYN(e.date)} · ${fmtD(e.date)}</b><div class="cu-mut">${E(e.reason || (e.type === 'eval' ? 'تقييم يومي' : 'تعديل نقاط'))}</div></div><div class="pt ${e.points < 0 ? 'neg' : 'pos'}">${SG(e.points)}</div></div>`).join('') : '<div class="cu-mut" style="text-align:center;padding:14px">لا توجد نقاط مسجّلة لهذا المجال خلال هذا الأسبوع.</div>'}
+      </div>`;
+  } catch(e){
+    m.querySelector('.cu-sheet').innerHTML = `<div class="cu-err">${E(e.message || 'تعذّر جلب التفصيل')}</div>`;
+  }
+}
+
+async function pSelectLowest(){
+  if(!T.pts || !T.pts.rows.length) return;
+  let scoreMap = {};
+  try {
+    const lb = T.lb || await api('comp_leaderboard', {p_comp: T.cid});
+    (lb.rows || []).forEach(r => { scoreMap[r.student_id] = Number(r.total || 0); });
+  } catch(e){}
+  const sorted = [...T.pts.rows].sort((a, b) => (scoreMap[a.student_id] || 0) - (scoreMap[b.student_id] || 0));
+  T.P.sids = new Set(sorted.slice(0, 5).map(r => r.student_id));
+  pStuList(); pSum();
+  toast2('تم تحديد أقل ٥ طلاب نقاطاً لتشجيعهم');
+}
+
+function loadImgSafe(src){
+  return new Promise(res => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+
+async function shareOrDownloadCanvas(canvas, filename, title){
+  try {
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    if(!blob) throw new Error('no blob');
+    const file = new File([blob], filename, {type: 'image/png'});
+    if(navigator.canShare && navigator.canShare({files: [file]})){
+      await navigator.share({files: [file], title: title || 'مركز الرضوان'});
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast2('تم حفظ الصورة على جهازك');
+  } catch(e){
+    if(e && e.name === 'AbortError') return;
+    toast2('تعذّر مشاركة الصورة، حاول التحميل مباشرة');
+  }
+}
+
+function drawRoundRect(ctx, x, y, w, h, r){
+  if(typeof ctx.roundRect === 'function'){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+  const rr = Array.isArray(r) ? r : [r, r, r, r];
+  const [tl, tr, br, bl] = rr;
+  ctx.beginPath();
+  ctx.moveTo(x + tl, y);
+  ctx.lineTo(x + w - tr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+  ctx.lineTo(x + w, y + h - br); ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+  ctx.lineTo(x + bl, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+  ctx.lineTo(x, y + tl); ctx.quadraticCurveTo(x, y, x + tl, y);
+  ctx.closePath();
+}
+function drawWrappedCentered(ctx, text, x, y, maxW, lineH){
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if(!words.length) return y;
+  let line = '', cy = y;
+  for(const w of words){
+    const test = line ? line + ' ' + w : w;
+    if(ctx.measureText(test).width > maxW && line){
+      ctx.fillText(line, x, cy);
+      line = w;
+      cy += lineH;
+    } else line = test;
+  }
+  if(line) ctx.fillText(line, x, cy);
+  return cy;
+}
+
+function drawPodiumCanvas(cv, st, bgImg, logoImg){
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if(bgImg) ctx.drawImage(bgImg, 0, 0, cv.width, cv.height);
+  else {
+    const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#064e3b'); g.addColorStop(1, '#047857');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  ctx.direction = 'rtl'; ctx.textAlign = 'center';
+
+  // شعار اختياري أعلى القوس
+  if(logoImg){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(447, 138, 42, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
+    ctx.clip(); ctx.drawImage(logoImg, 405, 96, 84, 84);
+    ctx.restore();
+  }
+
+  // العناوين موضوعة بأمان أسفل خط القوس الذهبي تماماً
+  const centerTxt = st.center || st.defCenter;
+  const titleTxt = st.title || st.defTitle;
+  const subTxt = st.subtitle || st.defSub;
+  const mottoTxt = st.motto || st.defMotto;
+
+  ctx.fillStyle = st.accentCol;
+  ctx.font = `bold 28px ${st.font}, Amiri, Cairo, sans-serif`;
+  ctx.fillText(centerTxt, 447, logoImg ? 228 : 220);
+
+  ctx.fillStyle = st.titleCol;
+  ctx.font = `bold 48px ${st.font}, Amiri, Cairo, sans-serif`;
+  ctx.fillText(titleTxt, 447, logoImg ? 292 : 284);
+
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.font = `bold 26px ${st.font}, Cairo, sans-serif`;
+  ctx.fillText(subTxt, 447, logoImg ? 344 : 336);
+
+  // منصات متدرجة مرتكزة على قاعدة موحّدة (y = 870)
+  const base = 870;
+  const getW = r => (st.winners || []).find(x => x.rank === r);
+  const slots = [
+    {w: getW(2), x: 178, wBox: 222, h: 330, lbl: 'المركز الثاني', ring: '#e2e8f0', badge: '#94a3b8', fillTop: 'rgba(226,232,240,.22)', fillBot: 'rgba(15,23,42,.38)'},
+    {w: getW(1), x: 447, wBox: 256, h: 420, lbl: 'المركز الأول', ring: '#fde047', badge: '#f59e0b', fillTop: 'rgba(253,224,71,.30)', fillBot: 'rgba(180,83,9,.36)'},
+    {w: getW(3), x: 716, wBox: 222, h: 290, lbl: 'المركز الثالث', ring: '#fdba74', badge: '#c2410c', fillTop: 'rgba(253,186,116,.22)', fillBot: 'rgba(124,45,18,.35)'},
+  ];
+  slots.forEach(s => {
+    if(!s.w) return;
+    const x0 = s.x - s.wBox / 2;
+    const y0 = base - s.h;
+    const grad = ctx.createLinearGradient(0, y0, 0, base);
+    grad.addColorStop(0, s.fillTop); grad.addColorStop(1, s.fillBot);
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = s.ring;
+    ctx.lineWidth = s.w.rank === 1 ? 4 : 2.5;
+    drawRoundRect(ctx, x0, y0, s.wBox, s.h, [24, 24, 10, 10]); ctx.fill(); ctx.stroke();
+
+    // دائرة رقم المركز
+    ctx.fillStyle = s.badge;
+    ctx.beginPath(); ctx.arc(s.x, y0 + 44, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Cairo, sans-serif';
+    ctx.fillText(AD(s.w.rank), s.x, y0 + 53);
+
+    // اسم المركز
+    ctx.fillStyle = s.ring; ctx.font = `bold 24px ${st.font}, Cairo, sans-serif`;
+    ctx.fillText(s.lbl, s.x, y0 + 104);
+
+    // اسم الطالب مع التفاف آمن حتى لا يخرج عن الإطار أبداً
+    ctx.fillStyle = '#ffffff'; ctx.font = `bold 24px ${st.font}, Cairo, sans-serif`;
+    const endY = drawWrappedCentered(ctx, String(s.w.name || ''), s.x, y0 + 150, s.wBox - 26, 33);
+
+    // النقاط
+    if(st.showScores){
+      const py = Math.min(base - 44, Math.max(endY + 56, y0 + 225));
+      ctx.fillStyle = 'rgba(0,0,0,.24)';
+      drawRoundRect(ctx, s.x - 76, py - 30, 152, 46, 23); ctx.fill();
+      ctx.fillStyle = st.accentCol; ctx.font = 'bold 27px Cairo, sans-serif';
+      ctx.fillText(NF(s.w.total) + ' نقطة', s.x, py + 2);
+    }
+  });
+
+  // قاعدة أنيقة موحدة
+  ctx.fillStyle = 'rgba(253,224,71,.28)';
+  ctx.fillRect(62, base + 2, 770, 4);
+
+  // العبارة السفلية
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.font = `bold 24px ${st.font}, Amiri, sans-serif`;
+  ctx.fillText(mottoTxt, 447, 960);
+}
+
+async function sharePodiumCard(){
+  const p = T._lastPod;
+  if(!p || !p.winners || !p.winners.length){ toast2('لا توجد نتائج لعرضها في المنصة'); return; }
+  const getWkScore = (r, w) => { if(!r || !r.weeks) return 0; const v = r.weeks[w] != null ? r.weeks[w] : r.weeks[String(w)]; return Number(v || 0); };
+  const defTitleOf = (m, w) => m === 'week' ? 'منصة تكريم الأسبوع ' + AD(w) : 'منصة التكريم الكاملة للمسابقة';
+  const st = {
+    mode: p.mode || 'all',
+    week: p.week || 1,
+    winners: p.winners,
+    center: '', defCenter: 'مركز الرضوان لتعليم القرآن الكريم',
+    title: '', defTitle: defTitleOf(p.mode, p.week),
+    subtitle: '', defSub: p.compName || '',
+    motto: '', defMotto: '«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»',
+    font: 'Amiri',
+    titleCol: '#ffffff', defTitleCol: '#ffffff',
+    accentCol: '#fde68a', defAccentCol: '#fde68a',
+    showScores: true,
+    customBg: null, customLogo: null
+  };
+  const m = modal(`<div class="cu-row" style="justify-content:space-between;margin-bottom:8px">
+      <h3 style="margin:0">استوديو منصة التكريم</h3>
+      <button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button>
+    </div>
+    <canvas id="podCv" class="cu-cert-cv" width="895" height="1120" style="max-height:46vh;width:auto;margin:0 auto"></canvas>
+    <div class="cu-row" style="margin:10px 0">
+      <button type="button" class="cu-btn cu-grow" id="podShareBtn">مشاركة عبر واتساب / حفظ</button>
+      <button type="button" class="cu-btn sec" id="podDlBtn">تحميل PNG</button>
+    </div>
+    <div class="cu-pod-switch">
+      <button type="button" data-pm="all" class="${st.mode === 'all' ? 'on' : ''}">المسابقة الكاملة</button>
+      <button type="button" data-pm="week" class="${st.mode === 'week' ? 'on' : ''}">منصة الأسبوع</button>
+    </div>
+    <div id="podWkRow" style="display:${st.mode === 'week' ? 'block' : 'none'};margin-bottom:8px">
+      <select class="cu-sel" id="podModalWk">${Array.from({length: p.weeksTotal || 1}, (_, i) => `<option value="${i + 1}" ${st.week === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>
+    </div>
+    <div class="cu-card" style="padding:10px">
+      <div class="cu-mut" style="margin-bottom:6px;font-size:10.5px">اترك أي حقل فارغاً لاستخدام النص الافتراضي الظاهر كظل، أو اكتب مباشرة للتغيير.</div>
+      <label class="cu-lbl" style="margin-top:0">اسم المركز</label><input class="cu-in" data-pf="center" placeholder="${E(st.defCenter)}">
+      <label class="cu-lbl">عنوان المنصة</label><input class="cu-in" data-pf="title" placeholder="${E(st.defTitle)}">
+      <label class="cu-lbl">اسم المسابقة / العنوان الفرعي</label><input class="cu-in" data-pf="subtitle" placeholder="${E(st.defSub)}">
+      <label class="cu-lbl">العبارة السفلية</label><input class="cu-in" data-pf="motto" placeholder="${E(st.defMotto)}">
+      <div class="cu-grid2" style="margin-top:6px">
+        <div><label class="cu-lbl">لون العنوان</label><div class="cu-color-row"><input type="color" data-pf="titleCol" value="${st.titleCol}"><button type="button" class="cu-rst-btn" data-prst="titleCol" title="إعادة الافتراضي">↺</button></div></div>
+        <div><label class="cu-lbl">لون النقاط والزخرفة</label><div class="cu-color-row"><input type="color" data-pf="accentCol" value="${st.accentCol}"><button type="button" class="cu-rst-btn" data-prst="accentCol" title="إعادة الافتراضي">↺</button></div></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:6px;align-items:end">
+        <div><label class="cu-lbl">الخط العربي</label><select class="cu-sel" data-pf="font"><option value="Amiri">أميري (نسخ)</option><option value="Cairo">كايرو (عصري)</option><option value="Tajawal">تجوال (ناعم)</option></select></div>
+        <label class="cu-row" style="padding:8px 0"><input type="checkbox" id="podShowSc" checked> <span style="font-size:12px;font-weight:800">إظهار النقاط</span></label>
+      </div>
+      <div class="cu-grid2" style="margin-top:8px">
+        <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع خلفية مخصصة<input type="file" accept="image/*" id="podBgFile" style="display:none"></label>
+        <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع شعار المركز<input type="file" accept="image/*" id="podLogoFile" style="display:none"></label>
+      </div>
+    </div>`, {sticky: true});
+
+  const cv = m.querySelector('#podCv');
+  const redraw = async () => {
+    const bg = st.customBg || await loadImgSafe('assets/podium-bg.jpg');
+    drawPodiumCanvas(cv, st, bg, st.customLogo);
+  };
+  const recomputeWinners = () => {
+    if(st.mode === 'week'){
+      st.winners = (p.allRows || []).map(r => ({...r, _sc: getWkScore(r, st.week)})).sort((a, b) => b._sc - a._sc).slice(0, 3).map((x, i) => ({...x, rank: i + 1, total: x._sc}));
+    } else {
+      st.winners = (p.allRows || []).slice(0, 3).map((x, i) => ({...x, rank: i + 1, total: Number(x.total || 0)}));
+    }
+    st.defTitle = defTitleOf(st.mode, st.week);
+    const ti = m.querySelector('[data-pf="title"]'); if(ti) ti.placeholder = st.defTitle;
+  };
+  redraw();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+  m.querySelectorAll('[data-pm]').forEach(btn => btn.addEventListener('click', () => {
+    st.mode = btn.dataset.pm;
+    m.querySelectorAll('[data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === st.mode));
+    m.querySelector('#podWkRow').style.display = st.mode === 'week' ? 'block' : 'none';
+    recomputeWinners(); redraw();
+  }));
+  m.querySelector('#podModalWk').addEventListener('change', ev => { st.week = Number(ev.target.value) || 1; recomputeWinners(); redraw(); });
+  m.querySelectorAll('[data-pf]').forEach(inp => {
+    inp.addEventListener('input', () => { st[inp.dataset.pf] = inp.value; redraw(); });
+    inp.addEventListener('change', () => { st[inp.dataset.pf] = inp.value; redraw(); });
+  });
+  m.querySelectorAll('[data-prst]').forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.prst;
+    const def = f === 'titleCol' ? st.defTitleCol : st.defAccentCol;
+    st[f] = def;
+    const inp = m.querySelector(`[data-pf="${f}"]`); if(inp) inp.value = def;
+    redraw();
+  }));
+  m.querySelector('#podShowSc').addEventListener('change', ev => { st.showScores = ev.target.checked; redraw(); });
+  const rdImg = (file, cb) => { if(!file) return; const fr = new FileReader(); fr.onload = async () => { const im = await loadImgSafe(fr.result); if(im) cb(im); }; fr.readAsDataURL(file); };
+  m.querySelector('#podBgFile').addEventListener('change', ev => rdImg(ev.target.files[0], im => { st.customBg = im; redraw(); }));
+  m.querySelector('#podLogoFile').addEventListener('change', ev => rdImg(ev.target.files[0], im => { st.customLogo = im; redraw(); }));
+  m.querySelector('#podShareBtn').addEventListener('click', () => shareOrDownloadCanvas(cv, 'podium-alridwan.png', st.title || st.defTitle));
+  m.querySelector('#podDlBtn').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'podium-alridwan.png'; document.body.appendChild(a); a.click(); a.remove();
+    toast2('تم تحميل بطاقة المنصة');
+  });
+}
+
+const CERT_TPLS = {
+  comp: {
+    label: 'شهادة مسابقة',
+    bg: 'assets/cert-emerald.jpg',
+    title: 'شهادة تقدير وتفوق',
+    subtitle: 'يسرّ مركز الرضوان لتعليم القرآن الكريم أن يمنح الطالب:',
+    body: 'تقديراً لتميزه واجتهاده وحصوله على مركز متقدم في مسابقة دوري فرسان القرآن.',
+    motto: 'نسأل الله له التوفيق والسداد وجعله من أهل القرآن وخاصته',
+    tCol: '#064e3b', nCol: '#b45309', aCol: '#0e9f6e', bCol: '#1e293b'
+  },
+  juz: {
+    label: 'إتمام حفظ جزء',
+    bg: 'assets/cert-gold.jpg',
+    title: 'شهادة إتمام حفظ',
+    subtitle: 'يهنّئ مركز الرضوان لتعليم القرآن الكريم الطالب المتميز:',
+    body: 'بمناسبة إتمامه حفظ جزء من كتاب الله تعالى بإتقان ومثابرة مباركة.',
+    motto: '«يُقَالُ لِصَاحِبِ الْقُرْآنِ: اقْرَأْ وَارْتَقِ وَرَتِّلْ»',
+    tCol: '#78350f', nCol: '#064e3b', aCol: '#b45309', bCol: '#1e293b'
+  },
+  excel: {
+    label: 'شهادة تميز',
+    bg: 'assets/cert-royal.jpg',
+    title: 'شهادة تميز وإبداع',
+    subtitle: 'يتقدّم مركز الرضوان لتعليم القرآن الكريم بأسمى آيات التقدير للطالب:',
+    body: 'لتميزه في الأخلاق والانتظام والمواظبة وتقدّمه الملموس في الحلقة.',
+    motto: 'بارك الله في جهده ونفع به الإسلام والمسلمين',
+    tCol: '#0f172a', nCol: '#b45309', aCol: '#1e293b', bCol: '#1e293b'
+  },
+  general: {
+    label: 'شكر وتقدير عامة',
+    bg: 'assets/cert-emerald.jpg',
+    title: 'شهادة شكر وتقدير',
+    subtitle: 'يتقدّم مركز الرضوان لتعليم القرآن الكريم بجزيل الشكر للطالب:',
+    body: 'تقديراً لحسن خلقه ومشاركته الفاعلة وإسهامه الطيب في أنشطة الحلقة.',
+    motto: 'دمت فخراً لوالديك ولمركزك المبارك',
+    tCol: '#064e3b', nCol: '#0f172a', aCol: '#0e9f6e', bCol: '#1e293b'
+  }
+};
+
+const CERT_SAVED_KEY = 'ridwan_cert_templates_v1';
+const loadSavedCertTpls = () => { try { return JSON.parse(localStorage.getItem(CERT_SAVED_KEY) || '[]'); } catch(e){ return []; } };
+const saveSavedCertTpls = arr => { try { localStorage.setItem(CERT_SAVED_KEY, JSON.stringify(arr)); } catch(e){} };
+
+function defaultCertPos(){
+  return {
+    logo:     {x: 576, y: 122},
+    title:    {x: 576, y: 245},
+    subtitle: {x: 576, y: 318},
+    name:     {x: 576, y: 422},
+    body:     {x: 576, y: 522},
+    motto:    {x: 576, y: 632},
+    date:     {x: 825, y: 716},
+    sig:      {x: 325, y: 716}
+  };
+}
+
+function openCertStudio(opts){
+  const tKey = (opts && opts.type && CERT_TPLS[opts.type]) ? opts.type : 'comp';
+  const tp = CERT_TPLS[tKey];
+  let defStudentName = opts && opts.name ? opts.name : '';
+  if(!defStudentName && opts && opts.studentId){
+    const r = (T.lb && T.lb.rows || []).find(x => x.student_id === opts.studentId)
+      || (T.rep && T.rep.students || []).find(x => x.student_id === opts.studentId)
+      || (T.roster && T.roster.students || []).find(x => x.id === opts.studentId);
+    if(r) defStudentName = r.name || '';
+  }
+  const defDate = fmtD(ymd(new Date()));
+  const defSig = (typeof _currentUser !== 'undefined' && _currentUser && _currentUser.name) ? _currentUser.name : 'إدارة المركز';
+
+  // القيم الفارغة تُعرض كظل (placeholder) وتُستخدم افتراضياً في اللوحة حتى تكتب مباشرة دون مسح!
+  const st = {
+    tpl: tKey, bg: tp.bg, customBg: null, customLogo: null,
+    title: '', defTitle: tp.title,
+    subtitle: '', defSubtitle: tp.subtitle,
+    name: '', defName: defStudentName || 'اسم الطالب',
+    body: '', defBody: tp.body,
+    date: '', defDate,
+    sig: '', defSig,
+    motto: '', defMotto: tp.motto,
+    font: 'Amiri',
+    tCol: tp.tCol, nCol: tp.nCol, aCol: tp.aCol, bCol: tp.bCol,
+    tSize: 58, nSize: 56, bSize: 27, lSize: 108,
+    pos: defaultCertPos(),
+    dragOn: true,
+    activeKey: null
+  };
+
+  const m = modal(`<div class="cu-row" style="justify-content:space-between;margin-bottom:6px">
+      <h3 style="margin:0">استوديو شهادات التقدير</h3>
+      <button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button>
+    </div>
+    <div style="text-align:center"><span class="cu-drag-badge" id="certDragHint">✋ اسحب أي نص أو شعار على الشهادة لتغيير مكانه</span></div>
+    <canvas id="certCv" class="cu-cert-cv draggable" width="1152" height="864"></canvas>
+    <div class="cu-row" style="margin:10px 0">
+      <button type="button" class="cu-btn cu-grow" id="certShareBtn">مشاركة عبر واتساب / حفظ</button>
+      <button type="button" class="cu-btn sec" id="certDlBtn">تحميل PNG</button>
+    </div>
+    <div class="cu-studio-tabs">
+      <button type="button" class="on" data-ctab="txt">النصوص</button>
+      <button type="button" data-ctab="sty">الألوان والخط</button>
+      <button type="button" data-ctab="tpl">القوالب والحفظ</button>
+    </div>
+
+    <div id="ctab-txt" class="cu-card" style="padding:10px">
+      <div class="cu-mut" style="margin-bottom:6px;font-size:10.5px">النص الافتراضي يظهر كظل — اكتب مباشرة في أي خانة دون الحاجة لمسح المكتوب.</div>
+      <label class="cu-lbl" style="margin-top:0">اسم الطالب</label><input class="cu-in" data-cf="name" placeholder="${E(st.defName)}">
+      <label class="cu-lbl">عنوان الشهادة</label><input class="cu-in" data-cf="title" placeholder="${E(st.defTitle)}">
+      <label class="cu-lbl">المقدمة</label><input class="cu-in" data-cf="subtitle" placeholder="${E(st.defSubtitle)}">
+      <label class="cu-lbl">نص التقدير / الإنجاز</label><textarea class="cu-ta" data-cf="body" style="min-height:58px" placeholder="${E(st.defBody)}"></textarea>
+      <div class="cu-grid2">
+        <div><label class="cu-lbl">التاريخ</label><input class="cu-in" data-cf="date" placeholder="${E(st.defDate)}"></div>
+        <div><label class="cu-lbl">توقيع المعلم / المشرف</label><input class="cu-in" data-cf="sig" placeholder="${E(st.defSig)}"></div>
+      </div>
+      <label class="cu-lbl">العبارة السفلية</label><input class="cu-in" data-cf="motto" placeholder="${E(st.defMotto)}">
+    </div>
+
+    <div id="ctab-sty" class="cu-card" style="padding:10px;display:none">
+      <div class="cu-grid2">
+        <div><label class="cu-lbl" style="margin-top:0">نوع الخط العربي</label><select class="cu-sel" data-cf="font"><option value="Amiri">أميري (نسخ كلاسيكي)</option><option value="Cairo">كايرو (عصري)</option><option value="Tajawal">تجوال (ناعم)</option></select></div>
+        <div><label class="cu-lbl" style="margin-top:0">حجم الشعار</label><input type="range" min="60" max="180" data-cf="lSize" value="${st.lSize}" style="width:100%"></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:6px">
+        <div><label class="cu-lbl">حجم العنوان</label><input type="range" min="36" max="80" data-cf="tSize" value="${st.tSize}" style="width:100%"></div>
+        <div><label class="cu-lbl">حجم اسم الطالب</label><input type="range" min="34" max="84" data-cf="nSize" value="${st.nSize}" style="width:100%"></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:6px">
+        <div><label class="cu-lbl">لون العنوان</label><div class="cu-color-row"><input type="color" data-cf="tCol" value="${st.tCol}"><button type="button" class="cu-rst-btn" data-crst="tCol" title="إعادة الافتراضي">↺</button></div></div>
+        <div><label class="cu-lbl">لون اسم الطالب</label><div class="cu-color-row"><input type="color" data-cf="nCol" value="${st.nCol}"><button type="button" class="cu-rst-btn" data-crst="nCol" title="إعادة الافتراضي">↺</button></div></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:6px">
+        <div><label class="cu-lbl">لون النص الأساسي</label><div class="cu-color-row"><input type="color" data-cf="bCol" value="${st.bCol}"><button type="button" class="cu-rst-btn" data-crst="bCol" title="إعادة الافتراضي">↺</button></div></div>
+        <div><label class="cu-lbl">لون العبارة السفلية</label><div class="cu-color-row"><input type="color" data-cf="aCol" value="${st.aCol}"><button type="button" class="cu-rst-btn" data-crst="aCol" title="إعادة الافتراضي">↺</button></div></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:10px">
+        <button type="button" class="cu-btn sec sm" id="certResetPosBtn">إعادة ضبط المواقع</button>
+        <button type="button" class="cu-btn sec sm" id="certToggleDragBtn">إيقاف السحب</button>
+      </div>
+    </div>
+
+    <div id="ctab-tpl" class="cu-card" style="padding:10px;display:none">
+      <div class="cu-cert-tpl">${Object.entries(CERT_TPLS).map(([k, v]) => `<button type="button" data-ctpl="${k}" class="${k === st.tpl ? 'on' : ''}">${v.label}</button>`).join('')}</div>
+      <div class="cu-grid2" style="margin-bottom:10px">
+        <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع خلفية مخصصة<input type="file" accept="image/*" id="certBgFile" style="display:none"></label>
+        <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع شعار / صورة<input type="file" accept="image/*" id="certLogoFile" style="display:none"></label>
+      </div>
+      <div class="cu-row">
+        <input class="cu-in" id="certSaveName" placeholder="اسم القالب لحفظه (مثال: قالب حلقة حسان)">
+        <button type="button" class="cu-btn sm" id="certSaveTplBtn">حفظ القالب</button>
+      </div>
+      <div id="certSavedList" style="margin-top:6px"></div>
+    </div>`, {sticky: true});
+
+  const cv = m.querySelector('#certCv');
+  const ctx = cv.getContext('2d');
+  const valOf = f => st[f] !== '' ? st[f] : st['def' + f[0].toUpperCase() + f.slice(1)];
+
+  let hitBoxes = [];
+  const draw = async (forExport) => {
+    hitBoxes = [];
+    const bgImg = st.customBg || await loadImgSafe(st.bg);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if(bgImg) ctx.drawImage(bgImg, 0, 0, cv.width, cv.height);
+    else { ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, cv.width, cv.height); }
+    ctx.direction = 'rtl'; ctx.textAlign = 'center';
+
+    const addBox = (key, x, y, w, h) => {
+      hitBoxes.push({key, x: x - w / 2, y: y - h, w, h});
+      if(!forExport && st.activeKey === key){
+        ctx.save();
+        ctx.strokeStyle = '#0e9f6e'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
+        ctx.strokeRect(x - w / 2 - 6, y - h - 4, w + 12, h + 14);
+        ctx.restore();
+      }
+    };
+
+    if(st.customLogo){
+      const s = Number(st.lSize || 108);
+      ctx.drawImage(st.customLogo, st.pos.logo.x - s / 2, st.pos.logo.y - s / 2, s, s);
+      addBox('logo', st.pos.logo.x, st.pos.logo.y + s / 2, s, s);
+    }
+
+    const tTxt = valOf('title');
+    ctx.fillStyle = st.tCol;
+    ctx.font = `bold ${Number(st.tSize)}px ${st.font}, Amiri, Cairo, sans-serif`;
+    ctx.fillText(tTxt, st.pos.title.x, st.pos.title.y);
+    addBox('title', st.pos.title.x, st.pos.title.y, Math.max(200, ctx.measureText(tTxt).width), Number(st.tSize));
+
+    const sTxt = valOf('subtitle');
+    ctx.fillStyle = st.bCol;
+    ctx.font = `bold 26px ${st.font}, Cairo, sans-serif`;
+    ctx.fillText(sTxt, st.pos.subtitle.x, st.pos.subtitle.y);
+    addBox('subtitle', st.pos.subtitle.x, st.pos.subtitle.y, Math.max(200, ctx.measureText(sTxt).width), 34);
+
+    const nTxt = valOf('name');
+    ctx.fillStyle = st.nCol;
+    ctx.font = `bold ${Number(st.nSize)}px ${st.font}, Amiri, Cairo, sans-serif`;
+    ctx.fillText(nTxt, st.pos.name.x, st.pos.name.y);
+    addBox('name', st.pos.name.x, st.pos.name.y, Math.max(220, ctx.measureText(nTxt).width), Number(st.nSize));
+
+    const bTxt = valOf('body');
+    ctx.fillStyle = st.bCol;
+    ctx.font = `bold ${Number(st.bSize)}px ${st.font}, Cairo, sans-serif`;
+    const endBY = drawWrappedCentered(ctx, bTxt, st.pos.body.x, st.pos.body.y, 760, Number(st.bSize) + 14);
+    addBox('body', st.pos.body.x, endBY, 640, (endBY - st.pos.body.y) + Number(st.bSize));
+
+    const mTxt = valOf('motto');
+    ctx.fillStyle = st.aCol;
+    ctx.font = `bold 23px ${st.font}, Amiri, sans-serif`;
+    ctx.fillText(mTxt, st.pos.motto.x, st.pos.motto.y);
+    addBox('motto', st.pos.motto.x, st.pos.motto.y, Math.max(180, ctx.measureText(mTxt).width), 30);
+
+    const dTxt = 'التاريخ: ' + valOf('date');
+    ctx.fillStyle = st.bCol;
+    ctx.font = `bold 22px Cairo, sans-serif`;
+    ctx.fillText(dTxt, st.pos.date.x, st.pos.date.y);
+    addBox('date', st.pos.date.x, st.pos.date.y, Math.max(160, ctx.measureText(dTxt).width), 30);
+
+    const sgTxt = 'إدارة الحلقة: ' + valOf('sig');
+    ctx.fillText(sgTxt, st.pos.sig.x, st.pos.sig.y);
+    addBox('sig', st.pos.sig.x, st.pos.sig.y, Math.max(180, ctx.measureText(sgTxt).width), 30);
+  };
+
+  // Drag & Drop (Touch + Mouse) directly on Canvas!
+  let dragKey = null, dragOX = 0, dragOY = 0;
+  const getPt = ev => {
+    const rect = cv.getBoundingClientRect();
+    const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    return {x: (cx - rect.left) * (cv.width / rect.width), y: (cy - rect.top) * (cv.height / rect.height)};
+  };
+  const onDown = ev => {
+    if(!st.dragOn) return;
+    const pt = getPt(ev);
+    for(let i = hitBoxes.length - 1; i >= 0; i--){
+      const b = hitBoxes[i];
+      if(pt.x >= b.x - 16 && pt.x <= b.x + b.w + 16 && pt.y >= b.y - 16 && pt.y <= b.y + b.h + 16){
+        dragKey = b.key; st.activeKey = b.key;
+        dragOX = pt.x - st.pos[dragKey].x; dragOY = pt.y - st.pos[dragKey].y;
+        ev.preventDefault(); draw(); return;
+      }
+    }
+    st.activeKey = null; draw();
+  };
+  const onMove = ev => {
+    if(!dragKey) return;
+    const pt = getPt(ev);
+    st.pos[dragKey].x = Math.max(60, Math.min(cv.width - 60, pt.x - dragOX));
+    st.pos[dragKey].y = Math.max(50, Math.min(cv.height - 40, pt.y - dragOY));
+    ev.preventDefault(); draw();
+  };
+  const onUp = () => { if(dragKey){ dragKey = null; } };
+  cv.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+  cv.addEventListener('touchstart', onDown, {passive: false}); cv.addEventListener('touchmove', onMove, {passive: false}); cv.addEventListener('touchend', onUp);
+  const mo = new MutationObserver(() => { if(!m.isConnected){ window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); mo.disconnect(); } });
+  mo.observe(document.body, {childList: true});
+
+  // Studio mini tabs
+  m.querySelectorAll('[data-ctab]').forEach(btn => btn.addEventListener('click', () => {
+    const k = btn.dataset.ctab;
+    m.querySelectorAll('[data-ctab]').forEach(b => b.classList.toggle('on', b.dataset.ctab === k));
+    ['txt', 'sty', 'tpl'].forEach(t => { m.querySelector('#ctab-' + t).style.display = t === k ? 'block' : 'none'; });
+  }));
+
+  // Render saved templates list
+  const renderSaved = () => {
+    const list = loadSavedCertTpls();
+    const box = m.querySelector('#certSavedList');
+    if(!box) return;
+    box.innerHTML = list.length ? list.map((it, i) => `<div class="cu-saved-tpl"><button type="button" class="load" data-cload="${i}">⭐ ${E(it.tplName)}</button><button type="button" class="cu-btn red sm" data-cdel="${i}">✕</button></div>`).join('')
+      : '<div class="cu-mut" style="font-size:10.5px">لا توجد قوالب محفوظة بعد.</div>';
+    box.querySelectorAll('[data-cload]').forEach(b => b.addEventListener('click', () => {
+      const item = list[Number(b.dataset.cload)]; if(!item) return;
+      Object.assign(st, {tpl: item.tpl || 'comp', bg: item.bg || CERT_TPLS.comp.bg, customBg: null, defTitle: item.defTitle, defSubtitle: item.defSubtitle, defBody: item.defBody, defMotto: item.defMotto, defSig: item.defSig, font: item.font || 'Amiri', tCol: item.tCol, nCol: item.nCol, bCol: item.bCol, aCol: item.aCol, tSize: item.tSize || 58, nSize: item.nSize || 56, bSize: item.bSize || 27, lSize: item.lSize || 108, pos: JSON.parse(JSON.stringify(item.pos || defaultCertPos()))});
+      ['title','subtitle','body','motto','sig'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.placeholder = st['def' + f[0].toUpperCase() + f.slice(1)]; });
+      ['tCol','nCol','bCol','aCol','font','tSize','nSize','lSize'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.value = st[f]; });
+      draw(); toast2('تم تحميل القالب: ' + item.tplName);
+    }));
+    box.querySelectorAll('[data-cdel]').forEach(b => b.addEventListener('click', () => {
+      list.splice(Number(b.dataset.cdel), 1); saveSavedCertTpls(list); renderSaved(); toast2('تم حذف القالب');
+    }));
+  };
+  renderSaved();
+
+  m.querySelector('#certSaveTplBtn').addEventListener('click', () => {
+    const nm = (m.querySelector('#certSaveName').value || '').trim();
+    if(!nm){ toast2('اكتب اسماً للقالب أولاً'); return; }
+    const list = loadSavedCertTpls();
+    list.unshift({
+      tplName: nm, tpl: st.tpl, bg: st.bg,
+      defTitle: valOf('title'), defSubtitle: valOf('subtitle'), defBody: valOf('body'), defMotto: valOf('motto'), defSig: valOf('sig'),
+      font: st.font, tCol: st.tCol, nCol: st.nCol, bCol: st.bCol, aCol: st.aCol,
+      tSize: st.tSize, nSize: st.nSize, bSize: st.bSize, lSize: st.lSize,
+      pos: st.pos
+    });
+    saveSavedCertTpls(list);
+    m.querySelector('#certSaveName').value = '';
+    renderSaved();
+    toast2('تم حفظ القالب بنجاح');
+  });
+
+  // Built-in templates switch
+  m.querySelectorAll('[data-ctpl]').forEach(btn => btn.addEventListener('click', () => {
+    const k = btn.dataset.ctpl, t = CERT_TPLS[k]; if(!t) return;
+    st.tpl = k; st.bg = t.bg; st.customBg = null;
+    st.defTitle = t.title; st.defSubtitle = t.subtitle; st.defBody = t.body; st.defMotto = t.motto;
+    st.tCol = t.tCol; st.nCol = t.nCol; st.aCol = t.aCol; st.bCol = t.bCol;
+    m.querySelectorAll('[data-ctpl]').forEach(b => b.classList.toggle('on', b.dataset.ctpl === k));
+    ['title','subtitle','body','motto'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.placeholder = st['def' + f[0].toUpperCase() + f.slice(1)]; });
+    ['tCol','nCol','aCol','bCol'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.value = st[f]; });
+    draw();
+  }));
+
+  // Inputs live update
+  m.querySelectorAll('[data-cf]').forEach(inp => {
+    inp.addEventListener('input', () => { st[inp.dataset.cf] = inp.value; draw(); });
+    inp.addEventListener('change', () => { st[inp.dataset.cf] = inp.value; draw(); });
+  });
+
+  // Color Reset buttons
+  m.querySelectorAll('[data-crst]').forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.crst, baseTpl = CERT_TPLS[st.tpl] || CERT_TPLS.comp;
+    st[f] = baseTpl[f];
+    const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.value = st[f];
+    draw();
+  }));
+
+  m.querySelector('#certResetPosBtn').addEventListener('click', () => { st.pos = defaultCertPos(); st.activeKey = null; draw(); toast2('تمت إعادة المواقع الافتراضية'); });
+  m.querySelector('#certToggleDragBtn').addEventListener('click', ev => {
+    st.dragOn = !st.dragOn; st.activeKey = null;
+    cv.classList.toggle('draggable', st.dragOn);
+    ev.target.textContent = st.dragOn ? 'إيقاف السحب' : 'تفعيل السحب';
+    m.querySelector('#certDragHint').style.display = st.dragOn ? 'inline-flex' : 'none';
+    draw();
+  });
+
+  const readFileImg = (file, cb) => { if(!file) return; const fr = new FileReader(); fr.onload = async () => { const im = await loadImgSafe(fr.result); if(im) cb(im); }; fr.readAsDataURL(file); };
+  m.querySelector('#certBgFile').addEventListener('change', ev => readFileImg(ev.target.files[0], im => { st.customBg = im; draw(); }));
+  m.querySelector('#certLogoFile').addEventListener('change', ev => readFileImg(ev.target.files[0], im => { st.customLogo = im; draw(); }));
+
+  m.querySelector('#certShareBtn').addEventListener('click', async () => { st.activeKey = null; await draw(true); await shareOrDownloadCanvas(cv, 'certificate-' + valOf('name') + '.png', valOf('title')); });
+  m.querySelector('#certDlBtn').addEventListener('click', async () => {
+    st.activeKey = null; await draw(true);
+    const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'certificate-' + valOf('name') + '.png'; document.body.appendChild(a); a.click(); a.remove();
+    toast2('تم تحميل الشهادة كصورة PNG');
+  });
+
+  draw();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
+}
 
 })();

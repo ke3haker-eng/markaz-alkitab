@@ -3,13 +3,13 @@
    يحفظ الملفات محلياً للعمل بدون إنترنت
 ═══════════════════════════════════════════ */
 
-const CACHE_NAME = 'markaz-alkitab-v2-5-28';
+const CACHE_NAME = 'markaz-alkitab-v2-6-3';
 
 /* ملفات التطبيق الأساسية (تُحفظ كلها عند التثبيت، والمكتبات محلية فتعمل بلا إنترنت) */
 const CORE = [
   './',
   './index.html',
-  './competition.js?v=2.5.28',
+  './competition.js?v=2.6.3',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -24,11 +24,23 @@ const CORE = [
   './vendor/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2',
   './vendor/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2',
   './vendor/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2',
-  './vendor/fonts/ibm-plex-sans-arabic-latin-700-normal.woff2'
+  './vendor/fonts/ibm-plex-sans-arabic-latin-700-normal.woff2',
+  './assets/badge-discipline.jpg',
+  './assets/badge-effort.jpg',
+  './assets/badge-hifz.jpg',
+  './assets/badge-manners.jpg',
+  './assets/badge-mastery.jpg',
+  './assets/badge-review.jpg',
+  './assets/cert-emerald.jpg',
+  './assets/cert-gold.jpg',
+  './assets/cert-royal.jpg',
+  './assets/islamic-bg.jpg',
+  './assets/podium-bg.jpg',
+  './assets/student-hero-bg.jpg'
 ];
 
 /* أقصى انتظار للشبكة قبل الرجوع للنسخة المحفوظة (يمنع التعليق عند ضعف الإنترنت) */
-const NET_TIMEOUT = 3500;
+const NET_TIMEOUT = 5000;
 
 /* ── تثبيت: كل ملف يُحفظ على حدة، ويفشل التثبيت فقط إن غابت الصفحة الرئيسية ── */
 self.addEventListener('install', event => {
@@ -62,7 +74,7 @@ async function networkFirst(req) {
     if (c) return c;
   }
 
-  const net = fetch(req).then(res => {
+  const net = fetch(req, { cache: 'no-store' }).then(res => {
     if (res && res.ok && !res.redirected) cache.put(req, res.clone()).catch(() => {});
     return res;
   });
