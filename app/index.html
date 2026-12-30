@@ -2539,7 +2539,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.6.3';
+const APP_VERSION = '2.6.4';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -4272,7 +4272,7 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.3)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.4)...</div>';
   if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
   window._masoolStorageTimer = setTimeout(() => {
     const b = document.getElementById('masoolStorageBody');
@@ -4919,18 +4919,34 @@ async function showStudentPortal(user){
 async function _refreshStudentFromSupabase(user){
   try {
     /* البحث بـ user_id أولاً، ثم باسم المستخدم */
+    const _hids = (halaqatList||[]).map(h=>h.id).filter(Boolean);
+    const _pickStudentRow = (list) => {
+      if(!list || !list.length) return null;
+      let pool = list.slice();
+      if(_hids.length){
+        const inCenter = pool.filter(r => r && _hids.includes(r.halaqa_id));
+        if(inCenter.length) pool = inCenter;
+      }
+      if(user.halaqa_id){
+        const sameHq = pool.filter(r => r && r.halaqa_id === user.halaqa_id);
+        if(sameHq.length) pool = sameHq;
+      }
+      const active = pool.filter(r => r && r.is_active !== false && !r.archived);
+      if(active.length) pool = active;
+      pool.sort((a,b) => String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || '')));
+      return pool[0] || null;
+    };
     let student = null;
     if(user.id){
-      const {data:s1} = await _supa.from('students').select('*').eq('user_id',user.id).single();
-      student = s1;
+      const {data:s1} = await _supa.from('students').select('*').eq('user_id',user.id).order('created_at', {ascending:false});
+      student = _pickStudentRow(s1);
     }
     /* نحصر البحث بحلقات مركز الطالب فقط (حتى لا يرتبط بطالب مماثل الاسم في مركز آخر) */
-    const _hids = (halaqatList||[]).map(h=>h.id).filter(Boolean);
     if(!student && user.username){
-      let q2 = _supa.from('students').select('*').eq('username_cache',user.username);
+      let q2 = _supa.from('students').select('*').eq('username_cache',user.username).order('created_at', {ascending:false});
       if(_hids.length) q2 = q2.in('halaqa_id', _hids);
-      const {data:s2} = await q2.limit(1);
-      student = (s2 && s2[0]) || null;
+      const {data:s2} = await q2;
+      student = _pickStudentRow(s2);
       if(student && user.id){
         await _supa.from('students').update({user_id:user.id}).eq('id',student.id);
         _rpcT('app_activate_self', {}, true).catch(()=>{});
@@ -5579,8 +5595,9 @@ function logoutStudent(){
   document.getElementById('studentPortal').classList.add('hidden');
   document.getElementById('auth').classList.remove('hidden');
   showAuthPanel('choice');
-  /* تنظيف الحالة */
+  /* تنظيف الحالة ومسابقات الطالب السابق بالكامل */
   _spAllRecords = [];
+  if(window.CompUI && typeof CompUI.resetStudent === 'function'){ try{ CompUI.resetStudent(); }catch(e){} }
   if(_spAttChartInst){ _spAttChartInst.destroy(); _spAttChartInst=null; }
   if(_spAttChartFullInst){ _spAttChartFullInst.destroy(); _spAttChartFullInst=null; }
   /* إعادة تعيين التابات */
@@ -14201,15 +14218,15 @@ window.addEventListener('load', ()=>{
       if(_swHadController){
         _showUpdateBanner();
         try {
-          if(!sessionStorage.getItem('sw_auto_reload_263')){
-            sessionStorage.setItem('sw_auto_reload_263', '1');
+          if(!sessionStorage.getItem('sw_auto_reload_264')){
+            sessionStorage.setItem('sw_auto_reload_264', '1');
             window.location.reload();
           }
         } catch(e){}
       }
       _swHadController = true;
     });
-    navigator.serviceWorker.register('./sw.js?v=2.6.3', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=2.6.4', {scope: './', updateViaCache: 'none'})
       .then(reg=>{
         if(reg.update) reg.update();
         /* فحص دوري عن تحديثات جديدة */
@@ -14385,7 +14402,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.6.3"></script>
+<script src="competition.js?v=2.6.4"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);

@@ -411,6 +411,19 @@ function printHtml(html){
 const S = {host: null, seg: 'comp', comps: null, cid: null, d: null, lvl: '', showAll: false, showEnt: false, viewingArchived: false,
            asg: null, asgOpen: null, ans: {}, asgOp: {}, chat: {rows: [], last: 0, pend: []}, timer: null, chatTimer: null, stamp: null};
 
+let _sGen = 0;
+CU.resetStudent = function(){
+  _sGen++;
+  try { if(S.chatTimer){ clearInterval(S.chatTimer); S.chatTimer = null; } } catch(e){}
+  S.comps = null; S.cid = null; S.d = null; S.lvl = '';
+  S.showAll = false; S.showEnt = false; S.viewingArchived = false;
+  S.asg = null; S.asgOpen = null; S.ans = {}; S.stamp = null;
+  if(typeof S.chat !== 'undefined') S.chat = null;
+  if(typeof S.lastMsgId !== 'undefined') S.lastMsgId = null;
+  if(typeof LAST !== 'undefined' && LAST) LAST.stale = null;
+  if(S.host){ try { S.host.innerHTML = ''; } catch(e){} }
+};
+
 CU.renderStudent = function(host, initialSeg, initialAsgId){
   injectCss();
   S.host = host;
@@ -480,12 +493,17 @@ const SH = {
 /* ── المسابقة ── */
 function sVisibleComps(){ return (S.comps || []).filter(c => !(c.settings && c.settings.archived)); }
 async function sComp(force, soft){
+  const g = _sGen;
   const body = $('cuBody'); if(!body || S.seg !== 'comp') return;
   LAST.stale = null;
   if(!S.comps || force){
     if(!soft) body.innerHTML = skel(4);
-    try { S.comps = (await api('comp_list')).rows; }
-    catch(e){ if(!soft) body.innerHTML = eb(e, 'retryComp'); return; }
+    try {
+      const _res = await api('comp_list');
+      if(g !== _sGen) return;
+      S.comps = _res.rows;
+    }
+    catch(e){ if(g !== _sGen) return; if(!soft) body.innerHTML = eb(e, 'retryComp'); return; }
   }
   const vis = sVisibleComps();
   const activeComps = vis.filter(c => c.state !== 'ended');
@@ -544,7 +562,7 @@ function sRenderComp(){
     const top = rows.slice(0, 3);
     if(top.length){
       const order = [top[1], top[0], top[2]].filter(Boolean); const cls = x => 'p' + Math.min(3, x.rank);
-      h += `<div class="cu-podium" style="margin-top:12px">${order.map(x => `<div class="cu-pod ${cls(x)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}${x.me ? ' (أنت)' : ''}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div>`;
+      h += `<div class="cu-podium" style="margin-top:12px">${order.map(x => `<div class="cu-pod ${cls(x)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}${(((typeof _currentUser !== 'undefined' && _currentUser && _currentUser.student_id && x.student_id) ? String(x.student_id) === String(_currentUser.student_id) : !!x.me)) ? ' (أنت)' : ''}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div>`;
     }
     const levels = [...new Set(rows.map(r => r.level).filter(Boolean))];
     const showLv = c.settings && c.settings.levels !== false && levels.length > 1;
@@ -552,7 +570,7 @@ function sRenderComp(){
     h += `<button class="cu-btn sec full" style="margin-top:10px" data-act="toggleAll">${S.showAll ? 'إخفاء' : 'عرض'} الترتيب الكامل (${AD(rows.length)})</button>`;
     if(S.showAll){
       if(showLv) h += `<div class="cu-chips"><button class="cu-pill ${S.lvl ? '' : 'on'}" data-act="lvl" data-l="">الكل</button>${LEVELS.filter(l => levels.includes(l)).map(l => `<button class="cu-pill ${S.lvl === l ? 'on' : ''}" data-act="lvl" data-l="${l}">${l}</button>`).join('')}</div>`;
-      h += `<div class="cu-scroll" style="margin-top:8px"><table class="cu-tbl"><tr><th>#</th><th class="nm">الطالب</th><th>النقاط</th></tr>${list.map(r => `<tr class="${r.me ? 'me' : ''}"><td>${AD(r.rank)}</td><td class="nm">${E(r.name)} ${showLv ? lvlChip(r.level) : ''}</td><td>${NF(r.total)}</td></tr>`).join('')}</table></div>`;
+      h += `<div class="cu-scroll" style="margin-top:8px"><table class="cu-tbl"><tr><th>#</th><th class="nm">الطالب</th><th>النقاط</th></tr>${list.map(r => `<tr class="${(((typeof _currentUser !== 'undefined' && _currentUser && _currentUser.student_id && r.student_id) ? String(r.student_id) === String(_currentUser.student_id) : !!r.me)) ? 'me' : ''}"><td>${AD(r.rank)}</td><td class="nm">${E(r.name)} ${showLv ? lvlChip(r.level) : ''}</td><td>${NF(r.total)}</td></tr>`).join('')}</table></div>`;
     }
   }
   h += `</div>`;
