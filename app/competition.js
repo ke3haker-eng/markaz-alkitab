@@ -9,7 +9,15 @@
 const _canCompEdit = () => {
   try {
     if(typeof _currentUser !== 'undefined' && _currentUser && _currentUser.role === 'employee'){
-      return typeof can === 'function' ? !!can('competitions') : false;
+      return typeof can === 'function' ? (!!can('comp_manage') || !!can('competitions')) : false;
+    }
+  } catch(e){}
+  return true;
+};
+const _canCompScore = () => {
+  try {
+    if(typeof _currentUser !== 'undefined' && _currentUser && _currentUser.role === 'employee'){
+      return typeof can === 'function' ? (!!can('comp_score') || !!can('comp_manage') || !!can('competitions')) : false;
     }
   } catch(e){}
   return true;
@@ -859,9 +867,11 @@ const TH = {
   cmp: async t => { T.cid = t.value; T.comp = null; T.lb = null; T.G = {date: null, data: null, orig: {}, edits: {}, state: {}, focus: null}; T.pts = null; T.rep = null;
     try { T.comp = await api('comp_get', {p_id: T.cid}); } catch(e){ toast2('❌ ' + e.message); } tGo(T.tab); },
   /* المسابقات */
-  new: () => tForm(null), edit: t => tForm(t.dataset.id),
+  new: () => { if(!_canCompEdit()){ toast2('ليست لديك صلاحية إنشاء مسابقة'); return; } tForm(null); },
+  edit: t => { if(!_canCompEdit()){ toast2('ليست لديك صلاحية تعديل المسابقة'); return; } tForm(t.dataset.id); },
   open: async t => { T.cid = t.dataset.id; T.comp = await api('comp_get', {p_id: T.cid}); tGo('board'); },
-  status: t => tStatus(t.dataset.id, t.dataset.s), del: t => tDelete(t.dataset.id),
+  status: t => { if(!_canCompEdit()){ toast2('ليست لديك صلاحية تغيير حالة المسابقة'); return; } tStatus(t.dataset.id, t.dataset.s); },
+  del: t => { if(!_canCompEdit()){ toast2('ليست لديك صلاحية حذف المسابقة'); return; } tDelete(t.dataset.id); },
   /* نموذج المسابقة */
   f_close: t => t.closest('.cu-modal').remove(), f_preview: t => fPreview(t.closest('.cu-modal')), f_save: t => fSave(t.closest('.cu-modal'), false), f_pub: t => fSave(t.closest('.cu-modal'), true),
   f_dur: t => { F.end = addDays(F.start, Number(t.dataset.n) - 1); const e = $('fEnd'); if(e) e.value = F.end; },
