@@ -6,6 +6,14 @@
 ═══════════════════════════════════════════════════════════════════════ */
 (function(){
 'use strict';
+const _canCompEdit = () => {
+  try {
+    if(typeof _currentUser !== 'undefined' && _currentUser && _currentUser.role === 'employee'){
+      return typeof can === 'function' ? !!can('competitions') : false;
+    }
+  } catch(e){}
+  return true;
+};
 const CU = window.CompUI = {};
 
 /* ───────── أدوات عامة ───────── */
@@ -1075,8 +1083,8 @@ function fCats(){
         <button type="button" class="cu-btn red sm" data-act="f_catdel" data-i="${i}" title="حذف"><svg class="ic"><use href="#i-x"/></svg></button>
       </div>
       <div class="cat-nums">
-        <div><span class="cat-lbl">الحد الأسبوعي</span><input class="cu-in" style="padding:7px 10px;text-align:center;font-weight:800" type="number" min="0" step="0.5" data-cm="${i}" value="${c.weekly_max_points}"></div>
-        <div><span class="cat-lbl">الحد اليومي (تلقائي ${NF(autoDaily)})</span><input class="cu-in" style="padding:7px 10px;text-align:center;font-weight:800" type="number" min="0" step="0.5" data-cd="${i}" value="${c.daily_max_points == null ? '' : c.daily_max_points}" placeholder="${NF(autoDaily)}"></div>
+        <div><span class="cat-lbl">الحد الأسبوعي</span><input class="cu-in" style="padding:7px 10px;text-align:center;font-weight:800" type="number" min="0" step="0.01" data-cm="${i}" value="${c.weekly_max_points}"></div>
+        <div><span class="cat-lbl">الحد اليومي (تلقائي ${NF(autoDaily)})</span><input class="cu-in" style="padding:7px 10px;text-align:center;font-weight:800" type="number" min="0" step="0.01" data-cd="${i}" value="${c.daily_max_points == null ? '' : c.daily_max_points}" placeholder="${NF(autoDaily)}"></div>
       </div>
       ${c.kind === 'bonus' ? '<div class="cu-mut" style="font-size:10px;margin-top:6px"><svg class="ic"><use href="#i-star"/></svg> مجال مكافآت (يُستخدم من لوحة النقاط)</div>' : ''}
     </div>`;
@@ -1085,7 +1093,7 @@ function fCats(){
 }
 function fItems(){
   const box = $('fItems'); if(!box) return;
-  box.innerHTML = F.settings.bonus_items.map((it, i) => `<div class="cu-row" style="margin-bottom:6px"><input class="cu-in" style="flex:1;padding:8px" data-in="${i}" value="${E(it.name)}" placeholder="مثال: صيام تطوع اختياري"><input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-ip="${i}" value="${it.points}"><button class="cu-btn red sm" data-act="f_itemdel" data-i="${i}"><svg class="ic"><use href="#i-x"/></svg></button></div>`).join('')
+  box.innerHTML = F.settings.bonus_items.map((it, i) => `<div class="cu-row" style="margin-bottom:6px"><input class="cu-in" style="flex:1;padding:8px" data-in="${i}" value="${E(it.name)}" placeholder="مثال: صيام تطوع اختياري"><input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.01" data-ip="${i}" value="${it.points}"><button class="cu-btn red sm" data-act="f_itemdel" data-i="${i}"><svg class="ic"><use href="#i-x"/></svg></button></div>`).join('')
     + `<button class="cu-btn sec sm" data-act="f_itemadd">＋ إضافة خيار</button><div class="cu-mut" style="margin-top:6px"><svg class="ic"><use href="#i-triangle-alert"/></svg> الصيام اختياري تماماً ويراعي العمر والصحة وموافقة ولي الأمر؛ يمكن استبداله بعمل خير مناسب.</div>`;
 }
 function fInput(e){
@@ -1748,7 +1756,7 @@ function aRender(m){
           </div>
           <div id="aFixedWrap" style="display:${A.autoPtsMode !== 'score' ? 'block' : 'none'}">
             <label class="cu-lbl" style="margin-top:0">عدد النقاط الثابتة المضافة تلقائياً</label>
-            <input class="cu-in" type="number" min="0.5" step="0.5" data-a="autoPtsFixed" value="${A.autoPtsFixed}" style="max-width:120px;text-align:center;font-weight:800">
+            <input class="cu-in" type="number" min="0.01" step="0.01" data-a="autoPtsFixed" value="${A.autoPtsFixed}" style="max-width:120px;text-align:center;font-weight:800">
           </div>
         </div>
       </div></div>
@@ -1907,7 +1915,7 @@ function aQRender(){
     ${q.qtype === 'mcq' ? q.options.map((o, k) => `<div class="cu-row" style="margin-top:6px"><input type="radio" name="qc${i}" data-qc="${i}" value="${k}" ${q.correct === k ? 'checked' : ''} ${A.hasSub ? 'disabled' : ''}><input class="cu-in" style="padding:8px" data-qo="${i}:${k}" value="${E(o)}" placeholder="الخيار ${AD(k + 1)}" ${A.hasSub ? 'disabled' : ''}>${q.options.length > 2 && !A.hasSub ? `<button class="cu-btn red sm" data-act="a_optdel" data-i="${i}" data-o="${k}"><svg class="ic"><use href="#i-x"/></svg></button>` : ''}</div>`).join('') + (q.options.length < 6 && !A.hasSub ? `<button class="cu-btn sec sm" style="margin-top:6px" data-act="a_optadd" data-i="${i}">＋ خيار</button>` : '') + '<div class="cu-mut" style="margin-top:4px">حدّد الدائرة بجانب الإجابة الصحيحة.</div>' : ''}
     ${q.qtype === 'truefalse' ? `<label class="cu-lbl">الإجابة الصحيحة</label><select class="cu-sel" data-qtf="${i}" ${A.hasSub ? 'disabled' : ''}><option value="1" ${q.correct === true ? 'selected' : ''}>صح</option><option value="0" ${q.correct === false ? 'selected' : ''}>خطأ</option></select>` : ''}
     ${q.qtype === 'text' ? `<textarea class="cu-ta" style="min-height:44px;margin-top:6px" data-qm="${i}" placeholder="إجابة نموذجية للمعلم (اختياري، لا تظهر للطالب)" ${A.hasSub ? 'disabled' : ''}>${E(q.correct || '')}</textarea>` : ''}
-    <label class="cu-lbl">الدرجة</label><input class="cu-in" style="width:90px;padding:8px" type="number" min="0" step="0.5" data-qpt="${i}" value="${q.points}" ${A.hasSub ? 'disabled' : ''}></div>`).join('') || '<div class="cu-mut">لا توجد أسئلة.</div>';
+    <label class="cu-lbl">الدرجة</label><input class="cu-in" style="width:90px;padding:8px" type="number" min="0" step="0.01" data-qpt="${i}" value="${q.points}" ${A.hasSub ? 'disabled' : ''}></div>`).join('') || '<div class="cu-mut">لا توجد أسئلة.</div>';
 }
 function aInput(e){
   const t = e.target; if(!A) return;
@@ -1968,7 +1976,7 @@ async function aSubmission(id, sid){
     ${r.questions.map((q, i) => { const ans = q.answer;
       let body = q.qtype === 'mcq' ? `<div class="cu-opt ${ans === q.correct ? 'right' : 'wrong'}" style="cursor:default">${ans == null ? '— لم يُجب —' : E(q.options[ans])}</div>${ans !== q.correct ? `<div class="cu-mut">الصحيح: ${E(q.options[q.correct])}</div>` : ''}`
         : q.qtype === 'truefalse' ? `<div class="cu-opt ${ans === q.correct ? 'right' : 'wrong'}" style="cursor:default">${ans == null ? '— لم يُجب —' : ans ? 'صح' : 'خطأ'}</div>`
-        : `<div class="cu-opt" style="cursor:default;white-space:pre-wrap">${E(ans || '— لم يُجب —')}</div>${q.correct ? `<div class="cu-mut">إجابة نموذجية: ${E(q.correct)}</div>` : ''}<label class="cu-lbl">الدرجة (من ${NF(q.points)})</label><input class="cu-in" style="width:100px" type="number" min="0" max="${q.points}" step="0.5" data-gr="${q.id}" value="${q.grade == null ? '' : q.grade}">`;
+        : `<div class="cu-opt" style="cursor:default;white-space:pre-wrap">${E(ans || '— لم يُجب —')}</div>${q.correct ? `<div class="cu-mut">إجابة نموذجية: ${E(q.correct)}</div>` : ''}<label class="cu-lbl">الدرجة (من ${NF(q.points)})</label><input class="cu-in" style="width:100px" type="number" min="0" max="${q.points}" step="0.01" data-gr="${q.id}" value="${q.grade == null ? '' : q.grade}">`;
       return `<div class="cu-q"><div style="font-size:13px;font-weight:900">${AD(i + 1)}. ${E(q.prompt)} <span class="cu-mut">(${NF(q.points)})</span></div>${body}</div>`; }).join('')}
     <label class="cu-lbl">ملاحظة للطالب (اختياري)</label><textarea class="cu-ta" id="grFb" placeholder="أحسنت…">${E(r.feedback || '')}</textarea>
     <div id="grErr" class="cu-err" style="display:none;margin-top:8px"></div><button class="cu-btn full" style="margin-top:10px" data-act="a_grade" data-id="${id}" data-s="${E(sid)}"><svg class="ic"><use href="#i-save"/></svg> حفظ التصحيح</button>`;
