@@ -681,6 +681,35 @@ input[type="tel"], .phone-ltr { direction: ltr; text-align: right; }
     gap: 12px;
   }
 }
+
+/* ── v2.6.11: مربع بحث بسيط فوق قائمة السور الأصلية بدون تغيير شكلها ── */
+.sura-filter-box {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+  padding: 8px 11px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  display: block;
+}
+.sura-filter-box:focus {
+  border-color: #059669;
+  box-shadow: 0 0 0 2px rgba(5,150,105,.15);
+}
+[data-dark="1"] .sura-filter-box, body.dark .sura-filter-box {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+@media (max-width: 640px) {
+  .sura-filter-box { font-size: 16px; min-height: 40px; }
+}
 </style>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/chart.umd.min.js"></script>
@@ -2598,7 +2627,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.6.10';
+const APP_VERSION = '2.6.11';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -4308,7 +4337,7 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.10)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.11)...</div>';
   if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
   window._masoolStorageTimer = setTimeout(() => {
     const b = document.getElementById('masoolStorageBody');
@@ -14257,15 +14286,15 @@ window.addEventListener('load', ()=>{
       if(_swHadController){
         _showUpdateBanner();
         try {
-          if(!sessionStorage.getItem('sw_auto_reload_2610')){
-            sessionStorage.setItem('sw_auto_reload_2610', '1');
+          if(!sessionStorage.getItem('sw_auto_reload_2611')){
+            sessionStorage.setItem('sw_auto_reload_2611', '1');
             window.location.reload();
           }
         } catch(e){}
       }
       _swHadController = true;
     });
-    navigator.serviceWorker.register('./sw.js?v=2.6.10', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=2.6.11', {scope: './', updateViaCache: 'none'})
       .then(reg=>{
         if(reg.update) reg.update();
         /* فحص دوري عن تحديثات جديدة */
@@ -14441,7 +14470,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.6.10"></script>
+<script src="competition.js?v=2.6.11"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
@@ -14529,21 +14558,105 @@ function _switchSettingsTab(tab){
   function _normAr(s){
     return String(s || '')
       .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
   }
-  function _syncDayDefault(){
+  function _setTodayDay(){
     const el = document.getElementById('inpDay');
-    if(!el || el.dataset.dayAutoInit === '1') return;
+    if(!el) return;
+    const btn = document.getElementById('btnSave');
+    // لا نغيّر اليوم عند تعديل سجل قديم
+    if(btn && btn.dataset && btn.dataset.editId) return;
     const today = _AR_WEEKDAYS[new Date().getDay()] || 'السبت';
     for(const opt of el.options){
       const val = (opt.value || opt.textContent || '').trim();
-      if(_normAr(val) === _normAr(today)){ el.value = opt.value || opt.textContent; break; }
+      if(_normAr(val) === _normAr(today)){
+        el.value = opt.value || opt.textContent;
+        break;
+      }
     }
-    el.dataset.dayAutoInit = '1';
   }
+  function _attachNativeSuraSearch(selId){
+    const sel = document.getElementById(selId);
+    if(!sel || !sel.parentNode || sel.dataset.searchAttached === '1') return;
+    if(!sel.options || sel.options.length === 0) return;
+
+    const allOpts = Array.from(sel.options).map(o => ({
+      value: o.value,
+      text: o.textContent,
+      norm: _normAr(o.textContent || o.value),
+      selected: o.selected
+    }));
+
+    const inp = document.createElement('input');
+    inp.type = 'search';
+    inp.className = 'sura-filter-box';
+    inp.id = 'suraSearch_' + selId;
+    inp.placeholder = 'ابحث عن اسم السورة...';
+    inp.setAttribute('aria-label', 'ابحث عن اسم السورة');
+
+    const _syncSelectedToCache = () => {
+      const map = new Map();
+      Array.from(sel.options).forEach(o => map.set(o.value, o.selected));
+      allOpts.forEach(item => {
+        if(map.has(item.value)) item.selected = map.get(item.value);
+      });
+    };
+
+    const _renderFiltered = () => {
+      const q = _normAr(inp.value);
+      const frag = document.createDocumentFragment();
+      allOpts.forEach(item => {
+        if(!q || item.norm.includes(q) || item.selected){
+          const o = document.createElement('option');
+          o.value = item.value;
+          o.textContent = item.text;
+          o.selected = item.selected;
+          frag.appendChild(o);
+        }
+      });
+      sel.innerHTML = '';
+      sel.appendChild(frag);
+    };
+
+    sel.addEventListener('change', _syncSelectedToCache);
+    inp.addEventListener('input', () => {
+      _syncSelectedToCache();
+      _renderFiltered();
+    });
+
+    sel.parentNode.insertBefore(inp, sel);
+    sel.dataset.searchAttached = '1';
+  }
+
+  function _initAll(){
+    _attachNativeSuraSearch('inpSura');
+    _attachNativeSuraSearch('bulkSura');
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    _syncDayDefault();
-    const mo = new MutationObserver(() => _syncDayDefault());
+    _initAll();
+    _setTodayDay();
+    setTimeout(() => { _initAll(); _setTodayDay(); }, 500);
+
+    // تحديث اليوم تلقائياً عند استدعاء resetForm()
+    if(typeof window.resetForm === 'function' && !window.resetForm._v2611){
+      const _origReset = window.resetForm;
+      const _wrapped = function(){
+        const res = _origReset.apply(this, arguments);
+        _setTodayDay();
+        const sInp = document.getElementById('suraSearch_inpSura');
+        if(sInp && sInp.value){
+          sInp.value = '';
+          sInp.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        return res;
+      };
+      _wrapped._v2611 = true;
+      window.resetForm = _wrapped;
+    }
+
+    const mo = new MutationObserver(() => _initAll());
     mo.observe(document.body, { childList: true, subtree: true });
   });
 })();
