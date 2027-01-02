@@ -934,7 +934,7 @@ input[type=date]{min-width:0;max-width:100%}
     <button onclick="showAuthPanel('supervisor')" style="background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:12px;margin-bottom:12px;padding:0;font-family:inherit"><svg class="ic"><use href="#i-arrow-right"/></svg> رجوع</button>
     <div class="auth-icon"><svg class="ic"><use href="#i-school"/></svg></div>
     <h2 class="auth-title">حساب معلم</h2>
-    <p class="auth-sub">سيتحتاج موافقة المشرف</p>
+    <p class="auth-sub">سيحتاج موافقة المشرف</p>
     <input id="regUsername" type="text" placeholder="اسم المستخدم" class="auth-input rtl">
     <input id="regFullName" type="text" placeholder="الاسم الكامل" class="auth-input rtl">
     <input id="regCenterCode" type="text" placeholder="كود المركز (يعطيك إياه المشرف)" class="auth-input rtl">
@@ -1875,7 +1875,7 @@ input[type=date]{min-width:0;max-width:100%}
         <textarea id="dqTextArea" class="fi" style="height:84px;font-size:13px;margin-bottom:10px" placeholder="اكتب إعلان المعلم هنا... (يظهر فقط لطلاب حلقتك)"></textarea>
         <div class="g2">
           <button onclick="saveDailyQuestion()" class="btn btn-sm btn-full btn-info"><svg class="ic"><use href="#i-save"/></svg> حفظ ونشر</button>
-          <button onclick="clearDailyQuestion()" class="btn btn-sm btn-full btn-gh"><svg class="ic"><use href="#i-trash-2"/></svg> إيقاف السؤال</button>
+          <button onclick="clearDailyQuestion()" class="btn btn-sm btn-full btn-gh"><svg class="ic"><use href="#i-ban"/></svg> إيقاف الإعلان</button>
         </div>
         <div id="dqStatus" class="set-hint" style="margin-top:8px"></div>
       </div>
@@ -2539,7 +2539,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.6.5';
+const APP_VERSION = '2.6.6';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -4249,7 +4249,7 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.5)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.6)...</div>';
   if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
   window._masoolStorageTimer = setTimeout(() => {
     const b = document.getElementById('masoolStorageBody');
@@ -5544,11 +5544,11 @@ async function clearDailyQuestion(){
     const ta = document.getElementById('dqTextArea');
     if(ta) ta.value = '';
     const statusEl = document.getElementById('dqStatus');
-    if(statusEl) statusEl.textContent = 'تم إيقاف السؤال اليومي';
+    if(statusEl) statusEl.textContent = 'تم إيقاف الإعلان';
     _dqActive = false;
     const sw = document.getElementById('dqActiveSwitch');
     if(sw) sw.classList.remove('on');
-    toast('تم إيقاف السؤال اليومي');
+    toast('تم إيقاف الإعلان');
   } catch(e){ toast(e.message); }
 }
 async function _loadCurrentDQForTeacher(){
@@ -5563,7 +5563,7 @@ async function _loadCurrentDQForTeacher(){
     const sw = document.getElementById('dqActiveSwitch');
     if(sw) sw.classList.toggle('on', _dqActive);
     const statusEl = document.getElementById('dqStatus');
-    if(statusEl) statusEl.textContent = q ? 'سؤال نشط حالياً' : 'لا يوجد سؤال نشط';
+    if(statusEl) statusEl.textContent = q ? 'إعلان نشط حالياً' : 'لا يوجد إعلان نشط';
   } catch(e){}
 }
 /* تهيئة إعدادات الشارات */
@@ -8585,7 +8585,7 @@ function renderReportsWeekly(){
   if(emptyWeeksCount > 0){
     c.innerHTML+=`<div style="margin-bottom:12px;padding:12px 14px;background:#fef3c7;border:1.5px solid #fde68a;border-radius:var(--r2);display:flex;align-items:center;justify-content:space-between;gap:10px">
       <div>
-        <p style="font-size:12px;font-weight:800;color:#92400e"><svg class="ic"><use href="#i-triangle-alert"/></svg> يوجد ${emptyWeeksCount} أسبوع فارغ في السجلات السابقة</p>
+        <p style="font-size:12px;font-weight:800;color:#92400e"><svg class="ic"><use href="#i-triangle-alert"/></svg> ${emptyWeeksCount===1?'يوجد أسبوع واحد فارغ':emptyWeeksCount===2?'يوجد أسبوعان فارغان':emptyWeeksCount<=10?`يوجد ${emptyWeeksCount} أسابيع فارغة`:`يوجد ${emptyWeeksCount} أسبوعاً فارغاً`} في السجلات السابقة</p>
         <p style="font-size:10px;color:#b45309;margin-top:2px">${hideEmpty?'يتم إخفاؤها حالياً':'تظهر حالياً في القائمة'}</p>
       </div>
       <button onclick="toggleHideEmptyWeeks()" class="btn btn-sm" style="background:#92400e;color:#fff;flex-shrink:0">${hideEmpty?'<svg class="ic"><use href="#i-eye"/></svg> إظهارها':'<svg class="ic"><use href="#i-eye-off"/></svg> إخفاؤها'}</button>
@@ -14203,15 +14203,15 @@ window.addEventListener('load', ()=>{
       if(_swHadController){
         _showUpdateBanner();
         try {
-          if(!sessionStorage.getItem('sw_auto_reload_265')){
-            sessionStorage.setItem('sw_auto_reload_265', '1');
+          if(!sessionStorage.getItem('sw_auto_reload_266')){
+            sessionStorage.setItem('sw_auto_reload_266', '1');
             window.location.reload();
           }
         } catch(e){}
       }
       _swHadController = true;
     });
-    navigator.serviceWorker.register('./sw.js?v=2.6.5', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=2.6.6', {scope: './', updateViaCache: 'none'})
       .then(reg=>{
         if(reg.update) reg.update();
         /* فحص دوري عن تحديثات جديدة */
@@ -14387,7 +14387,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.6.5"></script>
+<script src="competition.js?v=2.6.6"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);

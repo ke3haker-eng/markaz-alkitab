@@ -1217,7 +1217,7 @@ function tBoardRender(){
   T._lastPod = {mode: podMode, week: podWk, weeksTotal: Number(lb.weeks_total || 1), compName: c.name, winners: podRows, allRows: rows};
   const order = [podRows[1], podRows[0], podRows[2]].filter(Boolean);
   let h = `<div class="cu-grid2" style="margin-bottom:12px"><div class="cu-stat"><b>${AD(lb.participants)}</b><span>المشاركون</span></div><div class="cu-stat"><b>${AD(lb.elapsed_weeks)}/${AD(lb.weeks_total)}</b><span>الأسبوع</span></div>
-    <div class="cu-stat"><b>${c.state === 'running' ? AD(c.days_left) : '—'}</b><span>أيام متبقية</span></div><div class="cu-stat"><b style="font-size:15px">${rows[0] && rows[0].total > 0 ? E(rows[0].name) : '—'}</b><span>المتصدر</span></div></div>`;
+    <div class="cu-stat"><b>${c.state === 'running' ? AD(c.days_left) : '—'}</b><span>${c.state === 'running' ? (c.days_left === 1 ? 'يوم متبقٍّ' : c.days_left === 2 ? 'يومان متبقيان' : c.days_left <= 10 ? 'أيام متبقية' : 'يوماً متبقياً') : 'أيام متبقية'}</span></div><div class="cu-stat"><b style="font-size:15px">${rows[0] && rows[0].total > 0 ? E(rows[0].name) : '—'}</b><span>المتصدر</span></div></div>`;
   if(c.state === 'ended') h += `<div class="cu-warn" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46"><svg class="ic"><use href="#i-flag"/></svg> انتهت المسابقة — هذه النتائج النهائية.</div>`;
   if(rows.length && rows[0].total > 0){
     h += `<div class="cu-pod-wrap">

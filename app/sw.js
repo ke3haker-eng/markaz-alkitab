@@ -3,13 +3,13 @@
    يحفظ الملفات محلياً للعمل بدون إنترنت
 ═══════════════════════════════════════════ */
 
-const CACHE_NAME = 'markaz-alkitab-v2-6-5';
+const CACHE_NAME = 'markaz-alkitab-v2-6-6';
 
 /* ملفات التطبيق الأساسية (تُحفظ كلها عند التثبيت، والمكتبات محلية فتعمل بلا إنترنت) */
 const CORE = [
   './',
   './index.html',
-  './competition.js?v=2.6.5',
+  './competition.js?v=2.6.6',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -74,8 +74,11 @@ async function networkFirst(req) {
     if (c) return c;
   }
 
+  let _tid = null;
   const net = fetch(req, { cache: 'no-store' }).then(res => {
-    if (res && res.ok && !res.redirected) cache.put(req, res.clone()).catch(() => {});
+    const cc = (res && res.headers && res.headers.get('cache-control')) || '';
+    const skipCache = /\b(no-store|private)\b/i.test(cc);
+    if (res && res.ok && !res.redirected && !skipCache) cache.put(req, res.clone()).catch(() => {});
     return res;
   });
   net.catch(() => {}); /* لا نترك رفضاً غير معالَج إن فاز الكاش بالسباق */
@@ -83,7 +86,7 @@ async function networkFirst(req) {
   try {
     return await Promise.race([
       net,
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), NET_TIMEOUT))
+      new Promise((_, rej) => { _tid = setTimeout(() => rej(new Error('timeout')), NET_TIMEOUT); })
     ]);
   } catch (e) {
     const c = await fromCache();
@@ -93,7 +96,7 @@ async function networkFirst(req) {
       if (shell) return shell;
     }
     return Response.error();
-  }
+  } finally { if (_tid) clearTimeout(_tid); }
 }
 
 /* ── الكاش أولاً: للمكتبات المحلية (ثابتة لا تتغير) وللخطوط ── */
