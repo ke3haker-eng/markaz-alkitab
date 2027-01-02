@@ -628,6 +628,35 @@ input[type=date]{min-width:0;max-width:100%}
 .back-hq-btn:hover{border-color:var(--g1);color:var(--g2)}
 .back-hq-btn:active{transform:scale(.95)}
 
+
+/* ── v2.6.7 Batch 3: تحصينات الجوال والكمبيوتر + تبويبات الإعدادات ── */
+.tabular, .stat b, .sp-kpi-v, .cu-stat b, .cu-tbl td, .cu-pod .p { font-variant-numeric: tabular-nums; }
+input[type="tel"], .phone-ltr { direction: ltr; text-align: right; }
+.set-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  background: var(--soft, #f1f5f9); padding: 4px; border-radius: 12px; margin: 2px 0 8px;
+}
+.set-tab {
+  border: 0; background: transparent; color: #475569; font-family: inherit;
+  font-size: 11.5px; font-weight: 700; padding: 8px 6px; border-radius: 9px;
+  cursor: pointer; transition: background .15s, color .15s, box-shadow .15s;
+}
+.set-tab.active {
+  background: #ffffff; color: #047857; box-shadow: 0 1px 4px rgba(15,23,42,.1);
+}
+[data-dark="1"] .set-tabs, body.dark .set-tabs { background: #1e293b; }
+[data-dark="1"] .set-tab, body.dark .set-tab { color: #cbd5e1; }
+[data-dark="1"] .set-tab.active, body.dark .set-tab.active { background: #0f172a; color: #34d399; }
+.set-tab-hide { display: none !important; }
+@media (max-width: 640px) {
+  button, .btn, .cu-btn, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), select {
+    min-height: 44px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), select, textarea {
+    font-size: 16px;
+  }
+  #mSettings .mbody { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+}
 </style>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/chart.umd.min.js"></script>
@@ -1824,6 +1853,12 @@ input[type=date]{min-width:0;max-width:100%}
         <button onclick="openStudentModal()" class="btn btn-p btn-sm"><svg class="ic"><use href="#i-plus"/></svg> طالب جديد</button>
       </div>
 
+      <!-- v2.6.7: تبويبات الإعدادات الاحترافية -->
+      <div class="set-tabs" id="setTabsBar" role="tablist">
+        <button type="button" class="set-tab active" data-stbtn="account" onclick="_switchSettingsTab('account')">الحساب والحماية</button>
+        <button type="button" class="set-tab" data-stbtn="backup" onclick="_switchSettingsTab('backup')">النسخ والتقارير</button>
+        <button type="button" class="set-tab" data-stbtn="students" onclick="_switchSettingsTab('students')">الإعلانات</button>
+      </div>
       <!-- تصدير تقرير الحلقة (2.3.2) -->
       <div id="hqReportCard" class="set-group">
         <div class="set-title"><span class="set-ico tone-green"><svg class="ic"><use href="#i-upload"/></svg></span>تصدير تقرير الحلقة</div>
@@ -2539,7 +2574,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.6.6';
+const APP_VERSION = '2.6.7';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -4249,7 +4284,7 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.6)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.7)...</div>';
   if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
   window._masoolStorageTimer = setTimeout(() => {
     const b = document.getElementById('masoolStorageBody');
@@ -9097,6 +9132,7 @@ ${document.getElementById('svgSprite')?document.getElementById('svgSprite').oute
   </div>
   <div class="footer">نظام مركز الكتاب · تقرير مفصّل · ${period}</div>
 </div>
+
 </body>
 </html>`;
     const blob = new Blob([htmlContent],{type:'text/html;charset=utf-8'});
@@ -14203,15 +14239,15 @@ window.addEventListener('load', ()=>{
       if(_swHadController){
         _showUpdateBanner();
         try {
-          if(!sessionStorage.getItem('sw_auto_reload_266')){
-            sessionStorage.setItem('sw_auto_reload_266', '1');
+          if(!sessionStorage.getItem('sw_auto_reload_267')){
+            sessionStorage.setItem('sw_auto_reload_267', '1');
             window.location.reload();
           }
         } catch(e){}
       }
       _swHadController = true;
     });
-    navigator.serviceWorker.register('./sw.js?v=2.6.6', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=2.6.7', {scope: './', updateViaCache: 'none'})
       .then(reg=>{
         if(reg.update) reg.update();
         /* فحص دوري عن تحديثات جديدة */
@@ -14387,7 +14423,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.6.6"></script>
+<script src="competition.js?v=2.6.7"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
@@ -14417,6 +14453,56 @@ function switchAttSub(mode){
     CompUI.renderAsgInto(pAsg);
   }
 }
+</script>
+
+<script>
+function _applySettingsTabClasses(){
+  const body = document.querySelector('#mSettings .mbody');
+  if(!body || body.dataset.tabsInit === '1') return;
+  const kids = Array.from(body.children);
+  const mapById = { settingsCompCard: 'account', dqCard: 'students' };
+  kids.forEach(el => {
+    if(el.id === 'setTabsBar' || el.classList.contains('set-summary')) return;
+    if(el.dataset && el.dataset.st) return;
+    const txt = (el.textContent || '');
+    let cat = 'account';
+    if(mapById[el.id]) cat = mapById[el.id];
+    else if(el.querySelector && el.querySelector('#dqStatus, #dqActiveSwitch, #dqText')) cat = 'students';
+    else if(/تصدير تقرير|تخصيص التقارير|النسخ الاحتياطي|المزامنة/.test(txt)) cat = 'backup';
+    else if(/سؤال اليوم|إعلانات المعلم/.test(txt)) cat = 'students';
+    el.dataset.st = cat;
+  });
+  body.dataset.tabsInit = '1';
+}
+function _switchSettingsTab(tab){
+  _applySettingsTabClasses();
+  const body = document.querySelector('#mSettings .mbody');
+  if(!body) return;
+  body.querySelectorAll('[data-st]').forEach(el => {
+    el.classList.toggle('set-tab-hide', el.dataset.st !== tab);
+  });
+  document.querySelectorAll('#setTabsBar .set-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.stbtn === tab);
+  });
+}
+(function(){
+  const obs = new MutationObserver(() => {
+    const m = document.getElementById('mSettings');
+    if(m && !m.classList.contains('hidden')){
+      _applySettingsTabClasses();
+      if(!m.dataset.tabOpened){
+        m.dataset.tabOpened = '1';
+        _switchSettingsTab('account');
+      }
+    } else if(m) {
+      delete m.dataset.tabOpened;
+    }
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const m = document.getElementById('mSettings');
+    if(m) obs.observe(m, { attributes: true, attributeFilter: ['class'] });
+  });
+})();
 </script>
 </body>
 </html>
