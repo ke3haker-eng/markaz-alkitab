@@ -658,42 +658,28 @@ input[type="tel"], .phone-ltr { direction: ltr; text-align: right; }
   #mSettings .mbody { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* ── v2.6.9: بحث سريع عن السور وشارات اختيار (Chips) ── */
-.sura-picker { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 8px; background: #f8fafc; }
-[data-dark="1"] .sura-picker, body.dark .sura-picker { background: #0f172a; border-color: #334155; }
-.sura-picker-top { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
-.sura-search {
-  flex: 1; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 7px 10px;
-  font-family: inherit; font-size: 13px; background: #fff; color: #0f172a; outline: none;
+
+/* ── v2.6.10: عرض بطاقات سجل الطالب عمودياً بنظام مرتب مثل واجهة الطالب ومنع القص الأفقي ── */
+#entriesList.entries-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
-[data-dark="1"] .sura-search, body.dark .sura-search { background: #1e293b; border-color: #475569; color: #f1f5f9; }
-.sura-search:focus { border-color: #059669; box-shadow: 0 0 0 2px rgba(5,150,105,.18); }
-.sura-count {
-  font-size: 11px; font-weight: 800; color: #047857; background: rgba(16,185,129,.12);
-  padding: 5px 9px; border-radius: 999px; white-space: nowrap;
+#entriesList.entries-stack > * {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
-.sura-chips {
-  display: flex; flex-wrap: wrap; gap: 5px; max-height: 132px; overflow-y: auto;
-  padding: 2px 1px; -webkit-overflow-scrolling: touch;
-}
-.sura-chip {
-  border: 1px solid #cbd5e1; background: #fff; color: #334155; font-family: inherit;
-  font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-  cursor: pointer; transition: background .12s, color .12s, border-color .12s;
-}
-[data-dark="1"] .sura-chip, body.dark .sura-chip { background: #1e293b; border-color: #334155; color: #e2e8f0; }
-.sura-chip.sel {
-  background: #059669 !important; border-color: #059669 !important; color: #fff !important;
-}
-.sura-chip.hide { display: none; }
-.sura-clear {
-  border: 0; background: rgba(239,68,68,.12); color: #dc2626; font-family: inherit;
-  font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; cursor: pointer;
-}
-.sura-empty { font-size: 12px; color: #94a3b8; padding: 8px 4px; width: 100%; text-align: center; }
-@media (max-width: 640px) {
-  .sura-search { font-size: 16px; min-height: 40px; }
-  .sura-chip { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
+@media (min-width: 900px) {
+  #entriesList.entries-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 </style>
 <script src="vendor/jszip.min.js"></script>
@@ -1713,7 +1699,7 @@ input[type="tel"], .phone-ltr { direction: ltr; text-align: right; }
         </div>
 
         <!-- Entries list -->
-        <div id="entriesList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px"></div>
+        <div id="entriesList" class="entries-stack"></div>
       </div>
     </div>
 
@@ -2612,7 +2598,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.6.9';
+const APP_VERSION = '2.6.10';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -4322,7 +4308,7 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.9)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.10)...</div>';
   if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
   window._masoolStorageTimer = setTimeout(() => {
     const b = document.getElementById('masoolStorageBody');
@@ -14271,15 +14257,15 @@ window.addEventListener('load', ()=>{
       if(_swHadController){
         _showUpdateBanner();
         try {
-          if(!sessionStorage.getItem('sw_auto_reload_269')){
-            sessionStorage.setItem('sw_auto_reload_269', '1');
+          if(!sessionStorage.getItem('sw_auto_reload_2610')){
+            sessionStorage.setItem('sw_auto_reload_2610', '1');
             window.location.reload();
           }
         } catch(e){}
       }
       _swHadController = true;
     });
-    navigator.serviceWorker.register('./sw.js?v=2.6.9', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=2.6.10', {scope: './', updateViaCache: 'none'})
       .then(reg=>{
         if(reg.update) reg.update();
         /* فحص دوري عن تحديثات جديدة */
@@ -14455,7 +14441,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.6.9"></script>
+<script src="competition.js?v=2.6.10"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
@@ -14543,153 +14529,21 @@ function _switchSettingsTab(tab){
   function _normAr(s){
     return String(s || '')
       .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-      .replace(/[أإآ]/g, 'ا')
-      .replace(/ة/g, 'ه')
-      .replace(/ى/g, 'ي')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .toLowerCase();
-  }
-  function _todayArDay(){
-    return _AR_WEEKDAYS[new Date().getDay()] || 'السبت';
+      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
   }
   function _syncDayDefault(){
     const el = document.getElementById('inpDay');
     if(!el || el.dataset.dayAutoInit === '1') return;
-    const today = _todayArDay();
+    const today = _AR_WEEKDAYS[new Date().getDay()] || 'السبت';
     for(const opt of el.options){
       const val = (opt.value || opt.textContent || '').trim();
-      if(_normAr(val) === _normAr(today)){
-        el.value = opt.value || opt.textContent;
-        break;
-      }
+      if(_normAr(val) === _normAr(today)){ el.value = opt.value || opt.textContent; break; }
     }
     el.dataset.dayAutoInit = '1';
   }
-  function _syncChipsFromSelect(sel, wrap){
-    if(!sel || !wrap) return;
-    const chips = wrap.querySelectorAll('.sura-chip');
-    let cnt = 0;
-    chips.forEach(ch => {
-      const idx = Number(ch.dataset.oidx);
-      const opt = sel.options[idx];
-      const isSel = !!(opt && opt.selected);
-      ch.classList.toggle('sel', isSel);
-      if(isSel) cnt++;
-    });
-    const cntEl = wrap.querySelector('.sura-count');
-    if(cntEl) cntEl.textContent = 'المحدد: ' + cnt;
-    const clrEl = wrap.querySelector('.sura-clear');
-    if(clrEl) clrEl.style.display = cnt > 0 ? 'inline-block' : 'none';
-  }
-  function _mountSurahPicker(selId){
-    const sel = document.getElementById(selId);
-    if(!sel || !sel.parentNode) return;
-    if(sel.dataset.chipsMounted === '1'){
-      const prev = document.getElementById('suraPicker_' + selId);
-      if(prev) _syncChipsFromSelect(sel, prev);
-      return;
-    }
-    if(!sel.options || sel.options.length === 0) return;
-
-    const wrap = document.createElement('div');
-    wrap.className = 'sura-picker';
-    wrap.id = 'suraPicker_' + selId;
-
-    const top = document.createElement('div');
-    top.className = 'sura-picker-top';
-
-    const search = document.createElement('input');
-    search.type = 'search';
-    search.className = 'sura-search';
-    search.placeholder = 'ابحث عن اسم السورة...';
-    search.setAttribute('aria-label', 'بحث عن اسم السورة');
-
-    const count = document.createElement('span');
-    count.className = 'sura-count';
-    count.textContent = 'المحدد: 0';
-
-    const clr = document.createElement('button');
-    clr.type = 'button';
-    clr.className = 'sura-clear';
-    clr.textContent = 'مسح';
-    clr.style.display = 'none';
-
-    top.appendChild(search);
-    top.appendChild(count);
-    top.appendChild(clr);
-
-    const list = document.createElement('div');
-    list.className = 'sura-chips';
-
-    const empty = document.createElement('div');
-    empty.className = 'sura-empty';
-    empty.textContent = 'لا توجد سورة مطابقة للبحث';
-    empty.style.display = 'none';
-
-    Array.from(sel.options).forEach((opt, i) => {
-      const label = (opt.textContent || opt.value || '').trim();
-      if(!label) return;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sura-chip' + (opt.selected ? ' sel' : '');
-      btn.textContent = label;
-      btn.dataset.oidx = String(i);
-      btn.dataset.norm = _normAr(label);
-      btn.addEventListener('click', () => {
-        opt.selected = !opt.selected;
-        _syncChipsFromSelect(sel, wrap);
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      list.appendChild(btn);
-    });
-    list.appendChild(empty);
-
-    search.addEventListener('input', () => {
-      const q = _normAr(search.value);
-      let shown = 0;
-      list.querySelectorAll('.sura-chip').forEach(ch => {
-        const match = !q || ch.dataset.norm.includes(q);
-        ch.classList.toggle('hide', !match);
-        if(match) shown++;
-      });
-      empty.style.display = shown === 0 ? 'block' : 'none';
-    });
-
-    clr.addEventListener('click', () => {
-      Array.from(sel.options).forEach(opt => { opt.selected = false; });
-      _syncChipsFromSelect(sel, wrap);
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-
-    wrap.appendChild(top);
-    wrap.appendChild(list);
-
-    sel.parentNode.insertBefore(wrap, sel);
-    sel.style.display = 'none';
-    sel.dataset.chipsMounted = '1';
-
-    sel.addEventListener('change', () => _syncChipsFromSelect(sel, wrap));
-    _syncChipsFromSelect(sel, wrap);
-  }
-
-  function _initEnhancements(){
-    _mountSurahPicker('inpSura');
-    _mountSurahPicker('bulkSura');
-    _syncDayDefault();
-  }
-  window._refreshSurahPickers = _initEnhancements;
   document.addEventListener('DOMContentLoaded', () => {
-    _initEnhancements();
-    setTimeout(_initEnhancements, 400);
-    setTimeout(_initEnhancements, 1200);
-    const mo = new MutationObserver(() => {
-      if((document.getElementById('inpSura') && document.getElementById('inpSura').dataset.chipsMounted !== '1') ||
-         (document.getElementById('bulkSura') && document.getElementById('bulkSura').dataset.chipsMounted !== '1')){
-        _initEnhancements();
-      }
-      _syncDayDefault();
-    });
+    _syncDayDefault();
+    const mo = new MutationObserver(() => _syncDayDefault());
     mo.observe(document.body, { childList: true, subtree: true });
   });
 })();
